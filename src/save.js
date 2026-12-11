@@ -36,7 +36,7 @@ var _saveT=30; updHooks.push(function(dt){ _saveT-=dt; if(_saveT<=0){ _saveT=30;
 window.addEventListener('pagehide',function(){ if(started) saveGame(); });
 document.addEventListener('visibilitychange',function(){ if(document.hidden&&started) saveGame(); });
 // ---------- ayarlar ----------
-function loadSettings(){ try{ var s=JSON.parse(localStorage.getItem(SET_KEY)||'null'); if(s) for(var k in s) settings[k]=s[k]; }catch(e){} if(settings.gorunum==='ust') settings.gorunum='piksel'; /* üstten görünüm kaldırıldı: oyun her zaman 2.5D */ applySettings(); }
+function loadSettings(){ try{ var s=JSON.parse(localStorage.getItem(SET_KEY)||'null'); if(s) for(var k in s) settings[k]=s[k]; }catch(e){} if(settings.gorunum==='ust') settings.gorunum='piksel'; if(!settings.fpsV3){ settings.fpsV3=1; settings.fpsCap=null; settings.gpu=false; } /* bir kez: kare hızı otomatiğe, ekran kartı kapalıya */ /* üstten görünüm kaldırıldı: oyun her zaman 2.5D */ applySettings(); }
 function saveSettings(){ try{ localStorage.setItem(SET_KEY,JSON.stringify(settings)); }catch(e){} }
 function applySettings(){ window.muted=!settings.ses; window.ctlScale=settings.ctl; if(settings.kalite==='dusuk'){ rsMax=1; rsCur=1; } else if(settings.kalite==='yuksek'){ rsMax=min(window.devicePixelRatio||1,2); rsCur=rsMax; } else { rsMax=min(window.devicePixelRatio||1,1.5); rsCur=min(rsCur,rsMax); } if(started) resize(); else layoutButtons&&0; if(window.radioApplyMute) radioApplyMute(); }
 window.onBoot.push(loadSettings);
@@ -52,7 +52,7 @@ function settingsMenu(){ var it=[
   {t:'Grafik: '+({oto:'Otomatik',dusuk:'Düşük (hızlı)',yuksek:'Yüksek'}[settings.kalite]),d:'Düşük: eski telefonlar için',fn:function(){ settings.kalite=settings.kalite==='oto'?'dusuk':settings.kalite==='dusuk'?'yuksek':'oto'; applySettings(); saveSettings(); }},
   {t:'İsmin: '+((window.plAd&&plAd())||'—'),d:'Mahallede sana bu isimle seslenirler',closeAfter:true,fn:function(){ if(window.isimDegistir) isimDegistir(); }},
   {t:'Argo laflar: '+(settings.argo===false?'Kapalı':'Açık'),d:'Sokakta esprili, yer yer argolu konuşmalar (çocuklar ve imam argo konuşmaz)',fn:function(){ settings.argo=settings.argo===false?true:false; saveSettings(); }},
-  {t:'Ekran kartı (WebGL): '+(settings.gpu===true?'Açık':settings.gpu===false?'Kapalı':'Otomatik'+(settings.gpuAuto===undefined?' (ölçülüyor)':settings.gpuAuto?' (açık)':' (kapalı)')),d:'Otomatik: ilk açılışta iki çizim yöntemini ölçer, telefonunda hızlı olanı seçer',fn:function(){ settings.gpu=settings.gpu===undefined||settings.gpu===null?true:settings.gpu===true?false:null; saveSettings(); }},
+  {t:'Ekran kartı (deneysel): '+(settings.gpu===true?'Açık':'Kapalı'),d:'Deneme aşamasında. Telefonunda daha akıcıysa açık bırak',fn:function(){ settings.gpu=settings.gpu===true?false:true; saveSettings(); if(window.PX) PX.kBoost=0; }},
   {t:'Performans göstergesi: '+(settings.perfHUD?'Açık':'Kapalı'),d:'FPS ve kare süresi (ms) üstte küçük yazıyla görünür; kasma olursa ekran görüntüsü at',fn:function(){ settings.perfHUD=!settings.perfHUD; saveSettings(); }},
   {t:'Başarımlar',d:'Gizli olanlar dahil',closeAfter:true,fn:function(){ if(window.achMenu) setTimeout(achMenu,0); }},
   {t:'Yetenekler',d:'Seviye '+prog.lvl+' · '+prog.pts+' puan · XP '+prog.xp+'/'+xpNeed(prog.lvl),closeAfter:true,fn:function(){ setTimeout(skillMenu,0); }},

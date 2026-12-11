@@ -183,7 +183,7 @@ try{ money=parseInt(localStorage.getItem('ys_money')||'0',10)||0; }catch(e){}
 
 // ---------- sesler ----------
 var actx=null;
-function initAudio(){ try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} }
+function initAudio(){ try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC){ try{ actx=new AC({latencyHint:'playback'}); }catch(_){ actx=new AC(); } } } /* büyük ses tamponu: işlemci yoğunken cızırtı/çıtırtı olmasın */ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} }
 function tone(f,d,type,vol,slide){
   if(!actx||window.muted) return; try{
     var o=actx.createOscillator(), g=actx.createGain(); o.type=type||'square'; o.frequency.value=f;
@@ -1391,13 +1391,13 @@ var fixAcc=0, FIXDT=1/60, slowN=0, RSMIN=min(1,rsMax);
 /* telefonda varsayılan 30 FPS (pil + ısınma + kararlı kare); kullanıcı Ayarlar'dan 60 seçebilir */
 var AF={on60:false,good:0,flips:0}; /* otomatik kare hızı (telefon): cihaz rahatsa 60, zorlanırsa 30 — en fazla 2 kez değişir, sonra sabit */
 function capFps(){ var st=window.settings||{}; if(st.fpsCap===30) return 30; if(st.fpsCap===60) return isTouch?60:0; return isTouch?(AF.on60?60:30):0; } /* 90/120 Hz telefonlarda da sabit 30 ya da 60 (her kare eşit aralıkta) */
-function autoFps(cost,fps){ var st=window.settings||{}; if(!isTouch||st.fpsCap===30||st.fpsCap===60||AF.flips>=3) return; if(!AF.on60){ if(cost<11&&fps>27){ if(++AF.good>=3){ AF.on60=true; AF.good=0; AF.flips++; } } else AF.good=0; } else { if(cost>14.5||fps<48){ if(++AF.good>=2){ AF.on60=false; AF.good=0; AF.flips++; } } else AF.good=0; } }
+function autoFps(cost,fps){ var st=window.settings||{}; if(!isTouch||st.fpsCap===30||st.fpsCap===60||AF.flips>=2) return; if(!AF.on60){ if(cost<8&&fps>28.5){ if(++AF.good>=3){ AF.on60=true; AF.good=0; AF.flips++; } } else AF.good=0; } else { if(cost>14.5||fps<48){ if(++AF.good>=2){ AF.on60=false; AF.good=0; AF.flips++; } } else AF.good=0; } }
 var PF={n:0,acc:0,u:0,r:0,mx:0,fps:0,uE:0,rE:0,mxS:0,t:0,hitch:0};
 var GAB={ph:-1,n:0,s:[0,0]};
 function gpuAB(r){ var st=window.settings||{}; if(st.gpu===true||st.gpu===false||st.gpuAuto!==undefined||!window.GL2D||!started||paused) return; if(window.__interiors&&__interiors.INT) return;
   if(GAB.ph<0){ GAB.ph=0; GAB.n=-30; window.__gpuAB=true; return; }
   GAB.n++; if(GAB.n>0) GAB.s[GAB.ph]+=r; if(GAB.n>=110){ if(GAB.ph===0){ GAB.ph=1; GAB.n=-30; window.__gpuAB=false; } else { var g=GAB.s[0]/110, c2=GAB.s[1]/110; st.gpuAuto=!GL2D.failed()&&g<=c2*1.05; st.gpuMs=[Math.round(g*10)/10,Math.round(c2*10)/10]; window.__gpuAB=undefined; try{ saveSettings(); }catch(e){} } } }
-function perfRec(u,r,dt){ try{ gpuAB(r); }catch(e){} PF.n++; PF.acc+=dt; PF.u+=u; PF.r+=r; if(u+r>PF.mx) PF.mx=u+r; if(dt>0.07) PF.hitch++; if(PF.acc>=1){ PF.fps=PF.n/PF.acc; PF.uE=PF.u/PF.n; PF.rE=PF.r/PF.n; PF.mxS=PF.mx; PF.hS=PF.hitch; PF.n=0; PF.acc=0; PF.u=0; PF.r=0; PF.mx=0; PF.hitch=0; } }
+function perfRec(u,r,dt){ PF.n++; PF.acc+=dt; PF.u+=u; PF.r+=r; if(u+r>PF.mx) PF.mx=u+r; if(dt>0.07) PF.hitch++; if(PF.acc>=1){ PF.fps=PF.n/PF.acc; PF.uE=PF.u/PF.n; PF.rE=PF.r/PF.n; PF.mxS=PF.mx; PF.hS=PF.hitch; PF.n=0; PF.acc=0; PF.u=0; PF.r=0; PF.mx=0; PF.hitch=0; } }
 window.perfHUD=function(){ if(!(window.settings&&settings.perfHUD)) return; ctx.save(); ctx.setTransform(RS,0,0,RS,0,0); var s=Math.round(PF.fps)+' FPS · güncelleme '+PF.uE.toFixed(1)+' ms · çizim '+PF.rE.toFixed(1)+' ms · en kötü '+Math.round(PF.mxS)+' ms · takılma '+(PF.hS||0)+' · K'+(window.PX&&PX.calcK?PX.calcK():'-')+' · '+(capFps()||60)+'Hz · '+(window.PX&&PX.gpu?'GPU':'2D');
   ctx.font='bold 10px system-ui,sans-serif'; var w=ctx.measureText(s).width+10; ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(W/2-w/2,H-16-(window.insB||0),w,14); ctx.fillStyle=PF.fps<26?'#ff8080':'#9dff9d'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,W/2,H-9-(window.insB||0)); ctx.restore(); };
 function frame(ts){
@@ -1420,11 +1420,11 @@ function frame(ts){
   fpsAcc+=dt; fpsN++; if(dt>0.0315&&dt<0.0355) lock30++; if(fpsAcc>2){ autoFps(costEMA,fpsN/fpsAcc); var fps=fpsN/fpsAcc, locked=lock30/fpsN>0.75, capd=capFps()===30; fpsAcc=0; fpsN=0; lock30=0;
     var auto2=!window.settings||settings.kalite==='oto', slow=capd?fps<26:(fps<42&&!locked), vslow=fps<(capd?22:30); window.fpsLow=slow;
     if(auto2&&fps<14&&!window.fxLowAuto){ rsCur=RSMIN; window.fxLowAuto=true; resize(); slowN=0; }
-    else if(auto2&&fps<14&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} }
+    else if(auto2&&fps<14&&time>20&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} }
     else if(auto2&&slow&&rsCur>RSMIN+0.01){ rsCur=max(RSMIN,rsCur-(vslow?0.25:0.15)); resize(); slowN=0; }
     else if(auto2&&slow){ slowN++; /* basamak 2: ayrıntıyı kıs; basamak 3: izometrikten üstten görünüme */
       if(slowN>=2&&!window.fxLowAuto){ window.fxLowAuto=true; slowN=0; }
-      else if(slowN>=2&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} } }
+      else if(slowN>=3&&time>20&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} } }
     else { slowN=0; if(auto2&&!slow&&(capd?fps>29:fps>56)&&costEMA<7&&rsCur<rsMax-0.01){ rsCur=min(rsMax,rsCur+0.1); resize(); }  } }
   if(++adjN>(costEMA>20?30:90)){ adjN=0; var auto=!window.settings||settings.kalite==='oto';
     if(auto&&costEMA>13&&rsCur>RSMIN+0.01){ rsCur=max(RSMIN,rsCur-(costEMA>24?0.25:0.15)); resize(); } }

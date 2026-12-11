@@ -5,18 +5,17 @@
 //  • Yol/metin/gradyan gibi nadir işlemler küçük bir yardımcı tuvalde çizilip yalnız değişen bölgesi yüklenir (sıra korunur).
 // Bir sorun olursa (destek yok, bağlam kaybı, hata) oyun kendiliğinden eski Canvas2D çizimine döner.
 (function(){ var G=window;
+var GL=null, canvas=null, prog=null, U={}, VB=null, IB=null, MAXQ=4096, LAYERS=[];
+var cur={tex:null,blend:'',target:null,lin:false,gtex:null,gblend:'',glin:null}, WHITE=null, PAGES=[], PAGE=2048, ENT=new WeakMap(), BIG=new WeakMap(), stats={draws:0,quads:0,uploads:0,fb:0}, failed=false, lost=false;
 /* ---- tuval sürüm sayacı: bir tuvale çizilince sürümü artar → atlastaki kopyası tazelenir ---- */
-(function(){ var M=['fillRect','clearRect','strokeRect','fill','stroke','drawImage','putImageData','fillText','strokeText','reset'];
+function installVer(){ if(installVer.done) return; installVer.done=1; var M=['fillRect','clearRect','strokeRect','fill','stroke','drawImage','putImageData','fillText','strokeText','reset'];
   [G.CanvasRenderingContext2D,G.OffscreenCanvasRenderingContext2D].forEach(function(K){ if(!K) return; var P=K.prototype; M.forEach(function(m){ var f=P[m]; if(typeof f!=='function'||f.__v) return; var w=function(){ var c=this.canvas; if(c) c.__v=(c.__v|0)+1; return f.apply(this,arguments); }; w.__v=1; P[m]=w; }); });
   try{ var d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width'), d2=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'height');
     if(d&&d.set) Object.defineProperty(HTMLCanvasElement.prototype,'width',{get:d.get,set:function(v){ this.__v=(this.__v|0)+1; d.set.call(this,v); },configurable:true});
-    if(d2&&d2.set) Object.defineProperty(HTMLCanvasElement.prototype,'height',{get:d2.get,set:function(v){ this.__v=(this.__v|0)+1; d2.set.call(this,v); },configurable:true}); }catch(e){} })();
-
-var GL=null, canvas=null, prog=null, U={}, VB=null, IB=null, MAXQ=4096, LAYERS=[];
-var cur={tex:null,blend:'',target:null,lin:false,gtex:null,gblend:'',glin:null}, WHITE=null, PAGES=[], PAGE=2048, ENT=new WeakMap(), BIG=new WeakMap(), stats={draws:0,quads:0,uploads:0,fb:0}, failed=false, lost=false;
+    if(d2&&d2.set) Object.defineProperty(HTMLCanvasElement.prototype,'height',{get:d2.get,set:function(v){ this.__v=(this.__v|0)+1; d2.set.call(this,v); },configurable:true}); }catch(e){} }
 function ok(){ return !!GL&&!lost&&!failed; }
 function sh(type,src){ var s=GL.createShader(type); GL.shaderSource(s,src); GL.compileShader(s); if(!GL.getShaderParameter(s,GL.COMPILE_STATUS)) throw new Error(GL.getShaderInfoLog(s)); return s; }
-function init(){ if(GL||failed) return ok(); try{
+function init(){ if(GL||failed) return ok(); try{ installVer();
     canvas=document.createElement('canvas'); canvas.width=8; canvas.height=8;
     var o={alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:false};
     GL=canvas.getContext('webgl',o)||canvas.getContext('experimental-webgl',o); if(!GL){ failed=true; return false; }
@@ -151,7 +150,7 @@ C.getImageData=function(x,y,w,h){ if(!C._gid){ C._gid=1; console.warn('GL2D getI
 /* ---- dışa açık arayüz ---- */
 var SCR=null;
 G.GL2D={
-  on:function(){ var s=G.settings||{}; if(failed||lost) return false; if(s.gpu===false) return false; if(s.gpu===undefined||s.gpu===null){ if(G.__gpuAB===false) return false; if(s.gpuAuto===false&&G.__gpuAB!==true) return false; } return init(); },
+  on:function(){ var s=G.settings||{}; if(failed||lost) return false; if(s.gpu!==true) return false; /* şimdilik isteğe bağlı (Ayarlar) */ return init(); },
   screen:function(w,h){ if(canvas.width!==w) canvas.width=w; if(canvas.height!==h) canvas.height=h; if(!SCR||SCR.width!==w||SCR.height!==h){ if(SCR){ var i0=LAYERS.indexOf(SCR); if(i0>=0) LAYERS.splice(i0,1); } SCR=new Layer(w,h,true); SCR.ctx=null; } cur.target=null; var cx=SCR.getContext(); cx.canvas=canvas; return {canvas:canvas,ctx:cx}; },
   layer:function(w,h,add){ var L=new Layer(w,h,false); L.add=!!add; return L; },
   free:function(L){ try{ if(L&&L.rt){ GL.deleteTexture(L.rt); GL.deleteFramebuffer(L.fb); var i=LAYERS.indexOf(L); if(i>=0) LAYERS.splice(i,1); } }catch(e){} },

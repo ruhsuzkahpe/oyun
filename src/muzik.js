@@ -18,14 +18,16 @@ function setup(){ var A=AU(); if(C||!A||!A.ac) return !!C; var ac=A.ac; C={ac:ac
   C.lp=ac.createBiquadFilter(); C.lp.type='lowpass'; C.lp.frequency.value=3200; C.lp.Q.value=0.5; C.lp.connect(C.out);
   C.inp=ac.createGain(); C.inp.gain.value=1; C.inp.connect(C.lp);
   // oda yankısı
-  try{ var L=ac.sampleRate*2.8|0, ir=ac.createBuffer(2,L,ac.sampleRate); for(var ch=0;ch<2;ch++){ var d=ir.getChannelData(ch); for(var i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6); }
-    C.rev=ac.createConvolver(); C.rev.buffer=ir; C.revS=ac.createGain(); C.revS.gain.value=0.28; C.revS.connect(C.rev); C.rev.connect(C.out); }catch(e){ C.revS=C.inp; }
+  /* hafif yankı: 2.8 sn'lik evrişim yerine iki gecikmeli geri besleme (telefonda ses işlemcisini yormaz, cızırtı yapmaz) */
+  try{ C.rev=ac.createGain(); var d1=ac.createDelay(1), d2=ac.createDelay(1), lp=ac.createBiquadFilter(), fb1=ac.createGain(), fb2=ac.createGain(), wet=ac.createGain(); d1.delayTime.value=0.083; d2.delayTime.value=0.127; lp.type='lowpass'; lp.frequency.value=2600; fb1.gain.value=0.38; fb2.gain.value=0.32; wet.gain.value=0.55;
+    C.rev.connect(d1); C.rev.connect(d2); d1.connect(lp); d2.connect(lp); lp.connect(fb1); fb1.connect(d2); lp.connect(fb2); fb2.connect(d1); lp.connect(wet); wet.connect(C.out);
+    C.revS=ac.createGain(); C.revS.gain.value=0.22; C.revS.connect(C.rev); }catch(e){ C.revS=C.inp; }
   // bant yalpalaması (lo-fi wow) — Rhodes notalarının detune'una bağlanır
   C.wow=ac.createOscillator(); C.wow.frequency.value=0.55; C.wowG=ac.createGain(); C.wowG.gain.value=7; C.wow.connect(C.wowG); C.wow.start();
   // gürültü tamponu (plak, fırça, yağmur)
   var n=ac.sampleRate*2|0; C.nb=ac.createBuffer(1,n,ac.sampleRate); var dd=C.nb.getChannelData(0); for(var j=0;j<n;j++) dd[j]=Math.random()*2-1;
   // plak cızırtısı döngüsü
-  C.vin=ac.createBufferSource(); C.vin.buffer=C.nb; C.vin.loop=true; var vf=ac.createBiquadFilter(); vf.type='highpass'; vf.frequency.value=5200; C.vinG=ac.createGain(); C.vinG.gain.value=0.004; C.vin.connect(vf); vf.connect(C.vinG); C.vinG.connect(C.out); C.vin.start();
+  C.vin={start:function(){},connect:function(){}}; if(0){ var _vv=ac.createBufferSource(); } var vf=ac.createBiquadFilter(); vf.type='highpass'; vf.frequency.value=5200; C.vinG=ac.createGain(); C.vinG.gain.value=0; /* plak cızırtısı kapalı: telefonda bozuk ses gibi algılanıyordu */ C.vin.connect(vf); vf.connect(C.vinG); C.vinG.connect(C.out); C.vin.start();
   // yağmur katmanı
   C.rain=ac.createBufferSource(); C.rain.buffer=C.nb; C.rain.loop=true; var rf=ac.createBiquadFilter(); rf.type='bandpass'; rf.frequency.value=1400; rf.Q.value=0.4; C.rainG=ac.createGain(); C.rainG.gain.value=0; C.rain.connect(rf); rf.connect(C.rainG); C.rainG.connect(C.out); C.rain.start();
   // konser zinciri (ayrı ses düzeyi, mesafeye göre)
@@ -72,7 +74,7 @@ function schedStep(t){ var R=ST.R, sd=60/ST.bpm/4, b=ST.step%16, bar=ST.bar, pr=
   // melodi: B bölümünde motif (gündüz pentatonik Rhodes, gece ney/hicaz, kar çan, sabah gitar)
   if(sec==='B'&&(b%2===0)&&R()<(m==='gece'?0.32:0.4)){ var sc=m==='gece'?SCH:SC5, deg=Math.floor(R()*sc.length), f=fq(root*4,sc[deg]+(R()<0.2?-12:0));
     if(m==='gece') ney(f/2,t,sd*(R()<0.5?3:5),0.018); else if(m==='kar') bell(f,t,0.012); else if(m==='sabah') guitar(f/2,t,0.03); else if(m==='aksam'&&R()<0.4) kanun(f/2,t,0.02); else rhodes(f,t,sd*2,0.018); }
-  if(R()<0.04) noise(t,0.008,0.04,'highpass',3000,0.5); // plak "tık"
+  // plak "tık" kaldırıldı
   ST.step++; if(ST.step%16===0){ ST.bar++; if(ST.bar>=ST.bars){ newTrack(); return sd*8; } } return sd; }
 // ---------- konser müziği ----------
 var KS={on:false,style:'trap',step:0,next:0,bpm:140,R:null,bar:0,name:''};
@@ -98,7 +100,7 @@ function want(){ if(!MS.on||!G.started||G.muted||(G.pl&&pl.dead)) return 0; var 
   var v=0.9; if(G.dlg) v=0.45; if(G.pl&&pl.veh) v=0.75; if(G.heat>=3) v*=0.6; if(G.Y2&&G.__fullOV) v=1.05; return v; }
 function tick(){ if(!setup()) return; mp3Init(); var t=C.ac.currentTime, w=want()*MS.vol*1.5;
   curLvl+=(w-curLvl)*0.15; C.out.gain.setTargetAtTime(curLvl,t,0.25);
-  var m=ST.mood||mood(); C.lp.frequency.setTargetAtTime({sabah:4800,gunduz:3600,aksam:3000,gece:2200,yagmur:1900,kar:2600}[m]||3200,t,1.5); C.vinG.gain.setTargetAtTime(0.004*(curLvl>0.01?1:0),t,0.5);
+  var m=ST.mood||mood(); C.lp.frequency.setTargetAtTime({sabah:4800,gunduz:3600,aksam:3000,gece:2200,yagmur:1900,kar:2600}[m]||3200,t,1.5); 
   C.rainG.gain.setTargetAtTime(m==='yagmur'&&curLvl>0.01?0.02:0,t,1);
   // konser seviyesi (mesafe)
   var kv=0; if(KS.on&&G.KONSER&&G.pl){ var d=Math.hypot(pl.x-KONSER.x,pl.y-KONSER.y); kv=Math.max(0,1-d/1400)*(G.__inInterior?0:1)*MS.vol*(G.muted?0:1); } kLvl+=(kv-kLvl)*0.2; C.kOut.gain.setTargetAtTime(kLvl*0.9,t,0.2); C.kLP.frequency.setTargetAtTime(kv>0.6?12000:2200+kv*6000,t,0.3);

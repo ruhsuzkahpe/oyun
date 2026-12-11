@@ -42,8 +42,9 @@ function auSetup(){
     A.leadLP=mkFilt('lowpass',2600,0.8,A.rIn); A.pluckLP=mkFilt('lowpass',2400,1.2,A.rIn); A.padLP=mkFilt('lowpass',1100,0.6,A.rIn);
     A.zurnaBP=mkFilt('bandpass',1500,1.6,A.rIn); A.voiceBP=mkFilt('bandpass',1200,0.9,A.rIn); A.voiceBP.connect(A.rDel);
     // oda yankısı (üretilmiş dürtü yanıtı) + sıcak dalga biçimleri: sert kare/testere yerine yumuşatılmış harmonikler
-    try{ var L=ac.sampleRate*2.2|0, ir=ac.createBuffer(2,L,ac.sampleRate); for(var ch=0;ch<2;ch++){ var dd2=ir.getChannelData(ch); for(i=0;i<L;i++) dd2[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)*(i<ac.sampleRate*0.01?i/(ac.sampleRate*0.01):1); }
-      A.rev=ac.createConvolver(); A.rev.buffer=ir; A.revIn=mkGain(A.rev,0.22); A.rev.connect(mkGain(A.rDuck,1)); A.rIn.connect(A.revIn); }catch(e){}
+    /* hafif yankı (evrişim yerine geri beslemeli gecikme): ses işlemcisini yormaz → telefonda cızırtı yok */
+    try{ A.rev=ac.createGain(); var q1=ac.createDelay(1), q2=ac.createDelay(1), ql=ac.createBiquadFilter(), qf1=ac.createGain(), qf2=ac.createGain(); q1.delayTime.value=0.071; q2.delayTime.value=0.113; ql.type='lowpass'; ql.frequency.value=2800; qf1.gain.value=0.34; qf2.gain.value=0.3;
+      A.rev.connect(q1); A.rev.connect(q2); q1.connect(ql); q2.connect(ql); ql.connect(qf1); qf1.connect(q2); ql.connect(qf2); qf2.connect(q1); A.revIn=mkGain(A.rev,0.22); ql.connect(mkGain(A.rDuck,0.6)); A.rIn.connect(A.revIn); }catch(e){}
     function pw(fn,n){ var re=new Float32Array(n+1), im=new Float32Array(n+1); for(var k=1;k<=n;k++) im[k]=fn(k); return ac.createPeriodicWave(re,im); }
     A.warmSaw=pw(function(k){ return 1/Math.pow(k,1.55); },24); A.warmSq=pw(function(k){ return k%2?1/Math.pow(k,1.45):0.04/k; },24);
     A.radioDst=[A.rIn,A.leadLP,A.pluckLP,A.padLP,A.zurnaBP,A.rDel];
