@@ -66,7 +66,7 @@ function hideTip(k){ var p=TIP[k]; if(p) p.hidden=true; }
 var SPOT={}; function freeOfStory(b){ var f=frontOf(b); if(G.SC) for(var k in SC){ var c=SC[k]; if(c&&c.x&&dist(c.x,c.y,f.x,f.y)<110) return false; } if(G.SQC) for(var q in SQC){ var d=SQC[q]; if(d&&d.x&&dist(d.x,d.y,f.x,f.y)<90) return false; } return true; }
 function spotFor(k,list,salt){ if(SPOT[k]) return SPOT[k]; list=list.filter(freeOfStory); if(!list.length) return null; SPOT[k]=list[hash(k+salt)%list.length]; return SPOT[k]; }
 // görünürlük: gündüz yerlerinde dururlar
-updHooks.push(function(){ if(!G.started||(G.frame||0)%20) return; var h=hr();
+updHooks.push(function(){ if(!G.started||(G.fN||0)%20) return; var h=hr();
   var nb=spotFor('nebahat',aptB(),'x'); if(nb){ var p=tipPed('nebahat',{name:'Dedikoducu Nebahat',col:'#8e24aa',pants:'#4a148c',hair:'#9e9e9e',style:'bun',skin:'#e8b796',age:'yasli',male:false,tc:'#f8bbd0'}); if(h>=9&&h<20){ if(p.hidden!==false) place(p,nb,10,6); } else p.hidden=true; }
   var bs=G.decor&&decor.filter(function(d){ return d.t==='bench'; }); var bn=bs&&bs.length?bs[hash('bayram')%bs.length]:null; if(bn){ var a=tipPed('bayram',{name:'Boş Gezen Bayram',col:'#795548',pants:'#3e2723',hair:'#212121',style:'short',skin:'#d7a37b',mus:'#212121',tc:'#ffe0b2'}); if(h>=10&&h<23){ if(a.hidden!==false){ a.x=bn.x; a.y=bn.y+4; a.hx=a.x; a.hy=a.y; a.hidden=false; } } else a.hidden=true; }
   var kb=spotFor('kemal',shopB().filter(function(b){ return /Kahve|Çay|Lokanta|Kıraathane/.test(b.name); }),'k'); if(kb&&M.aile<3){ var c=tipPed('kemal',{name:'Kemal Bey (dertli)',col:'#455a64',pants:'#263238',hair:'#bdbdbd',style:'short',skin:'#d7a37b',age:'orta',mus:'#757575',tc:'#cfd8dc'}); if(h>=8&&h<22) { if(c.hidden!==false) place(c,kb,-12,8); } else c.hidden=true; }

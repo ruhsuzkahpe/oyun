@@ -114,7 +114,7 @@ var genCount=0; var _nt=newTrack; newTrack=function(){ genCount++; if(MS.mp3&&MP
 var NP=null; function nowPlaying(t,m){ NP={t:t,m:m,a:performance.now()}; }
 var MI={sabah:'☀',gunduz:'☕',aksam:'🌇',gece:'🌙',yagmur:'🌧',kar:'❄',mp3:'🎵'};
 hudHooks.push(function(){ if(!NP||!G.started||G.dlg||G.menuUI||G.civilOpen) return; var e=(performance.now()-NP.a)/1000; if(e>5){ NP=null; return; } if(curLvl<0.02&&NP.m!=='mp3') return; var a=Math.min(1,e*3,(5-e)*2);
-  ctx.save(); ctx.setTransform(G.RS||1,0,0,G.RS||1,0,0); ctx.globalAlpha=a*0.92; ctx.font='bold 11px system-ui,sans-serif'; var s=(MI[NP.m]||'♪')+'  '+NP.t+'  ·  Yeditepe Lo-Fi', w=ctx.measureText(s).width+20, x=(G.insL||0)+12, y=H-(G.insB||0)-(isPortraitUI&&isPortraitUI()?250:150);
+  ctx.save(); ctx.setTransform(G.RS||1,0,0,G.RS||1,0,0); ctx.globalAlpha=a*0.92; ctx.font='bold 11px system-ui,sans-serif'; var s=(MI[NP.m]||'♪')+'  '+NP.t+'  ·  Yeditepe Lo-Fi', w=ctx.measureText(s).width+34, x=(G.insL||0)+12, y=H-(G.insB||0)-(isPortraitUI&&isPortraitUI()?250:150);
   ctx.fillStyle='rgba(16,14,26,.82)'; ctx.fillRect(x,y,w,22); ctx.fillStyle='#f4b03e'; ctx.fillRect(x,y,3,22); for(var i=0;i<4;i++){ var hh=3+Math.abs(Math.sin(e*6+i*1.3))*8; ctx.fillRect(x+w-14+i*3,y+16-hh,2,hh); }
   ctx.fillStyle='#f3e6c8'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(s,x+10,y+11.5); ctx.restore(); });
 // ayar menüsüne "Şehir müziği" satırı

@@ -118,7 +118,7 @@ G.onBoot.push(function(){ var om=G.openMenu; if(!om) return; G.openMenu=function
       if(k){ m._org=1; m.items.forEach(function(it){ if(it.price>0&&!it.dis){ it.price=Math.max(1,Math.round(it.price*k)); if(it.ptxt) it.ptxt=null; } }); m.sub=(k<1?'🤝 Ömür boyu %15 indirim — "Sen o gün yardım ettin, unutmam."':'😒 Selam vermedi. Fiyatlar %20 fazla — "Bizi kandıranı unutmayız."'); }
     } }catch(e){} return om.apply(this,arguments); }; });
 // yanından geçince: küs esnaf başını çevirir, dost esnaf selam verir (gün başına bir kez)
-var GREET={}; updHooks.push(function(dt){ if(!G.started||pl.veh||(G.frame||0)%30) return; var b=shopAt(pl.x,pl.y,70); if(!b) return; var nm=b.name; var day=G.dayCount||0; if(GREET[nm]===day) return;
+var GREET={}; updHooks.push(function(dt){ if(!G.started||pl.veh||(G.fN||0)%30) return; var b=shopAt(pl.x,pl.y,70); if(!b) return; var nm=b.name; var day=G.dayCount||0; if(GREET[nm]===day) return;
   if(ORG.kus[nm]){ GREET[nm]=day; toast(nm+' sahibi seni görünce başını çevirdi. Selam yok.',2.6); }
   else if(ORG.disc[nm]){ GREET[nm]=day; toast(nm+': "Hoş geldin evlat! Çayın benden."',2.4); } });
 // yardım ettiğin biri sonra sana yardım eder: Av. Nevin Akça arandığında bir yıldız düşürür (günde bir)

@@ -300,7 +300,7 @@ function homeUpdate(dt){ var S=HOME.S, P=HOME.p; time+=dt; clockMin+=dt; if(cloc
   for(var u=0;u<homeHooks.length;u++) homeHooks[u](dt); if(!HOME) return;
   var k=min(1,dt*6); HOME.cam.x+=(P.x-HOME.cam.x)*k; HOME.cam.y+=(P.y-HOME.cam.y)*k; }
 var homeHooks=[];
-function homeRender(){ var S=HOME.S, R=S.R, z=clamp(H/330,1,3)*(S.w>600?0.85:1); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#0b0d12'; ctx.fillRect(0,0,cv.width,cv.height);
+function homeRender(){ if(G.evIsoRender&&!G.__evFlat){ var _D=KR.deco[HOME.S.id]||{}; if(evIsoRender(HOME,_D)){ homeHUD(); return; } } var S=HOME.S, R=S.R, z=clamp(H/330,1,3)*(S.w>600?0.85:1); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#0b0d12'; ctx.fillRect(0,0,cv.width,cv.height);
   var hw=W/2/z, hh=H/2/z, cx=clamp(HOME.cam.x,min(hw,S.w/2),max(S.w-hw,S.w/2)), cy=clamp(HOME.cam.y,min(hh,S.h/2),max(S.h-hh,S.h/2));
   ctx.setTransform(RS,0,0,RS,0,0); ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-cx,-cy);
   var D=KR.deco[S.id]||{}, n=G.nightK||0;
@@ -339,9 +339,9 @@ function homeRender(){ var S=HOME.S, R=S.R, z=clamp(H/330,1,3)*(S.w>600?0.85:1);
 function box2(q,col){ ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fillRect(q.x+3,q.y+4,q.w,q.h); ctx.fillStyle=col; ctx.fillRect(q.x,q.y,q.w,q.h); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(q.x,q.y,q.w,min(q.h,6)); }
 var HUDRE=/menuUI|achNote|setBtnRect|civBtnRect|__intHUD|drawDialog|sqDrawRing/;
 function homeHUD(){ ctx.setTransform(RS,0,0,RS,0,0); var S=HOME.S, RX=W-14-insR;
-  ctx.fillStyle='rgba(8,10,20,.72)'; rr(ctx,10+insL,8,230,44,10); ctx.fill(); ctx.fillStyle='#4fc3f7'; rr(ctx,10+insL,8,5,44,3); ctx.fill();
-  txt(S.Hm.n,22+insL,22,13,'#fff','left'); txt(clockStr()+' · Rahatlık '+comfort(S.id)+(KR.homes[S.id]&&KR.homes[S.id].how==='rent'?' · Kira '+fmtMoney(S.Hm.rent)+'/gün':''),22+insL,40,11,'#c9d6e3','left',false);
-  txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right'); var bw=clamp(W*0.15,90,140), bx=RX-bw, by=44; ctx.fillStyle='rgba(0,0,0,.55)'; rr(ctx,bx-2,by-2,bw+4,14,7); ctx.fill(); ctx.fillStyle='#e8344f'; rr(ctx,bx,by,max(0,bw*clamp(pl.hp/(G.maxHP?maxHP():100),0,1)),10,5); ctx.fill();
+  var _hy=isPortraitUI()?(MMY()+40):8; ctx.fillStyle='rgba(8,10,20,.72)'; rr(ctx,10+insL,_hy,230,44,10); ctx.fill(); ctx.fillStyle='#4fc3f7'; rr(ctx,10+insL,_hy,5,44,3); ctx.fill();
+  txt(S.Hm.n,22+insL,_hy+14,13,'#fff','left'); var _cw=(G.PX&&PX.isOn&&PX.digits)?PX.digits(clockStr(),22+insL,_hy+32,2,'#c9d6e3','left')+6:0; txt((_cw?'':clockStr())+(_cw?'':' · ')+'Rahatlık '+comfort(S.id)+(KR.homes[S.id]&&KR.homes[S.id].how==='rent'?' · Kira '+fmtMoney(S.Hm.rent)+'/gün':''),22+insL+_cw,_hy+32,11,'#c9d6e3','left',false);
+  if(G.moneyHUD) moneyHUD(RX); else txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right'); var bw=clamp(W*0.15,90,140), bx=RX-bw, by=44; ctx.fillStyle='rgba(0,0,0,.55)'; rr(ctx,bx-2,by-2,bw+4,14,7); ctx.fill(); ctx.fillStyle='#e8344f'; rr(ctx,bx,by,max(0,bw*clamp(pl.hp/(G.maxHP?maxHP():100),0,1)),10,5); ctx.fill();
   if(toastT<=0&&G.toastQ&&toastQ.length){ var tq=toastQ.shift(); toastTxt=tq[0]; toastT=tq[1]; } if(toastT>0&&G.toastBand) toastBand(toastTxt,isPortraitUI()?MMY()+mmSize()+92:(window.A_bar?118:86),clamp(H*0.034,12,15),clamp(toastT*2,0,1));
   if((isTouch||G.__forceTouch)&&!CU&&!G.menuUI&&!PH.open){ var Rr=btn.R, bx0=stick?stick.ox:btn.sx, by0=stick?stick.oy:btn.sy; var kx=bx0,ky=by0; if(stick){ var dx=stick.cx-stick.ox,dy=stick.cy-stick.oy,l=sqrt(dx*dx+dy*dy)||1,m=min(l,Rr); kx=bx0+dx/l*m; ky=by0+dy/l*m; } if(window.PX&&PX.isOn&&PX.drawJoy) PX.drawJoy(bx0,by0,kx,ky,Rr,!!stick); else { ctx.globalAlpha=0.4; ctx.fillStyle='#12202e'; ctx.beginPath(); ctx.arc(bx0,by0,Rr,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
      ctx.globalAlpha=0.7; ctx.fillStyle='#e8eef5'; ctx.beginPath(); ctx.arc(kx,ky,Rr*0.42,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
@@ -570,7 +570,10 @@ function gpsTarget(){ if(KR.wp) return {x:KR.wp.x,y:KR.wp.y,k:'wp'}; if(G.missio
   var M=G.curM&&curM(); if(M&&M.tgt&&typeof M.tgt.x==='number') return {x:M.tgt.x,y:M.tgt.y,k:'m'}; if(G.storyPing&&storyPing&&storyPing.t>0) return {x:storyPing.x,y:storyPing.y,k:'ping'}; var gv=G.storyGiver&&storyGiver(); if(gv&&G.SC&&SC[gv]&&!(G.curM&&curM())) return {x:SC[gv].x,y:SC[gv].y,k:'giver'}; return null; }
 function gpsTick(dt){ GPS.t-=dt; if(GPS.t>0) return; GPS.t=0.8; var tg=gpsTarget(); if(!tg||HOME){ GPS.path=null; return; } var px=pl.veh?pl.veh.x:pl.x, py=pl.veh?pl.veh.y:pl.y;
   if(KR.wp&&dist(px,py,tg.x,tg.y)<70){ KR.wp=null; GPS.path=null; toast('📍 Hedefe vardın.',2); return; } if(dist(px,py,tg.x,tg.y)<160){ GPS.path=null; return; }
-  var key=floor(tg.x/40)+','+floor(tg.y/40)+'|'+floor(px/(T*3))+','+floor(py/(T*3)); if(key===GPS.key&&GPS.path) { GPS.path[0]=[px,py]; return; } GPS.key=key; GPS.path=route(px,py,tg.x,tg.y); }
+  var key=floor(tg.x/40)+','+floor(tg.y/40)+'|'+floor(px/(T*3))+','+floor(py/(T*3)); if(key===GPS.key&&GPS.path) { GPS.path[0]=[px,py]; return; }
+  /* yeniden rota yalnız hedef değişince ya da yoldan çıkınca (A* pahalı): yolda ilerlerken geçilen noktaları kırp */
+  var tk=floor(tg.x/40)+','+floor(tg.y/40), Pp=GPS.path; if(Pp&&GPS.tk===tk&&Pp.length>2){ var bi=-1, bd=1e9; for(var i=1;i<Math.min(Pp.length,14);i++){ var dd=dist(px,py,Pp[i][0],Pp[i][1]); if(dd<bd){ bd=dd; bi=i; } } if(bd<T*2.5){ Pp.splice(1,Math.max(0,bi-1)); Pp[0]=[px,py]; GPS.key=key; return; } }
+  GPS.key=key; GPS.tk=tk; GPS.path=route(px,py,tg.x,tg.y); }
 function drawGPS(vis){ var P=GPS.path; if(!P||P.length<2||HOME) return; if(window.PX&&PX.isOn&&PX.drawGPSPx) return PX.drawGPSPx(P,ctx); ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='rgba(20,120,255,.28)'; ctx.lineWidth=14; ctx.beginPath(); P.forEach(function(p,i){ if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); }); ctx.stroke();
   ctx.strokeStyle='rgba(90,180,255,.85)'; ctx.lineWidth=4; ctx.setLineDash([14,12]); ctx.lineDashOffset=-time*40; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
 // ---------- kıyafet etkileri ----------

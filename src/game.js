@@ -162,7 +162,7 @@ function scr2g(cx,cy){ return ROT?{x:cy,y:window.innerWidth-cx}:{x:cx,y:cy-(wind
 /* tam ekranda tarayıcının 'çıkış' ipucu alt-ortayı kapatır: kritik arayüzü yukarı al */
 function botSafe(){ return (document.fullscreenElement||document.webkitFullscreenElement)?58:0; }
 function isPortraitUI(){ return H>W*1.05; }
-function mmSize(){ return isPortraitUI()?clamp(W*0.3,96,140):clamp(min(W,H)*0.36,100,176); }
+function mmSize(){ return isPortraitUI()?clamp(W*0.24,84,118):clamp(min(W,H)*0.27,84,132); }
 function MMY(){ return isPortraitUI()?46:10; }
 function applyRot(){ var iw=window.innerWidth, ih=window.innerHeight; ROT=false; /* dikey ekranda gerçek dikey arayüz (eski 90° döndürme kapatıldı) */ document.body.classList.toggle('rot',ROT);
   ['c','menu'].forEach(function(id){ var el=document.getElementById(id); if(!el) return; if(ROT){ el.style.width=ih+'px'; el.style.height=iw+'px'; el.style.transformOrigin='0 0'; el.style.transform='translateX('+iw+'px) rotate(90deg)'; } else { el.style.width=''; el.style.height=''; el.style.transform=''; } }); }
@@ -309,8 +309,8 @@ var moneySaveT=0;
 // ---------- suçlar / aranma ----------
 /* DENGE: polis ve tanık baskısı (2026-12 yumuşatma). Küçük olaylar (ihbar, itişme, kaldırım) daha az aranma yazar;
    ağır suçlar (gasp, öldürme, soygun) yine en az 1 yıldız getirir. Kaybolma: görünmeyince daha çabuk düşer, daha az devriye gelir. */
-var DENGE={kucuk:0.7, gorus:400, sakinBekle:3.5, sakinHiz:0.2, devriye:[0,1,1,2,3,4], devriyeAra:3.2, heli:5, barikat:4, kelepce:2.8};
-function crime(amount){ if(pl.dead) return; if(amount>0&&amount<1) amount*=DENGE.kucuk; var before=floor(heat); heat=min(5.99,heat+amount); unseen=0; if(floor(heat)>before) { toast('Aranma seviyesi: '+'★'.repeat(floor(heat)),2); } }
+var DENGE={kucuk:0.5, gorus:380, sakinBekle:3, sakinHiz:0.28, devriye:[0,1,1,2,2,3], ilkUyari:7, devriyeAra:3.2, heli:5, barikat:4, kelepce:2.8};
+function crime(amount){ if(pl.dead) return; if(amount>0&&amount<1) amount*=DENGE.kucuk; var before=floor(heat); if(heat<1&&heat+amount>=1) window.__heatT0=time; /* aranma yeni başladı: polis önce uyarır, hemen saldırmaz */ heat=min(5.99,heat+amount); unseen=0; if(floor(heat)>before) { toast('Aranma seviyesi: '+'★'.repeat(floor(heat)),2); } }
 function policeNear(r,needLos){
   for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(v.type==='polis'&&!v.dead&&v.driver!=='player'){ var d=dist(v.x,v.y,pl.x,pl.y); if(d<r&&(!needLos||d<150||los(v.x,v.y,pl.x,pl.y))) return true; } }
   for(i=0;i<peds.length;i++){ var p=peds[i]; if(p.cop&&p.state!=='dead'){ var d2=dist(p.x,p.y,pl.x,pl.y); if(d2<r&&(!needLos||d2<150||los(p.x,p.y,pl.x,pl.y))) return true; } }
@@ -571,9 +571,10 @@ function updatePedCore(p,dt){
     var a=atan2(ty-p.y,tx-p.x); p.a=a; var sp=dm<d?95:125;
     if(dm>20){ var ok=pedMove(p,cos(a)*sp*dt,sin(a)*sp*dt); if(!ok){ pedMove(p,0,sin(a)*sp*dt*1.0); pedMove(p,cos(a)*sp*dt,0);} }
     p.atkT-=dt;
-    if(d<26&&p.atkT<=0&&!pl.dead){ p.atkT=0.9; pl.hp-=5; pl.hurt=.25; sfx('punch'); cam.shake=max(cam.shake,3); }
+    var grace=time-(window.__heatT0||-99)<DENGE.ilkUyari; /* 1 yıldız: yalnız yakalamaya çalışır (kelepçe); 2+ yıldızda ve uyarı süresi bitince coplar */
+    if(d<26&&p.atkT<=0&&!pl.dead&&heat>=2&&!grace){ p.atkT=1.4; pl.hp-=3; pl.hurt=.25; sfx('punch'); cam.shake=max(cam.shake,2); } else if(d<60&&p.atkT<=0&&!pl.dead){ p.atkT=2.5; if(!p.say&&window.say) say(p,pick(['Dur! Polis!','Eller görünsün!','Yere yat, yere!','Kıpırdama!']),1.8); }
     p.shootT-=dt;
-    if(heat>=3&&dm===d&&d<300&&d>60&&p.shootT<=0&&los(p.x,p.y,tx,ty)){ p.shootT=rnd(1,1.6); var aa=a+rnd(-0.15,0.15); bullets.push({x:p.x,y:p.y,vx:cos(aa)*520,vy:sin(aa)*520,life:0.7,from:'c',dmg:4}); sfx('shot'); }
+    if(heat>=4&&!grace&&dm===d&&d<300&&d>60&&p.shootT<=0&&los(p.x,p.y,tx,ty)){ p.shootT=rnd(1.8,2.6); var aa=a+rnd(-0.2,0.2); bullets.push({x:p.x,y:p.y,vx:cos(aa)*520,vy:sin(aa)*520,life:0.7,from:'c',dmg:3}); sfx('shot'); }
     return;
   }
   if(p.state==='flee'){
@@ -881,7 +882,7 @@ function managePop(dt){
     if(v.abandoned&&v.driver===null&&!v.owned&&!v.keep&&d>max(2200,vr+1500)&&!(mission&&mission.veh===v)){ vehicles.splice(i,1); continue; }
     v.sleep=(v.driver===null)&&d>1300&&(v.vx*v.vx+v.vy*v.vy)<4;
   }
-  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?20:(isTouch?24:30)))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
+  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?18:(isTouch?22:30)))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
   var walkers=0;
   for(i=peds.length-1;i>=0;i--){
     var p=peds[i];
@@ -890,7 +891,7 @@ function managePop(dt){
     if(dist(p.x,p.y,pl.x,pl.y)>vr+1000&&!p.cop&&!p.keep){ peds.splice(i,1); if(!p.res&&!p.storyAI) poolFree(PEDPOOL,p,80); continue; }
     if(!p.cop&&p.state!=='dead'&&p.state!=='inside') walkers++;
   }
-  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?42:(isTouch?52:66))*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
+  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?38:(isTouch?46:66))*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
 }
 function spawnParked(){
   var rng=mulberry(4242);
@@ -1242,13 +1243,14 @@ function drawBtn(b,label,sub,pressed,col){
   if(sub){ ctx.font=floor(b.r*0.26)+'px system-ui,sans-serif'; ctx.fillStyle=pressed?'#333':'#cfe3f2'; ctx.fillText(sub,b.x,b.y+b.r*0.3); }
 }
 var lastDist='', distShow=0;
+function moneyHUD(RX){ if(window.PX&&PX.isOn&&PX.digits){ var mstr=fmtMoney(money).replace('₺',''), msc=H<360?2:3, mw=PX.digits(mstr,RX,22,msc,'#9dff9d','right'); ctx.font='700 '+(msc*7+3)+"px 'Pixelify Sans',system-ui,sans-serif"; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(10,8,16,.85)'; ctx.fillText('₺',RX-mw-3+1,23); ctx.fillStyle='#9dff9d'; ctx.fillText('₺',RX-mw-3,22); }
+  else txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right'); }
 function drawHUD(){
   ctx.setTransform(RS,0,0,RS,0,0); var RX=W-14-insR;
   if(pl.dead>0){ /* ölüm ekranı: HUD tamamen gizli */ var da=clamp((3.4-pl.dead)*1.5,0.35,0.92); ctx.fillStyle='rgba(0,0,0,'+da+')'; ctx.fillRect(0,0,W,H); if(da>0.3){ txt('HASTANEYE KALDIRILDIN',W/2,H/2,clamp(H*0.08,22,40),'#ff6b6b','center'); txt('Masraf: hastane faturası',W/2,H/2+clamp(H*0.08,22,40),13,'#cfd8e3','center'); } return; }
   var ms=drawMinimap();
   // para & can & yıldız
-  if(window.PX&&PX.isOn&&PX.digits){ var mstr=fmtMoney(money).replace('₺',''), msc=H<360?2:3, mw=PX.digits(mstr,RX,22,msc,'#9dff9d','right'); ctx.font='700 '+(msc*7+3)+"px 'Pixelify Sans',system-ui,sans-serif"; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(10,8,16,.85)'; ctx.fillText('₺',RX-mw-3+1,23); ctx.fillStyle='#9dff9d'; ctx.fillText('₺',RX-mw-3,22); }
-  else txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right');
+  moneyHUD(RX);
   var bw=clamp(W*0.15,90,140), bx=RX-bw, by=44;
   ctx.fillStyle='rgba(0,0,0,.55)'; rr(ctx,bx-2,by-2,bw+4,14,7); ctx.fill();
   ctx.fillStyle=pl.hp>35?'#e8344f':'#ff9a1f'; rr(ctx,bx,by,max(0,bw*clamp(pl.hp/100,0,1)),10,5); ctx.fill();
@@ -1346,10 +1348,10 @@ function render(){
 var hitStop=0, _aiN=0, _aiFar2=1e12;
 /* hasar dengesi: vuruştan sonra 0.5 sn yarı-dokunulmazlık, 1 yıldızda hasar yarı, tek karede en fazla 35 (patlama hariç) */
 var _hpPrev=100, _iframe=0;
-function plDamageGov(dt){ if(_iframe>0) _iframe-=dt; if(pl.dead){ _hpPrev=pl.hp; return; } var dmg=_hpPrev-pl.hp; if(dmg>0.01){ var k=(_iframe>0?0.3:1)*(heat<1.5?0.5:heat<2.5?0.75:1); if(window.__noDmgGov) k=1; var cap=dmg>=40&&!window.__lastExplode?35:999; dmg=Math.min(dmg*k,cap); pl.hp=_hpPrev-dmg; if(dmg>2&&_iframe<=0) _iframe=0.5; } _hpPrev=pl.hp; }
+function plDamageGov(dt){ if(_iframe>0) _iframe-=dt; if(pl.dead){ _hpPrev=pl.hp; return; } var dmg=_hpPrev-pl.hp; if(dmg>0.01){ var k=(_iframe>0?0.3:1)*(heat<1.5?0.45:heat<2.5?0.6:heat<3.5?0.8:1); if(window.__noDmgGov) k=1; var cap=dmg>=40&&!window.__lastExplode?35:999; dmg=Math.min(dmg*k,cap); pl.hp=_hpPrev-dmg; if(dmg>2&&_iframe<=0) _iframe=0.5; } _hpPrev=pl.hp; }
 function update(dt){
   if(hitStop>0){ hitStop-=dt; dt*=0.2; }
-  time+=dt;
+  time+=dt; window.fN=(window.fN||0)+1; /* güncelleme sayacı (periyodik kancalar için) */
   runHooks(updHooks,dt);
   var ctl=getCtl(); if(window.ISO&&(ctl.mx||ctl.my)&&(!pl.veh||(stick&&!(window.settings&&settings.surusMod==='klasik')))){ var idr=isoDir(ctl.mx,ctl.my); ctl.mx=idr[0]; ctl.my=idr[1]; }
   updatePlayer(dt,ctl);
@@ -1385,6 +1387,10 @@ uiTaps.unshift(function(){ if(resumeT>0){ resumeT=0; return true; } return false
 var fixAcc=0, FIXDT=1/60, slowN=0, RSMIN=min(1,rsMax);
 /* telefonda varsayılan 30 FPS (pil + ısınma + kararlı kare); kullanıcı Ayarlar'dan 60 seçebilir */
 function capFps(){ var st=window.settings||{}; if(st.fpsCap===30) return 30; if(st.fpsCap===60) return 0; return isTouch?30:0; }
+var PF={n:0,acc:0,u:0,r:0,mx:0,fps:0,uE:0,rE:0,mxS:0,t:0,hitch:0};
+function perfRec(u,r,dt){ PF.n++; PF.acc+=dt; PF.u+=u; PF.r+=r; if(u+r>PF.mx) PF.mx=u+r; if(dt>0.07) PF.hitch++; if(PF.acc>=1){ PF.fps=PF.n/PF.acc; PF.uE=PF.u/PF.n; PF.rE=PF.r/PF.n; PF.mxS=PF.mx; PF.hS=PF.hitch; PF.n=0; PF.acc=0; PF.u=0; PF.r=0; PF.mx=0; PF.hitch=0; } }
+window.perfHUD=function(){ if(!(window.settings&&settings.perfHUD)) return; ctx.save(); ctx.setTransform(RS,0,0,RS,0,0); var s=Math.round(PF.fps)+' FPS · güncelleme '+PF.uE.toFixed(1)+' ms · çizim '+PF.rE.toFixed(1)+' ms · en kötü '+Math.round(PF.mxS)+' ms · takılma '+(PF.hS||0)+' · K'+(window.PX&&PX.calcK?PX.calcK():'-')+' · '+(capFps()||60)+'Hz';
+  ctx.font='bold 10px system-ui,sans-serif'; var w=ctx.measureText(s).width+10; ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(W/2-w/2,H-16-(window.insB||0),w,14); ctx.fillStyle=PF.fps<26?'#ff8080':'#9dff9d'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,W/2,H-9-(window.insB||0)); ctx.restore(); };
 function frame(ts){
   requestAnimationFrame(frame);
   if(!started) return;
@@ -1393,8 +1399,9 @@ function frame(ts){
   // otomatik kalite: kare *işlem* süresine göre iner VE çıkar (30 Hz/düşük güç modunu yanlış okumaz)
   var t0=performance.now();
   /* sabit adımlı döngü (1/60 sn) + biriktirici; FPS sınırı ayarı (30/60) */ var cap=capFps(); if(cap&&ts-(window._lastR||0)<1000/cap-3){ last=ts-dt*1000; return; } window._lastR=ts; FIXDT=cap===30?1/30:1/60; if(resumeT>0) resumeT-=dt; else if(!paused){ fixAcc=min(fixAcc+dt,0.1); var ns=0; while(fixAcc>=FIXDT-1e-6&&ns<(FIXDT>0.02?3:6)){ try{ update(FIXDT); }catch(e){ ysErr(e,'update'); fixAcc=0; break; } fixAcc-=FIXDT; ns++; } window.renderAlpha=fixAcc/FIXDT; }
-  try{ render(); if(resumeT>0) drawResume(); window._rErrN=0; }catch(e){ window._rErrN=(window._rErrN||0)+1; if(window.ISO&&window._rErrN>=3){ window.ISO=false; window.isoBroken=true; try{ toast('Görüntü hatası: klasik üstten görünüme geçildi.',3.5); }catch(_){} } if(window._rErrN===60) ysErr({message:'Çizim sürekli hata veriyor: '+(e&&e.message),stack:e&&e.stack},'render-kalıcı'); ysErr(e,'render'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }catch(_){} }
-  var cost=performance.now()-t0; if(cost<200) costEMA=costEMA*0.95+cost*0.05; window.fxBudget=costEMA<11&&!window.fpsLow;
+  var _tU=performance.now(); try{ render(); if(resumeT>0) drawResume(); window._rErrN=0; }catch(e){ window._rErrN=(window._rErrN||0)+1; if(window.ISO&&window._rErrN>=3&&window.PX&&PX.isOn&&!PX.broken){ PX.broken=true; try{ toast('Görüntü hatası: sade izometrik görünüme geçildi.',3.5); }catch(_){} } if(window._rErrN===60) ysErr({message:'Çizim sürekli hata veriyor: '+(e&&e.message),stack:e&&e.stack},'render-kalıcı'); ysErr(e,'render'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }catch(_){} }
+  if(window.settings&&settings.perfHUD) try{ perfHUD(); }catch(_){}
+  var _tE=performance.now(), cost=_tE-t0; if(cost<200) costEMA=costEMA*0.95+cost*0.05; perfRec(_tU-t0,_tE-_tU,dt); window.fxBudget=costEMA<11&&!window.fpsLow;
   // gerçek kare aralığı (raster GPU'da olduğu için JS maliyeti yetmez); 30 Hz kilidini (iOS düşük güç) yanlış okuma
   fpsAcc+=dt; fpsN++; if(dt>0.0315&&dt<0.0355) lock30++; if(fpsAcc>2){ var fps=fpsN/fpsAcc, locked=lock30/fpsN>0.75, capd=capFps()===30; fpsAcc=0; fpsN=0; lock30=0;
     var auto2=!window.settings||settings.kalite==='oto', slow=capd?fps<26:(fps<42&&!locked), vslow=fps<(capd?22:30); window.fpsLow=slow;

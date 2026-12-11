@@ -36,7 +36,7 @@ var _saveT=30; updHooks.push(function(dt){ _saveT-=dt; if(_saveT<=0){ _saveT=30;
 window.addEventListener('pagehide',function(){ if(started) saveGame(); });
 document.addEventListener('visibilitychange',function(){ if(document.hidden&&started) saveGame(); });
 // ---------- ayarlar ----------
-function loadSettings(){ try{ var s=JSON.parse(localStorage.getItem(SET_KEY)||'null'); if(s) for(var k in s) settings[k]=s[k]; }catch(e){} applySettings(); }
+function loadSettings(){ try{ var s=JSON.parse(localStorage.getItem(SET_KEY)||'null'); if(s) for(var k in s) settings[k]=s[k]; }catch(e){} if(settings.gorunum==='ust') settings.gorunum='piksel'; /* üstten görünüm kaldırıldı: oyun her zaman 2.5D */ applySettings(); }
 function saveSettings(){ try{ localStorage.setItem(SET_KEY,JSON.stringify(settings)); }catch(e){} }
 function applySettings(){ window.muted=!settings.ses; window.ctlScale=settings.ctl; if(settings.kalite==='dusuk'){ rsMax=1; rsCur=1; } else if(settings.kalite==='yuksek'){ rsMax=min(window.devicePixelRatio||1,2); rsCur=rsMax; } else { rsMax=min(window.devicePixelRatio||1,1.5); rsCur=min(rsCur,rsMax); } if(started) resize(); else layoutButtons&&0; if(window.radioApplyMute) radioApplyMute(); }
 window.onBoot.push(loadSettings);
@@ -44,12 +44,13 @@ function settingsMenu(){ var it=[
   {t:'Ses: '+(settings.ses?'Açık':'Kapalı'),fn:function(){ settings.ses=!settings.ses; applySettings(); saveSettings(); }},
   {t:'Sürüş: '+((window.DRV_NAMES||{})[settings.surusMod||'direksiyon']||settings.surusMod),d:'Dokunmatik sürüş: direksiyon / kolay / klasik / eğim',fn:function(){ if(window.cycleDrvMode) cycleDrvMode(); else { settings.surusMod=settings.surusMod==='klasik'?'kolay':'klasik'; saveSettings(); } }},
   {t:'Saat: '+(realClockOn()?'Gerçek İstanbul saati':'Hızlı oyun saati'),d:'Gerçek: gündüz/gece ve ezan gerçek saate uyar. Hızlı: 1 sn = 1 oyun dakikası',fn:function(){ settings.gercekSaat=!realClockOn(); saveSettings(); }},
-  {t:'Görünüm: '+(settings.gorunum==='ust'?'Üstten (klasik)':settings.gorunum==='iso'?'İzometrik (eski)':'Piksel izometrik'),d:'Piksel sanat (önerilen) → eski izometrik → klasik üstten',fn:function(){ var g=settings.gorunum; settings.gorunum=(g==='ust')?'piksel':(g==='iso')?'ust':'iso'; window.isoAutoOff=false; if(window.PX){ PX.broken=false; } window.ISO=window.isoOn?isoOn():true; saveSettings(); }},
+  {t:'Görünüm: '+(settings.gorunum==='iso'?'İzometrik (sade)':'Piksel izometrik'),d:'Oyun her zaman 2.5D. Piksel sanat (önerilen) ↔ sade izometrik',fn:function(){ var g=settings.gorunum; settings.gorunum=(g==='iso')?'piksel':'iso'; window.isoAutoOff=false; if(window.PX){ PX.broken=false; } window.ISO=window.isoOn?isoOn():true; saveSettings(); }},
   {t:'Kare hızı: '+(capFps()===30?'30 FPS (pil dostu)':'60 FPS'),d:'Telefonda varsayılan 30 FPS; akıcı cihazlarda 60 seçilebilir',fn:function(){ settings.fpsCap=capFps()===30?60:30; saveSettings(); }},
   {t:'Muhtar\'ın Listesi',d:'Bugünün 3 küçük işi',closeAfter:true,fn:function(){ if(window.muhtarMenu) setTimeout(muhtarMenu,0); }},
   {t:'Titreşim: '+(settings.titresim===false?'Kapalı':'Açık'),d:'Vuruş/çarpma titreşimi (Android)',fn:function(){ settings.titresim=settings.titresim===false; saveSettings(); }},
   {t:'Kontrol boyutu: '+({0.85:'Küçük',1:'Normal',1.2:'Büyük'}[settings.ctl]||'Normal'),fn:function(){ settings.ctl=settings.ctl===1?1.2:settings.ctl===1.2?0.85:1; applySettings(); saveSettings(); }},
   {t:'Grafik: '+({oto:'Otomatik',dusuk:'Düşük (hızlı)',yuksek:'Yüksek'}[settings.kalite]),d:'Düşük: eski telefonlar için',fn:function(){ settings.kalite=settings.kalite==='oto'?'dusuk':settings.kalite==='dusuk'?'yuksek':'oto'; applySettings(); saveSettings(); }},
+  {t:'Performans göstergesi: '+(settings.perfHUD?'Açık':'Kapalı'),d:'FPS ve kare süresi (ms) üstte küçük yazıyla görünür; kasma olursa ekran görüntüsü at',fn:function(){ settings.perfHUD=!settings.perfHUD; saveSettings(); }},
   {t:'Başarımlar',d:'Gizli olanlar dahil',closeAfter:true,fn:function(){ if(window.achMenu) setTimeout(achMenu,0); }},
   {t:'Yetenekler',d:'Seviye '+prog.lvl+' · '+prog.pts+' puan · XP '+prog.xp+'/'+xpNeed(prog.lvl),closeAfter:true,fn:function(){ setTimeout(skillMenu,0); }},
   {t:'Durum',d:(window.story&&window.MISSIONS?'Hikaye '+story.stage+'/'+MISSIONS.length+' · ':'')+'Mülk '+Object.keys(owned.props).length+' · Bölge '+Object.keys(turf).filter(function(k){return turf[k]==='crew';}).length,dis:true},

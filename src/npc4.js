@@ -367,7 +367,7 @@ function drawWorld(vis){
 // dedikodu HUD: bulunduğun semtte yayılan söylenti
 var _gosK='', _gosT=0;
 function drawGossipHUD(){ if(card||window.dlg||window.menuUI) return; var d=districtAt(pl.x,pl.y), ru=null; for(var i=0;i<NS.rum.length;i++){ var r=NS.rum[i]; if(r.d===d||r.kn.length>8){ ru=r; break; } } if(!ru) return; var rk=ru.txt+'|'+d; var _gn=performance.now(); if(rk!==_gosK){ _gosK=rk; _gosT=_gn+6000; } var _gl=(_gosT-_gn)/1000; if(_gl<=0) return; if(_gl<1) ctx.globalAlpha=_gl;
-  var n=ru.kn.length, ms=mmSize(), x=10+insL, y=MMY()+ms+(window.PX&&PX.isOn?86:60), t='💬 '+(ru.good?'Hakkında iyi laflar: ':'Dedikodu: ')+'"'+ru.txt+'" · '+n+' kişi duydu'; ctx.font='bold 11px system-ui,sans-serif'; var w=min(W*0.4,ctx.measureText(t).width+14);
+  var n=ru.kn.length, ms=mmSize(), x=10+insL, y=MMY()+ms+(window.PX&&PX.isOn?76:60), t='💬 '+(ru.good?'Hakkında iyi laflar: ':'Dedikodu: ')+'"'+ru.txt+'" · '+n+' kişi duydu'; ctx.font='bold 11px system-ui,sans-serif'; var w=min(W*0.4,ctx.measureText(t).width+14);
   ctx.fillStyle='rgba(0,0,0,.45)'; rr(ctx,x,y-9,w,18,9); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.rect(x,y-9,w,18); ctx.clip(); ctx.fillStyle=ru.good?'#9be7a4':'#ffb27a'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(t,x+7,y+0.5); ctx.restore(); ctx.globalAlpha=1; }
 // ---------- Tanıdıklar sekmesi (story.js görev defteri çağırır) ----------
 function knownList(){ return RES.filter(function(R){ var s=NS.r[R.id]; return s&&(s.met||abs(s.f)>=10); }).sort(function(a,b){ return fOf(b)-fOf(a); }); }

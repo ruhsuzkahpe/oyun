@@ -32,13 +32,28 @@ PX.prewarm=function(){ if(PX._pw) return; PX._pw=1;
   q.push(function(){ if(PX.prewarmMap) PX.prewarmMap(sn); });
   var cl=[]; for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ var cx=cx0+dx, cy=cy0+dy; if(cx<0||cy<0||cx>Math.floor((MW-1)/PX.CH)||cy>Math.floor((MH-1)/PX.CH)) continue; cl.push([Math.abs(dx)+Math.abs(dy),cx,cy]); } cl.sort(function(a,b){ return a[0]-b[0]; });
   cl.forEach(function(c){ q.push(function(end){ var k=chKey(c[1],c[2],sn); if(CH.has(k)) return true; var j=JM.get(k)||PX.chunkJob(c[1],c[2],sn); j.k=k; if(!PX.chunkStep(j,end)){ JM.set(k,j); return false; } JM.delete(k); CH.set(k,PX.chunkFinish(j)); return true; }); });
-  var bl=buildings.filter(function(b){ return b.kind!=='fountain'&&Math.abs(b.x+b.w/2-px)<1500&&Math.abs(b.y+b.h/2-py)<1200; }).sort(function(a,b){ return Math.abs(a.x-px)+Math.abs(a.y-py)-Math.abs(b.x-px)-Math.abs(b.y-py); }).slice(0,28);
+  var bl=buildings.filter(function(b){ return b.kind!=='fountain'&&true; }).sort(function(a,b){ return Math.abs(a.x-px)+Math.abs(a.y-py)-Math.abs(b.x-px)-Math.abs(b.y-py); });
   bl.forEach(function(b){ q.push(function(){ var s0=PX.snowK, bb=bBudget; PX.snowK=sn?0.85:0; bBudget=1; try{ bSprite(b,night); }catch(e){} PX.snowK=s0; bBudget=bb; return true; }); });
   /* araç sprite'ları: tür × renk için eksen hizalı 4 yön (park halindeki arabalar); anahtar PX.vehSprite ile aynı olduğundan önbellek isabet eder */
   if(window.VT&&PX.vehSprite){ var cols=window.CARCOL||[]; Object.keys(VT).forEach(function(t){ if(t==='tekne'||t==='jetski'||t==='sahilg'||t==='traktor') return; var list=VT[t].randCol&&cols.length?cols:[VT[t].col]; list.forEach(function(col){ q.push(function(){ for(var d=0;d<16;d+=4){ try{ PX.vehSprite({type:t,color:col,a:d/16*Math.PI*2,L:VT[t].L,Wd:VT[t].W,hp:VT[t].hp,x:0,y:0,speed:0}); }catch(e){} } return true; }); }); }); }
   function tick(){ if(window.started){ return; } var t0=performance.now(), end=t0+7; while(q.length&&performance.now()<end){ var r=q[0](end); if(r!==false) q.shift(); } if(q.length) setTimeout(tick,0); }
   setTimeout(tick,0); };
 
+
+/* ---- boşta ısıtıcı: kare aralarındaki boş zamanda (requestIdleCallback) yakındaki binaların, araçların (16 yön) ve sokak eşyalarının sprite'larını önceden üretir.
+   Böylece yürürken/sürerken "yeni bina geldi → takılma" olmaz. Bir iş yalnızca boş zamana sığacaksa başlar. */
+var WM={list:null,lt:0,props:false,n:0};
+function warmTick(deadline){ schedWarm(); if(!G.started||!PX.isOn||G.paused&&!G.KRdbg) return; var t0=performance.now(), rem=deadline&&deadline.timeRemaining?deadline.timeRemaining():6, end=t0+Math.min(rem,14)-1; if(end-t0<3) return;
+  var night=(G.nightK||0)>0.15, sb=bBudget, sf=bFirst, sfT=fT0;
+  try{
+    if(!WM.props&&STAT){ WM.props=true; var seen={}; for(var i=0;i<STAT.length;i++){ var st=STAT[i]; if(st.t==='prop'&&!seen[st.k]){ seen[st.k]=1; try{ PX.propSprite(st.k); }catch(e){} } } return; }
+    var now=performance.now(); if(!WM.list||now-WM.lt>1500){ WM.lt=now; var px=pl.x, py=pl.y; WM.list=buildings.filter(function(b){ return b.kind!=='fountain'; }).sort(function(a,b){ return Math.abs(a.x+a.w/2-px)+Math.abs(a.y+a.h/2-py)-Math.abs(b.x+b.w/2-px)-Math.abs(b.y+b.h/2-py); }); }
+    var L=WM.list; for(var j=0;j<L.length&&performance.now()+genEMA*1.3<end;j++){ var b=L[j]; if(bHas(b,night)) continue; bBudget=1; bFirst=true; bSprite(b,night); WM.n++; }
+    if(PX.vehSprite) for(var v=0;v<vehicles.length&&performance.now()+3<end;v++){ var vv=vehicles[v]; if(vv.type==='boat'||Math.abs(vv.x-pl.x)+Math.abs(vv.y-pl.y)>1600) continue; var wk=vv.type+'|'+vv.color+'|'+(vv.driver?1:0)+'|'+(vv.dead?1:0); if(vv._wk===wk) continue; var a0=vv.a, d=0; for(;d<16&&performance.now()+3<end;d++){ vv.a=d/16*Math.PI*2; try{ PX.vehSprite(vv); }catch(e){} } vv.a=a0; if(d===16) vv._wk=wk; }
+  } finally { bBudget=sb; bFirst=sf; fT0=sfT; } }
+function schedWarm(){ if(G.requestIdleCallback) requestIdleCallback(warmTick,{timeout:1000}); else setTimeout(function(){ warmTick(null); },40); }
+schedWarm();
+PX.warmDbg=WM;
 // ---- ışık havuzu sprite'ı (dither'lı) ----
 var BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function pool(r,col){ var w=r*2, h=r, pb=new PX.PB(w,h), q=PX.rgb(C(col)); for(var y=0;y<h;y++) for(var x=0;x<w;x++){ var dx=(x+0.5-r)/r, dy=(y+0.5-h/2)/(h/2), d=Math.sqrt(dx*dx+dy*dy); if(d>1) continue; var a=Math.pow(1-d,1.3), lv=Math.floor(a*4+BAY[(y%4)*4+(x%4)]/16); lv=Math.min(4,lv); if(lv<=0) continue; var k=lv/4*0.75; pb.d[y*w+x]=PX.pack(q[0]*k,q[1]*k,q[2]*k); } return pb.canvas(); }
@@ -69,14 +84,14 @@ function constrain(x,y,r,list){ var key=x+y, lo=-1e9, hi=1e9; for(var i=0;i<list
     var bk=bKey(b); if(x-r>=x1||y-r>=y1){ if(bk+0.01>lo) lo=bk+0.01; } else { if(bk-0.01<hi) hi=bk-0.01; } }
   if(key<lo) key=lo; if(key>hi) key=hi; return key; }
 // ---- bina sprite önbelleği ----
-var BQ=new Map(), BQmax=(G.isTouch||('ontouchstart' in window))?120:140, bBudget=0;
+var BQ=new Map(), BQmax=460, bBudget=0;
 /* PX.decoKey(b) → takvim süsleri (yılbaşı ışıkları, mahya, bayrak...) için ek anahtar; PX.decorate(b,mode,sp,key) sprite'ı süsler */
-var _bm=0, _bx='', fT0=0, bFirst=false;
+var _bm=0, _bx='', fT0=0, bFirst=false, genEMA=4;
 function bkey(b,night){ _bm=(night?1:0)|(PX.snowK>0.3?2:0); _bx=PX.decoKey?PX.decoKey(b):''; return 'm'+_bm+(b.kind==='stadium'&&G.AN&&AN.match&&AN.match.ph>=0&&AN.match.ph<=2?'c':'')+_bx; }
 function bHas(b,night){ var e=b._pxs; return !!(e&&e[bkey(b,night)]); }
 function bSprite(b,night){ var k=bkey(b,night), mode=_bm, xk=_bx, e=b._pxs||(b._pxs={}); if(e[k]){ BQ.delete(b); BQ.set(b,1); return e[k]; }
   /* bütçe: kare başına en çok 1 bina (ilk karelerde 40) ve karenin ilk 10 ms'si geçtiyse bu kareye bina üretme; sprite yoksa başka modun sprite'ı ya da yer tutucu */
-  if(bBudget<=0||(!bFirst&&performance.now()-fT0>10)) return e['m'+mode]||e.m0||e.m1||e.m2||e.m3||null; bBudget--; e[k]=PX.buildBuilding(b,mode); if(xk&&PX.decorate){ try{ e[k]=PX.decorate(b,mode,e[k],xk)||e[k]; }catch(er){} } BQ.delete(b); BQ.set(b,1);
+  var _now=performance.now(); if(bBudget<=0||(!bFirst&&(_now-fT0>(isTouch?6:10)||(isTouch&&genEMA>5))&&!(b._miss&&_now-b._miss>1200))){ if(!b._miss) b._miss=_now; return e['m'+mode]||e.m0||e.m1||e.m2||e.m3||null; } b._miss=0; bBudget--; var _gt=performance.now(); e[k]=PX.buildBuilding(b,mode); if(xk&&PX.decorate){ try{ e[k]=PX.decorate(b,mode,e[k],xk)||e[k]; }catch(er){} } genEMA=genEMA*0.8+(performance.now()-_gt)*0.2; for(var kk in e) if(kk!==k) delete e[kk]; BQ.delete(b); BQ.set(b,1);
   while(BQ.size>BQmax){ var o=BQ.keys().next().value; BQ.delete(o); if(o._pxs){ o._pxs=null; } } return e[k]; }
 // ---- çizim listesi ----
 var items=[], NI=0;

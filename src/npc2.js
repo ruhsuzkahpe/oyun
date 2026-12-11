@@ -24,8 +24,8 @@ function updatePed(p,dt){
       p.actT-=dt; var tx=pl.x,ty=pl.y, d=dist(p.x,p.y,tx,ty);
       if(pl.veh||pl.dead||p.actT<=0){ p.state='walk'; p.path=null; if(pl.veh) say(p,'Kaç bakalım, kaç!',2); return; }
       p.a=atan2(ty-p.y,tx-p.x); p.ph+=dt*10;
-      if(d>18){ pedMove(p,cos(p.a)*120*dt,sin(p.a)*120*dt); }
-      p.atkT-=dt; if(d<22&&p.atkT<=0){ p.atkT=0.9; pl.hp-=3; pl.hurt=0.2; sfx('punch'); p.punch=0.15; }
+      if(d>18){ pedMove(p,cos(p.a)*95*dt,sin(p.a)*95*dt); }
+      p.atkT-=dt; if(d<22&&p.atkT<=0){ p.atkT=1.4; pl.hp-=2; pl.hurt=0.2; sfx('punch'); p.punch=0.15; }
       if(p.punch>0) p.punch-=dt;
       return;
     case 'act':
@@ -90,7 +90,7 @@ function npcEvent(kind,x,y,sev,byPlayer,victim){
     if(sev>=3&&pr!=='merakli') pr='korkak';
     if(pr==='korkak'||(pr==='sakin'&&sev>=2)){ p.state='flee'; p.fear=rnd(5,8); p.tx=x; p.ty=y; if(Math.random()<.5) say(p,pick(BARK.scream),2); }
     else if(pr==='merakli'||pr==='geveze'){ p.state='film'; p.actT=rnd(6,11); p.tx=x; p.ty=y; p.posted=false; if(Math.random()<.6) say(p,pick(BARK.film),2.5); }
-    else if(pr==='sinirli'){ if(byPlayer&&!pl.veh&&d<200&&sev<3){ p.state='fight'; p.actT=12; say(p,pick(BARK.angry),2.5); } else { p.state='flee'; p.fear=5; p.tx=x; p.ty=y; } }
+    else if(pr==='sinirli'){ if(byPlayer&&!pl.veh&&d<140&&sev<3&&Math.random()<0.4){ p.state='fight'; p.actT=7; say(p,pick(BARK.angry),2.5); } else { p.state='flee'; p.fear=5; p.tx=x; p.ty=y; } }
     else if(pr==='vatandas'){ if(byPlayer&&(sev>=2||Math.random()<0.5)){ p.state='call'; p.actT=4.5; say(p,pick(BARK.call),3); } else { p.state='film'; p.actT=6; p.tx=x; p.ty=y; } }
     else { say(p,pick(BARK.calm),2.5); }
   }

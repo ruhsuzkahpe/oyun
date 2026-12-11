@@ -10,7 +10,8 @@ var PANTS=['#2c3e50','#34495e','#3b3b3b','#5d4037','#1f3a6e','#7f8c8d','#4a4a6a'
 var POI={cay:[],mosque:[],park:[],sahil:[],shop:[],home:[],work:[],meydan:[],bazaar:[],pier:[]};
 function wpick(arr,w){ var r=Math.random(),a=0; for(var i=0;i<arr.length;i++){ a+=w[i]; if(r<a) return arr[i]; } return arr[arr.length-1]; }
 function ringOf(bi,bj){ return {x0:(bi*BP+3.5)*T,x1:(bi*BP+8.5)*T,y0:(bj*BP+3.5)*T,y1:(bj*BP+8.5)*T}; }
-function frontOf(b){ // binanın önündeki kaldırım noktası
+function frontOf(b){ var fo=b._fo; if(fo&&fo.k===b.x+b.y*7+b.w*13+b.h*17) return {x:fo.x,y:fo.y,b:b}; var r0=frontOf0(b); b._fo={x:r0.x,y:r0.y,k:b.x+b.y*7+b.w*13+b.h*17}; return r0; }
+function frontOf0(b){ // binanın önündeki kaldırım noktası
   var bi=floor((b.x+1)/T/BP), bj=floor((b.y+1)/T/BP), r=ringOf(bi,bj);
   var cx=b.x+b.w/2, cy=b.y+b.h/2;
   var c=[[cx,r.y0],[cx,r.y1],[r.x0,cy],[r.x1,cy]], best=c[0], bd=1e9;
