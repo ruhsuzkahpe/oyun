@@ -241,16 +241,21 @@ function themeOf(INT){ var S=INT.S; if(S.px) return S.px; return TH[INT.D.id]||n
 G.ICP.has=function(INT){ return !!(G.PX&&PX.isOn&&INT&&themeOf(INT)); };
 G.ICP.render=function(INT,drunk){ var S=INT.S, th=themeOf(INT), P=INT.p; T=G.time||0;
   K=PX.calcK(); var nw=Math.ceil(W/K), nh=Math.ceil(H/K);
-  var sx=Math.max(0.42,(nw+6)/S.w); SX=sx; SY=sx*0.45; G.ICP.SX=SX; G.ICP.SY=SY;
+  var pz=(typeof S.pxZoom==='function'?S.pxZoom():S.pxZoom)||1, sx=Math.max(0.42,(nw+6)/S.w)*pz; SX=sx; SY=sx*0.45; G.ICP.SX=SX; G.ICP.SY=SY;
   if(!S._pxbg||S._pxSX!==sx){ S._pxbg=buildBG(S,th); S._pxSX=sx; } var B=S._pxbg;
   if(!S._items){ S._items=(th.items||[]).slice(); if(th.extra) th.extra(S,S._items); }
   if(nw!==aw||nh!==ah){ aw=A.width=E.width=nw; ah=A.height=E.height=nh; }
-  var tp=Math.ceil((40+(G.insT||0))/K), px=X(P.x), py=Y(P.y)-14, tx=B.RW<=aw?(B.RW-aw)/2:Math.max(0,Math.min(B.RW-aw,px-aw/2)), ty=Math.min(Math.max(py-ah*0.6,-tp),Math.max(-tp,B.RH-ah)); if(B.RH+tp<=ah) ty=-Math.min(ah-B.RH,Math.max(tp,Math.round((ah-B.RH)/2))); /* üst arayüz şeridi (Cıvıl/menü) duvar tabelasını örtmesin */
+  var tp=Math.ceil((40+(G.insT||0))/K), px=X(P.x), py=Y(P.y)-14, tch=!!(G.isTouch||G.__forceTouch), ovx=Math.round(aw*(S.pxOver!=null?S.pxOver:(tch?0.26:0))), ovy=tch?Math.round(ah*0.22):0;
+  /* dokunmatikte kamera her mekânda oyuncuyu izler ve kenarlarda biraz taşar: köşedeki eşya/kapı/kale joystick ya da butonların altında kalmaz */
+  var cx0=B.RW<=aw?(B.RW-aw)/2:0, cx1=B.RW<=aw?(B.RW-aw)/2:B.RW-aw, tx=Math.max(cx0-ovx,Math.min(cx1+ovx,px-aw/2)); if(!ovx) tx=B.RW<=aw?(B.RW-aw)/2:Math.max(0,Math.min(B.RW-aw,px-aw/2));
+  var cy0=-tp, cy1=Math.max(-tp,B.RH-ah); if(B.RH+tp<=ah){ cy0=cy1=-Math.min(ah-B.RH,Math.max(tp,Math.round((ah-B.RH)/2))); } /* üst arayüz şeridi (Cıvıl/menü) duvar tabelasını örtmesin */
+  var ty=Math.min(Math.max(py-ah*0.55,cy0),cy1+ovy);
   if(INT._pcx===undefined){ INT._pcx=tx; INT._pcy=ty; } INT._pcx+=(tx-INT._pcx)*0.15; INT._pcy+=(ty-INT._pcy)*0.15; camX=Math.round(INT._pcx); camY=Math.round(INT._pcy);
   if(drunk>0.05){ camX+=Math.round(Math.sin(T*1.3)*drunk*4); }
   ax.setTransform(1,0,0,1,0,0); ax.globalCompositeOperation='source-over'; ax.globalAlpha=1; ax.fillStyle='#050308'; ax.fillRect(0,0,aw,ah); ex.setTransform(1,0,0,1,0,0); ex.clearRect(0,0,aw,ah);
   ax.setTransform(1,0,0,1,-camX,-camY); ex.setTransform(1,0,0,1,-camX,-camY);
   ax.drawImage(B.bg,0,0); ex.drawImage(B.em,0,0);
+  if(camX<0) ax.drawImage(B.bg,0,0,1,B.RH,camX,0,-camX,B.RH); if(camX+aw>B.RW) ax.drawImage(B.bg,B.RW-1,0,1,B.RH,B.RW,0,camX+aw-B.RW,B.RH); if(camY+ah>B.RH){ var x0b=Math.min(0,camX), x1b=Math.max(B.RW,camX+aw); ax.drawImage(B.bg,0,B.RH-1,B.RW,1,0,B.RH,B.RW,camY+ah-B.RH); if(x0b<0) ax.drawImage(B.bg,0,B.RH-1,1,1,x0b,B.RH,-x0b,camY+ah-B.RH); if(x1b>B.RW) ax.drawImage(B.bg,B.RW-1,B.RH-1,1,1,B.RW,B.RH,x1b-B.RW,camY+ah-B.RH); } /* taşan kenar: arka planın kenar sütunu uzatılır (siyah boşluk yok) */
   if(th.dance) danceFloor(ax,ex,th.dance(S));
   if(th.floorFx) th.floorFx(ax,ex,S,T);
   // derinlik sıralı: eşyalar + NPC + oyuncu

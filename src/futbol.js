@@ -206,7 +206,7 @@ function DOORXY(){ var D=DEFS.halisaha&&DEFS.halisaha.door; return D?{x:D.x,y:D.
 DEFS.halisaha={id:'halisaha',name:'Yeditepe Halı Saha',icon:'⚽',col:'#2e8b3a',glow:'rgba(120,230,120,1)',music:null,
   isOpen:function(){ var h=(G.realClockOn&&realClockOn())?ist().h:Math.floor(gameHour()); return !(h>=2&&h<9); } /* oyun saati gerçek değilse oyun saatine göre */, doorLabel:function(){ return this.isOpen()?'Yeditepe Halı Saha':'Halı Saha (09:00)'; },
   doorTry:function(){ if(!this.isOpen()){ toast('Halı saha kapalı. Açılış 09:00.',2.6); return; } I.enterInterior('halisaha'); },
-  build:function(){ regIK(); var S={w:900,h:430,pad:16,npcs:[],solids:[],acts:[],zoom:1,spawn:{x:120,y:400}}; S.exit={x:80,y:S.h-18,label:'Dışarı çık',fn:function(){ I.exitInterior(); }}; S.px=th();
+  build:function(){ regIK(); var S={w:900,h:430,pad:16,npcs:[],solids:[],acts:[],zoom:1,spawn:{x:120,y:400},pxZoom:function(){ return G.isTouch?1.6:1; },pxOver:(G.isTouch?0.3:0)}; S.exit={x:80,y:S.h-18,label:'Dışarı çık',fn:function(){ I.exitInterior(); }}; S.px=th();
     S.px.items=S.px.items.map(function(it){ var o={}; for(var k in it) o[k]=it[k]; if(o.k==='fbtop'){ o.S=S; o.cond=function(){ return true; }; } return o; });
     S.solids.push({x:20,y:150,w:30,h:110},{x:850,y:150,w:30,h:110},{x:40,y:330,w:90,h:40});
     S.ball={x:450,y:235,z:0,vx:0,vy:0,vz:0};
@@ -223,7 +223,7 @@ DEFS.halisaha={id:'halisaha',name:'Yeditepe Halı Saha',icon:'⚽',col:'#2e8b3a'
 function sahaUpd(S,dt){ if(S.live){ liveUpd(S,dt); return; } var B=S.ball; if(S._items&&!S._topIt){ S._topIt=S._items.filter(function(it){ return it.k==='fbtop'; })[0]; } if(S._topIt){ S._topIt.x=B.x; S._topIt.y=B.y; } // NPC'ler topun peşinde, top sekiyor
   B.x+=B.vx*dt; B.y+=B.vy*dt; B.vx*=Math.pow(0.45,dt); B.vy*=Math.pow(0.45,dt); B.vz-=500*dt; B.z+=B.vz*dt; if(B.z<0){ B.z=0; B.vz=Math.abs(B.vz)*0.35; if(B.vz<20) B.vz=0; }
   if(B.x<70||B.x>830){ B.vx*=-0.8; B.x=cl(B.x,70,830); } if(B.y<50||B.y>395){ B.vy*=-0.8; B.y=cl(B.y,50,395); }
-  var P=IN.INT&&IN.INT.p; if(P&&dist(P.x,P.y,B.x,B.y)<14&&Math.hypot(B.vx,B.vy)<120){ var a=Math.atan2(B.y-P.y,B.x-P.x); B.vx=Math.cos(a)*220; B.vy=Math.sin(a)*220; B.vz=60; if(G.fbSes) fbSes.kick(); }
+  var P=IN.INT&&IN.INT.p; if(P) plTop(S,B,P,dt,false);
   S.oyuncular.forEach(function(n){ n._t=(n._t||0)-dt; if(n._t<=0){ n._t=rr(0.6,1.6); var tx=B.x+rr(-90,90)+(n.side?60:-60), ty=B.y+rr(-70,70); if(n.fbi===0||n.fbi===5){ tx=n.fbi?820:80; ty=cl(B.y,160,260); } I.npcGo(n,cl(tx,70,830),cl(ty,50,395),n.walkSp||90); }
     if(dist(n.x,n.y,B.x,B.y)<12&&Math.hypot(B.vx,B.vy)<90){ var gx=n.side?60:840, a2=Math.atan2(235+rr(-60,60)-n.y,gx-n.x)+rr(-0.6,0.6); var pw=rr(150,300); B.vx=Math.cos(a2)*pw; B.vy=Math.sin(a2)*pw; B.vz=rr(0,140); if(G.fbSes&&Math.random()<0.5) fbSes.kick(); if(!n.say&&Math.random()<0.12) I.npcSay(n,pk(['Pas ver pas!','Benim benim!','Ofsayt yok halı sahada!','Kaleci çıkma!','Gol gol gol!','Hakem nerde?']),1.8); } });
   if(Math.random()<dt*0.04&&!S.cemil.say) I.npcSay(S.cemil,pk(['Çaylar geldi, Allah ne verdiyse.','Topu çite atan çay ısmarlar!','Duşlar sıcak... Sıcak sayılır.','Kartallar bir sonraki saati tuttu, uzatmayın.']),3); }
@@ -250,10 +250,7 @@ function liveUpd(S,dt){ var L=S.live, B=S.ball, P=IN.INT.p, c=G.getCtl();
     if(w){ addMoney(150,pl.x,pl.y); } var F=FB(); if(F.kadro) F.kadro.forEach(function(p){ p.moral=cl(p.moral+(w?4:d?1:-2),0,100); }); dirty();
     liveMsg(S,(w?'KAZANDIN! ':d?'BERABERE. ':'KAYBETTİN. ')+L.sk[0]+' - '+L.sk[1],4); toast(w?'🎉 Maçı kazandın! +₺150':d?'Berabere bitti.':'Kaybettin, rövanş için Cemil Abi\'yle konuş.',3.4); return; }
   /* oyuncu: sürme + şut */
-  L.kickCd=Math.max(0,L.kickCd-dt); var d=dist(P.x,P.y,B.x,B.y), atkEdge=c.attack&&!L.lastAtk; L.lastAtk=!!c.attack;
-  if(d<15&&B.z<14&&L.kickCd<=0){ if(atkEdge){ kickBall(S,B,P.x,P.y,P.a,c.run?430:360,true); L.kickCd=0.25; L.poss='pl'; }
-    else if(P.moving){ var sp=c.run?150:95; B.x=P.x+Math.cos(P.a)*11; B.y=P.y+Math.sin(P.a)*11; B.vx=Math.cos(P.a)*sp; B.vy=Math.sin(P.a)*sp; L.poss='pl'; } }
-  else if(atkEdge&&d<26&&B.z<20&&L.kickCd<=0){ kickBall(S,B,P.x,P.y,Math.atan2(B.y-P.y,B.x-P.x),320,true); L.kickCd=0.25; }
+  var d=dist(P.x,P.y,B.x,B.y); if(plTop(S,B,P,dt,true)) L.poss='pl';
   /* yapay zekâ */
   var near=[null,null], nd=[1e9,1e9]; S.oyuncular.forEach(function(n){ if(n.fbi%5===0) return; var q=dist(n.x,n.y,B.x,B.y); if(q<nd[n.side]){ nd[n.side]=q; near[n.side]=n; } });
   if(d<nd[0]) near[0]=null; /* topa en yakın biz isek arkadaşlar koşmasın */
@@ -269,6 +266,15 @@ function liveUpd(S,dt){ var L=S.live, B=S.ball, P=IN.INT.p, c=G.getCtl();
       else { kickBall(S,B,n.x,n.y,Math.atan2(235-n.y,atkX-n.x)+rr(-0.5,0.5),160,false); } }
     n._kc=(n._kc||0)-dt; });
   ballPhys(S,B,dt,false); }
+/* oyuncu + top: yaklaşınca top ayağına gelir (sürersin), kendiliğinden vurmaz. Vur/Şut butonu = şut (Koş basılıysa sert), topa yakın değilsen yumruk yerine boşa vurmaz.
+   Top ayaktayken hareket etmezsen top önünde durur; yön değiştirince top da döner. */
+function plTop(S,B,P,dt,live){ var c=G.getCtl?G.getCtl():{}, K=S.kt||(S.kt={cd:0,last:false,hold:0}), d=dist(P.x,P.y,B.x,B.y), atkEdge=!!c.attack&&!K.last; K.last=!!c.attack; K.cd=Math.max(0,K.cd-dt);
+  if(d<70&&G.pl) pl.atk=Math.max(pl.atk||0,0.06); /* topun yanında yumruk atma */
+  var own=d<16&&B.z<14&&K.cd<=0;
+  if(atkEdge&&d<26&&B.z<20&&K.cd<=0){ var a=own?P.a:Math.atan2(B.y-P.y,B.x-P.x); kickBall(S,B,P.x,P.y,a,c.run?430:(own?360:320),live); K.cd=0.3; K.hold=0; return true; }
+  if(own){ var mv=!!P.moving, sp=mv?(c.run?150:95):0, ta=P.a; /* top ayağın önünde, yumuşak takip */
+    var tx=P.x+Math.cos(ta)*10, ty=P.y+Math.sin(ta)*10, k=Math.min(1,dt*(mv?14:8)); B.x+=(tx-B.x)*k; B.y+=(ty-B.y)*k; B.vx=Math.cos(ta)*sp; B.vy=Math.sin(ta)*sp; B.vz=0; B.z=0; K.hold+=dt; return true; }
+  K.hold=0; return false; }
 function kickBall(S,B,x,y,a,pw,byPl){ if(byPl){ var atkX=840, gy=(GM.y0+GM.y1)/2, toG=Math.atan2(gy-y,atkX-x); if(Math.cos(a)>0.25&&Math.abs(atkX-x)<380){ var da=toG-a; a+=cl(da,-0.35,0.35); } }
   B.x=x+Math.cos(a)*12; B.y=y+Math.sin(a)*12; B.vx=Math.cos(a)*pw; B.vy=Math.sin(a)*pw; B.vz=pw>300?rr(40,110):20; if(G.fbSes) fbSes.kick(); }
 function ballPhys(S,B,dt,frozen){ var L=S.live; B.x+=B.vx*dt; B.y+=B.vy*dt; B.vx*=Math.pow(0.5,dt); B.vy*=Math.pow(0.5,dt); B.vz-=500*dt; B.z+=B.vz*dt; if(B.z<0){ B.z=0; B.vz=Math.abs(B.vz)*0.35; if(B.vz<20) B.vz=0; }
@@ -349,6 +355,6 @@ updHooks.push(function(dt){ if(!G.started) return; try{ tick-=dt; if(tick<=0){ t
 // keşif sahnesindeki top (piksel)
 if(G.PX&&PX.itemHooks){ PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ if(!SC) return; var B=SC.b; if(B.x<wx0-40||B.x>wx1+40||B.y<wy0-40||B.y>wy1+40) return; if(!SC._o) SC._o={draw:function(ax,ex,u,v){ var z=Math.round(SC.b.z/6); ax.fillStyle='rgba(0,0,0,.3)'; ax.fillRect(u-1,v,3,1); ax.fillStyle='#111'; ax.fillRect(u-2,v-3-z,4,4); ax.fillStyle='#f8f8f8'; ax.fillRect(u-1,v-3-z,2,3); }}; push(B.x,B.y+2,3,SC._o); }); }
 // çevrimdışı özet için: son dönüşten beri oynanan maçlar olay günlüğüne düşer (bizSonuc → olayYaz)
-G.FBdbg={FB:FB,yeniLig:yeniLig,ligIsle:ligIsle,kupaKur:kupaKur,kupaIsle:kupaIsle,bizimMac:bizimMac,macOyna:macOyna,takimKur:function(ad,ri2){ takimKur(ad||'Test Spor',RENK[ri2||0]); },sahne:function(){ scT=0; sahneKur(); return SC; },SC:function(){ return SC; },slotlar:slotlar,rezYap:rezYap,aktifRez:aktifRez,cemil:function(){ var S=IN.INT&&IN.INT.S; if(S) cemilMenu(S); },seri:seri,guc:takimGuc,siralama:siralama,kacir:function(){ FB().teklif=null; FB().kadro.forEach(function(p){ p.moral=20; p.kis='hirsli'; }); var r=Math.random; Math.random=function(){ return 0.01; }; try{ kacirmaKontrol(); }finally{ Math.random=r; } }};
+G.FBdbg={FB:FB,canli:function(){ var S=IN.INT&&IN.INT.S; if(S) canliMac(S); },yeniLig:yeniLig,ligIsle:ligIsle,kupaKur:kupaKur,kupaIsle:kupaIsle,bizimMac:bizimMac,macOyna:macOyna,takimKur:function(ad,ri2){ takimKur(ad||'Test Spor',RENK[ri2||0]); },sahne:function(){ scT=0; sahneKur(); return SC; },SC:function(){ return SC; },slotlar:slotlar,rezYap:rezYap,aktifRez:aktifRez,cemil:function(){ var S=IN.INT&&IN.INT.S; if(S) cemilMenu(S); },seri:seri,guc:takimGuc,siralama:siralama,kacir:function(){ FB().teklif=null; FB().kadro.forEach(function(p){ p.moral=20; p.kis='hirsli'; }); var r=Math.random; Math.random=function(){ return 0.01; }; try{ kacirmaKontrol(); }finally{ Math.random=r; } }};
 })();
 
