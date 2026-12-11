@@ -85,12 +85,18 @@ function updateAnimal(a,dt,idx){
     if(a.follow<=0&&a.kind==='cat'){ a.say='Miyav (görüşürüz)'; a.sayT=2; }
     return; }
   // kaçış
-  if(dp<(pspd>140?90:20)&&a.state!=='run'){ a.state='run'; a.t=1.5; a.a=atan2(a.y-pl.y,a.x-pl.x); if(a.kind==='cat'){ a.say='Pısss!'; a.sayT=1; } }
+  if(dp<(pspd>140?90:20)&&a.state!=='run'&&a.state!=='chase'){ a.state='run'; a.t=1.5; a.a=atan2(a.y-pl.y,a.x-pl.x); if(a.kind==='cat'){ a.say='Pısss!'; a.sayT=1; } }
   // köpekler gece motorları kovalar
-  if(a.kind==='dog'&&pl.veh&&pl.veh.type==='motor'&&dp<260){ a.state='chase'; }
-  if(a.kind==='dog'&&!pl.veh&&ctlRunning&&dp<120&&(gameHour()>=21||gameHour()<6)) a.state='chase';
-  if(a.state==='chase'){ var ca=atan2(pl.y-a.y,pl.x-a.x); a.a=ca; animalMove(a,cos(ca)*230*dt,sin(ca)*230*dt); if(Math.random()<dt*1.5){ a.say=pick(['Hav hav!','HAV!','Grrr hav!']); a.sayT=0.9; } if(dp>320||(pl.veh&&pl.veh.type!=='motor')) a.state='idle';
-    if(dp<14&&!pl.veh&&Math.random()<dt){ pl.hp-=2; pl.hurt=0.15; } return; }
+  if(a.calm>0) a.calm-=dt;
+  if(a.state!=='chase'&&!(a.calm>0)){
+    if(a.kind==='dog'&&pl.veh&&pl.veh.type==='motor'&&dp<260){ a.state='chase'; a.ct=0; a.still=0; }
+    if(a.kind==='dog'&&!pl.veh&&ctlRunning&&dp<120&&(gameHour()>=21||gameHour()<6)){ a.state='chase'; a.ct=0; a.still=0; }
+  }
+  if(a.state==='chase'){ a.ct=(a.ct||0)+dt; var ca=atan2(pl.y-a.y,pl.x-a.x); a.a=ca; if(dp>18) animalMove(a,cos(ca)*230*dt,sin(ca)*230*dt); if(Math.random()<dt*1.5){ a.say=pick(['Hav hav!','HAV!','Grrr hav!']); a.sayT=0.9; }
+    /* koşmayı bırakıp durursan köpek sakinleşir; en fazla ~8 sn kovalar, sonra bir süre bulaşmaz */
+    a.still=(!pl.veh&&!ctlRunning)?(a.still||0)+dt:0;
+    if(dp>320||(pl.veh&&pl.veh.type!=='motor')||a.ct>8||a.still>1.6){ a.state='walk'; a.a=atan2(a.y-pl.y,a.x-pl.x); a.t=rnd(2,4); a.calm=25; if(a.still>1.6){ a.say='Hrrr... (sakinleşti)'; a.sayT=1.6; } return; }
+    if(dp<16&&!pl.veh&&!(a.bt>0)){ a.bt=1.1; pl.hp-=2; pl.hurt=0.15; a.say='GRRR!'; a.sayT=0.8; } if(a.bt>0) a.bt-=dt; return; }
   a.t-=dt;
   if(a.state==='run'){ animalMove(a,cos(a.a)*200*dt,sin(a.a)*200*dt); if(a.t<=0){ a.state='idle'; a.t=rnd(1,3); } return; }
   if(a.t<=0){ var r=Math.random(); if(r<.4){ a.state='walk'; a.a=rnd(0,TAU); a.t=rnd(1,4); } else if(r<.7){ a.state='sit'; a.t=rnd(3,9); } else { a.state='sleep'; a.t=rnd(6,15); } if(a.kind==='cat'&&Math.random()<.15&&dp<300){ a.say=pick(['Miyav','Mrrr','Miyaaav?']); a.sayT=1.4; } }
@@ -98,7 +104,7 @@ function updateAnimal(a,dt,idx){
 }
 interactProviders.push(function(){
   if(pl.veh) return null; var best=null,bd=34;
-  for(var i=0;i<animals.length;i++){ var a=animals[i]; if(a.kind==='pigeon'||a.hidden) continue; var d=dist(a.x,a.y,pl.x,pl.y); if(d<bd){bd=d;best=a;} }
+  for(var i=0;i<animals.length;i++){ var a=animals[i]; if(a.kind==='pigeon'||a.hidden||a.state==='chase') continue; var d=dist(a.x,a.y,pl.x,pl.y); if(d<bd){bd=d;best=a;} }
   if(!best) return null;
   if(best.kind==='cat') return {label:best.petted?'Besle ₺4':'Sev',pri:3,fn:function(){ if(!best.petted){ best.petted=true; best.say='Mrrrr ♥'; best.sayT=2; for(var k=0;k<4;k++) addPart(best.x,best.y-6,rnd(-10,10),rnd(-40,-20),1,3,'#ff6b8a',0); repChange(districtAt(pl.x,pl.y),1); } else if(money>=4){ money-=4; best.follow=90; try{ window.dispatchEvent(new Event('ys_catfed')); }catch(e){} best.say='Miyav! ♥♥'; best.sayT=2; sfx('ok'); } }};
   return {label:best.follow>0?'Otur!':'Besle ₺8',pri:3,fn:function(){ if(best.follow>0){ best.follow=0; best.say='Hav (peki)'; best.sayT=1.5; return; } if(money<8){ toast('Köpek maması için ₺8 lazım',1.5); return; } money-=8; best.follow=300; best.owner=null; best.state='idle'; best.say='HAV! ♥'; best.sayT=2; sfx('ok'); toast('Sokak köpeği artık seninle! (5 dk)',2.5); if(window.civilPost) civilPost('Hayvansever','Mahallenin köpeklerinden biri yeni bir dost edindi 🐶 Kırmızı montlu birini takip ediyor.'); }};

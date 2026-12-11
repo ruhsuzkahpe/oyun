@@ -43,13 +43,13 @@ PX.prewarm=function(){ if(PX._pw) return; PX._pw=1;
 /* ---- boşta ısıtıcı: kare aralarındaki boş zamanda (requestIdleCallback) yakındaki binaların, araçların (16 yön) ve sokak eşyalarının sprite'larını önceden üretir.
    Böylece yürürken/sürerken "yeni bina geldi → takılma" olmaz. Bir iş yalnızca boş zamana sığacaksa başlar. */
 var WM={list:null,lt:0,props:false,n:0};
-function warmTick(deadline){ schedWarm(); if(!G.started||!PX.isOn||G.paused&&!G.KRdbg) return; var t0=performance.now(), rem=deadline&&deadline.timeRemaining?deadline.timeRemaining():6, end=t0+Math.min(rem,14)-1; if(end-t0<3) return; if(deadline) WM.li=t0;
+function warmTick(deadline){ schedWarm(); var pre=!G.started; /* başlık ekranındayken de ısıt: oyuna girince binalar hazır olsun */ if(!PX.isOn||!G.buildings||!buildings.length||!G.pl||(!pre&&G.paused&&!G.KRdbg)) return; var t0=performance.now(), rem=deadline&&deadline.timeRemaining?deadline.timeRemaining():6, end=t0+Math.min(rem,pre?45:((G.capFps&&capFps()===30)?26:14))-1; if(end-t0<3) return; if(deadline) WM.li=t0;
   var night=(G.nightK||0)>0.15, sb=bBudget, sf=bFirst, sfT=fT0;
   try{
     if(JQ.length&&end-performance.now()>4){ pump(Math.min(8,end-performance.now()-2)); }
     if(!WM.props&&STAT){ WM.props=true; var seen={}; for(var i=0;i<STAT.length;i++){ var st=STAT[i]; if(st.t==='prop'&&!seen[st.k]){ seen[st.k]=1; try{ PX.propSprite(st.k); }catch(e){} } } return; }
     var now=performance.now(); if(!WM.list||now-WM.lt>1500){ WM.lt=now; var px=pl.x, py=pl.y; WM.list=buildings.filter(function(b){ return b.kind!=='fountain'; }).sort(function(a,b){ return Math.abs(a.x+a.w/2-px)+Math.abs(a.y+a.h/2-py)-Math.abs(b.x+b.w/2-px)-Math.abs(b.y+b.h/2-py); }); }
-    var L=WM.list; for(var j=0;j<L.length&&performance.now()+genEMA*1.3<end;j++){ var b=L[j]; if(bHas(b,night)) continue; bBudget=1; bFirst=true; bSprite(b,night); WM.n++; }
+    var L=WM.list; for(var j=0;j<L.length&&(performance.now()+genEMA*1.3<end||(pre&&j<L.length&&WM.n<120&&performance.now()<end));j++){ var b=L[j]; if(bHas(b,night)) continue; bBudget=1; bFirst=true; bSprite(b,night); WM.n++; }
     if(PX.vehSprite) for(var v=0;v<vehicles.length&&performance.now()+3<end;v++){ var vv=vehicles[v]; if(vv.type==='boat'||Math.abs(vv.x-pl.x)+Math.abs(vv.y-pl.y)>1600) continue; var wk=vv.type+'|'+vv.color+'|'+(vv.driver?1:0)+'|'+(vv.dead?1:0); if(vv._wk===wk) continue; var a0=vv.a, d=0; for(;d<16&&performance.now()+3<end;d++){ vv.a=d/16*Math.PI*2; try{ PX.vehSprite(vv); }catch(e){} } vv.a=a0; if(d===16) vv._wk=wk; }
   } finally { bBudget=sb; bFirst=sf; fT0=sfT; } }
 function schedWarm(){ if(G.requestIdleCallback) requestIdleCallback(warmTick,{timeout:1000}); else setTimeout(function(){ warmTick(null); },40); }
@@ -309,6 +309,7 @@ function lighting(wx0,wy0,wx1,wy1,night){ var h=gameHour(), a=darknessAt(h), dk=
   ax.globalAlpha=1;
   // ışık yayan pikseller (pencereler, lambalar, farlar) + hafif hale
   ax.globalCompositeOperation='source-over'; ax.globalAlpha=Math.min(1,nk*1.3); ax.drawImage(E,0,0); /* hale: 4 kaydırılmış tam kopya yerine yarım çözünürlükte tek yumuşak parlama (daha ucuz, referanstaki ışıltıya yakın) */
+  if(G.isTouch&&!PX.gpu){ ax.globalAlpha=1; ax.globalCompositeOperation='source-over'; return; } /* telefonda (ekran kartı yoksa) hale atlanır: yarım çözünürlük kopya + büyütme pahalı */
   var hw=Math.max(1,aw>>1), hh=Math.max(1,ah>>1); if(!HB||HB.width!==hw||HB.height!==hh){ if(PX.gpu){ if(HB) GL2D.free(HB); HB=GL2D.layer(hw,hh,true); } else HB=mkCanvas(hw,hh); hbx=HB.getContext('2d'); }
   hbx.globalCompositeOperation='copy'; hbx.imageSmoothingEnabled=true; hbx.drawImage(E,0,0,hw,hh); ax.imageSmoothingEnabled=true; ax.globalCompositeOperation='lighter'; ax.globalAlpha=0.8*nk; ax.drawImage(HB,0,0,aw,ah); ax.imageSmoothingEnabled=false;
   ax.globalAlpha=1; ax.globalCompositeOperation='source-over'; }

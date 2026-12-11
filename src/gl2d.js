@@ -150,7 +150,7 @@ C.getImageData=function(x,y,w,h){ if(!C._gid){ C._gid=1; console.warn('GL2D getI
 /* ---- dışa açık arayüz ---- */
 var SCR=null;
 G.GL2D={
-  on:function(){ var s=G.settings||{}; if(failed||lost) return false; if(s.gpu!==true) return false; /* şimdilik isteğe bağlı (Ayarlar) */ return init(); },
+  on:function(){ var s=G.settings||{}; if(failed||lost) return false; if(s.gpu===false) return false; if(s.gpu!==true&&!G.isTouch) return false; /* telefonda otomatik açık; Ayarlar'dan kapatılabilir */ return init(); },
   screen:function(w,h){ if(canvas.width!==w) canvas.width=w; if(canvas.height!==h) canvas.height=h; if(!SCR||SCR.width!==w||SCR.height!==h){ if(SCR){ var i0=LAYERS.indexOf(SCR); if(i0>=0) LAYERS.splice(i0,1); } SCR=new Layer(w,h,true); SCR.ctx=null; } cur.target=null; var cx=SCR.getContext(); cx.canvas=canvas; return {canvas:canvas,ctx:cx}; },
   layer:function(w,h,add){ var L=new Layer(w,h,false); L.add=!!add; return L; },
   free:function(L){ try{ if(L&&L.rt){ GL.deleteTexture(L.rt); GL.deleteFramebuffer(L.fb); var i=LAYERS.indexOf(L); if(i>=0) LAYERS.splice(i,1); } }catch(e){} },

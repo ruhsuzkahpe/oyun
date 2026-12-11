@@ -885,7 +885,7 @@ function managePop(dt){
     if(v.abandoned&&v.driver===null&&!v.owned&&!v.keep&&d>max(2200,vr+1500)&&!(mission&&mission.veh===v)){ vehicles.splice(i,1); continue; }
     v.sleep=(v.driver===null)&&d>1300&&(v.vx*v.vx+v.vy*v.vy)<4;
   }
-  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?18:(isTouch?22:30)))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
+  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?18:(isTouch?16:30)))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
   var walkers=0;
   for(i=peds.length-1;i>=0;i--){
     var p=peds[i];
@@ -894,7 +894,7 @@ function managePop(dt){
     if(dist(p.x,p.y,pl.x,pl.y)>vr+1000&&!p.cop&&!p.keep){ peds.splice(i,1); if(!p.res&&!p.storyAI) poolFree(PEDPOOL,p,80); continue; }
     if(!p.cop&&p.state!=='dead'&&p.state!=='inside') walkers++;
   }
-  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?38:(isTouch?46:66))*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
+  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?38:(isTouch?32:66))*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
 }
 function spawnParked(){
   var rng=mulberry(4242);
