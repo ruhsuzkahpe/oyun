@@ -289,7 +289,7 @@ function enterHome(id,instant){ var go=function(){ HOME={S:homeBuild(id),p:{x:0,
   if(instant) go(); else HFADE={a:0,dir:1,cb:go}; }
 function exitHome(cb){ HFADE={a:0,dir:1,cb:function(){ var id=HOME&&HOME.S.id; HOME=null; G.__inInterior=false; G.__inHome=null; G.curInteract=null; var d=HB[id]; if(d){ pl.x=d.x; pl.y=d.y+6; cam.x=pl.x; cam.y=pl.y; } if(cb) cb(); }}; }
 function homeSolid(S,x,y,r){ if(x<S.pad+r||y<S.pad+r||x>S.w-S.pad-r||y>S.h-6-r) return true; for(var i=0;i<S.solids.length;i++){ var q=S.solids[i]; if(x>q.x-r&&x<q.x+q.w+r&&y>q.y-r&&y<q.y+q.h+r) return true; } return false; }
-function homeUpdate(dt){ var S=HOME.S, P=HOME.p; time+=dt; clockMin+=dt; if(clockMin>=1440){ clockMin-=1440; dayCount++; } if(G.darknessAt) G.nightK=clamp(darknessAt(gameHour())/0.5,0,1);
+function homeUpdate(dt){ var S=HOME.S, P=HOME.p; time+=dt; if(!(window.realClockOn&&realClockOn()&&!window.__vitrin)){ clockMin+=dt; if(clockMin>=1440){ clockMin-=1440; dayCount++; } } else if(G.syncClock) syncClock(); if(G.darknessAt) G.nightK=clamp(darknessAt(gameHour())/0.5,0,1);
   toastT=max(0,toastT-dt); if(pl.hurt>0) pl.hurt-=dt; if(pl.punch>0) pl.punch-=dt; commonTick(dt); if(!HOME) return;
   var c=G.getCtl(); P.moving=false; if(!HFADE){ var sp=c.run?150:95; if(c.mx||c.my){ var nx=P.x+c.mx*sp*dt, ny=P.y+c.my*sp*dt; if(!homeSolid(S,nx,P.y,8)) P.x=nx; if(!homeSolid(S,P.x,ny,8)) P.y=ny; P.a=atan2(c.my,c.mx); P.walk+=dt*(c.run?14:9); P.moving=true; idleT=0; } else idleT+=dt;
     if(c.attack&&pl.punch<=0){ pl.punch=0.16; } }

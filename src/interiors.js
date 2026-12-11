@@ -96,7 +96,7 @@ updHooks.push(function(dt){ commonTick(dt);
 function commonTick(dt){ if(drunk>0) drunk=max(0,drunk-dt*0.006); matchTick(dt); loanTick(dt); }
 function solidsHit(S,x,y,r){ if(x<S.pad+r||y<S.pad+r||x>S.w-S.pad-r||y>S.h-S.pad-r) return true; for(var i=0;i<S.solids.length;i++){ var q=S.solids[i]; if(q.off&&q.off()) continue; if(x>q.x-r&&x<q.x+q.w+r&&y>q.y-r&&y<q.y+q.h+r) return true; } return false; }
 function intUpdate(dt){
-  var S=INT.S, P=INT.p; time+=dt; clockMin+=dt; if(clockMin>=1440){ clockMin-=1440; dayCount++; } G.nightK=clamp(darknessAt(gameHour())/0.5,0,1);
+  var S=INT.S, P=INT.p; time+=dt; if(!(window.realClockOn&&realClockOn()&&!window.__vitrin)){ clockMin+=dt; if(clockMin>=1440){ clockMin-=1440; dayCount++; } } else if(window.syncClock) syncClock(); G.nightK=clamp(darknessAt(gameHour())/0.5,0,1);
   toastT=max(0,toastT-dt); if(pl.hurt>0) pl.hurt-=dt; if(pl.punch>0) pl.punch-=dt; if(pl.atk>0) pl.atk-=dt; commonTick(dt);
   var c=G.getCtl(); P.moving=false;
   if(!OV&&!FADE){ var sp=(c.run?150:95)*(1-drunk*0.25); if(c.mx||c.my){ var nx=P.x+c.mx*sp*dt, ny=P.y+c.my*sp*dt; if(!solidsHit(S,nx,P.y,8)) P.x=nx; if(!solidsHit(S,P.x,ny,8)) P.y=ny; P.a=atan2(c.my,c.mx); P.walk+=dt*(c.run?14:9); P.moving=true; P.dance=false; }

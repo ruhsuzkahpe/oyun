@@ -16,7 +16,7 @@ function darknessAt(h){
 }
 function duskK(h){ if(h>=17&&h<20) return 1-abs(h-18.6)/1.6; if(h>=5.3&&h<8) return 1-abs(h-6.6)/1.4; return 0; }
 updHooks.push(function(dt){
-  clockMin+=dt*1.0; if(clockMin>=1440){ clockMin-=1440; dayCount++; }
+  if(!(window.realClockOn&&realClockOn()&&!window.__vitrin)){ clockMin+=dt*1.0; if(clockMin>=1440){ clockMin-=1440; dayCount++; } } /* gerçek saatte saat yalnız realtime.js'ten gelir (ileri-geri oynamasın) */
   var h=gameHour(); nightK=clamp(darknessAt(h)/0.5,0,1);
   /* hava: gerçek saniyeye göre 7-16 dk'da bir değişir (eski saat-sarma hatası her karede değiştiriyordu) */
   if(weather.nextT===undefined){ weather.nextT=time+rnd(300,700); if(isWinter()){ setWeather('kar',true); weather.snow=0.6; weather.cover=0.85; } }
