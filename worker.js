@@ -1,0 +1,1 @@
+export default { async fetch(request, env) { const r = await env.ASSETS.fetch(request); const h = new Headers(r.headers); h.set('cache-control','no-cache'); return new Response(r.body,{status:r.status,headers:h}); } };

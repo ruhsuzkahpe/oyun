@@ -1,0 +1,7 @@
+{
+  "name": "yeditepe-sokaklari",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "build": { "command": "node build.mjs" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash" }
+}
