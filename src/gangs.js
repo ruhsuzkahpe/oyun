@@ -85,7 +85,13 @@ worldMidHooks.push(function(vis){
   for(var i=0;i<peds.length;i++){ var p=peds[i]; if(!p.gang||p.state==='dead'||!vis(p.x-15,p.y-15,30,30)) continue; var G2=p.gang==='crew'?CREW:GANGS[p.gang]; ctx.strokeStyle=G2.col; ctx.lineWidth=2; ctx.globalAlpha=0.8; ctx.beginPath(); ctx.arc(p.x,p.y,11,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
     if(p.armed&&(p.aggro>0||gangHostile(p.gang))){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle='#222'; ctx.fillRect(9,2,9,2.6); ctx.restore(); } }
 });
+var TC=null; /* bölge renkleri piksel mini haritada önbellekli tek katman (karede ~200 fillRect yerine 1 drawImage) */
 mmHooks.push(function(P,dot,mx0,my0,ms){
+  if(window._mmPx&&window._mmM&&window._mmS){ var M=window._mmM, S=window._mmS, sig=JSON.stringify(turf)+'|'+M.w+'x'+M.h; if(!TC||TC.sig!==sig){ var c=document.createElement('canvas'); c.width=M.w; c.height=M.h; var g=c.getContext('2d'); g.globalAlpha=0.16;
+      for(var bj0=0;bj0<12;bj0++) for(var bi0=0;bi0<NBX;bi0++){ var d0=districtAt((bi0*BP+5)*T,(bj0*BP+5)*T), o0=turf[d0]; if(!o0) continue; var G0=o0==='crew'?CREW:GANGS[o0]; var a0=M.P(bi0*BP*T,bj0*BP*T), b0=M.P((bi0+1)*BP*T,(bj0+1)*BP*T); g.fillStyle=G0.col==='#f5f5f5'?G0.col2:G0.col; g.fillRect(a0[0],a0[1],b0[0]-a0[0],b0[1]-a0[1]); }
+      TC={c:c,sig:sig}; }
+    var s0x=Math.max(0,S[0]), s0y=Math.max(0,S[1]), s1x=Math.min(M.w,S[0]+S[4]), s1y=Math.min(M.h,S[1]+S[4]); if(s1x>s0x&&s1y>s0y) ctx.drawImage(TC.c,s0x,s0y,s1x-s0x,s1y-s0y,S[2]+(s0x-S[0]),S[3]+(s0y-S[1]),s1x-s0x,s1y-s0y);
+    for(var d3 in TURF_FLAG){ var f3=flagXY(d3); dot(f3.x,f3.y,3,turf[d3]==='crew'?'#2ecc71':'#ff4d4d'); } return; }
   ctx.globalAlpha=0.16;
   for(var bj=0;bj<12;bj++) for(var bi=0;bi<NBX;bi++){ var d=districtAt((bi*BP+5)*T,(bj*BP+5)*T), o=turf[d]; if(!o) continue; var G=o==='crew'?CREW:GANGS[o]; var a=P(bi*BP*T,bj*BP*T), b=P((bi+1)*BP*T,(bj+1)*BP*T); ctx.fillStyle=G.col==='#f5f5f5'?G.col2:G.col; ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]); }
   ctx.globalAlpha=1;

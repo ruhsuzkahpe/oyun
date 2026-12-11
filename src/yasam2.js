@@ -211,7 +211,7 @@ function tohumMenu(p,i){ var a=A(p); openMenu({title:'Tohum seç · Parsel '+(i+
 G.y2SellCrops=function(m,who){ var v=0,n=0; for(var k in Y.urun){ v+=Y.urun[k]*Math.round(CROPS[k].v*m); n+=Y.urun[k]; Y.urun[k]=0; } if(!n){ toast('Satacak ürünün yok.',1.6); return 0; } save(); addMoney(v,pl.x,pl.y-20); toast(who+' '+n+' ürünü aldı: +'+fm(v),2.6); return v; };
 G.y2CropCount=function(){ var n=0; for(var k in Y.urun) n+=Y.urun[k]; return n; };
 // piksel çizim: çit + toprak sıraları + bitki evreleri
-if(G.PX&&PX.itemHooks) PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ for(var i=0;i<PLOTS.length;i++){ var p=PLOTS[i]; if(p.x<wx0-120||p.x>wx1+120||p.y<wy0-120||p.y>wy1+120) continue; if(!p._o) p._o={p:p,draw:drawPlot}; push(p.x,p.y+T*0.9,2,p._o); } });
+if(G.PX&&PX.itemHooks) PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ for(var i=0;i<PLOTS.length;i++){ var p=PLOTS[i]; if(p.x<wx0-120||p.x>wx1+120||p.y<wy0-120||p.y>wy1+120) continue; if(!p._o) p._o={p:p,draw:drawPlot,big:1}; push(p.x,p.y+T*0.9,2,p._o); } });
 function drawPlot(ax,ex,u,v,night,o){ var p=o.p, a=A(p), r=function(x,y,w,h,c){ ax.fillStyle=c; ax.fillRect(Math.round(u+x),Math.round(v+y),w,h); };
   // izometrik dikdörtgen yaklaşık: 3x2 karo → 60x26 piksel
   var W2=58, H2=24; r(-W2/2-1,-H2-1,W2+2,H2+2,'#1b1424');

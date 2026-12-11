@@ -96,7 +96,7 @@ G.drawMinimap=function(){ if(!on()) return _mm.apply(this,arguments); if(!G.tile
   standList.forEach(function(s){ dot(s.x,s.y,2.6,s.kind==='taksi'?'#ffd23f':'#ff7a3c'); });
   for(var k=0;k<vehicles.length;k++){ var v=vehicles[k]; if(v.type==='polis'&&!v.dead&&!v.sleep&&v.driver!=='player') dot(v.x,v.y,3,(Math.floor(time*4)%2)?'#ff3030':'#3a7bff'); }
   for(k=0;k<peds.length;k++){ var p=peds[k]; if(p.cop&&p.state!=='dead') dot(p.x,p.y,2,'#6aa0ff'); }
-  G._mmPx=1; for(var mh=0;mh<mmHooks.length;mh++){ try{ mmHooks[mh](P,dot,mx0,my0,ms); }catch(e){} } G._mmPx=0;
+  G._mmM=M; G._mmS=[sx,sy,mx0,my0,ms]; G._mmPx=1; for(var mh=0;mh<mmHooks.length;mh++){ try{ mmHooks[mh](P,dot,mx0,my0,ms); }catch(e){} } G._mmPx=0;
   if(G.mission){ var m=P(mission.tx,mission.ty), qx=Math.max(mx0+6,Math.min(mx0+ms-6,m[0])), qy=Math.max(my0+6,Math.min(my0+ms-6,m[1])); pdot(qx,qy,4.5,(Math.floor(time*3)%2)?'#fff':'#ffd23f'); }
   hillLabels(P,mx0,my0,ms,ms-16,9,true);
   isoArrow(mx0+ms/2,my0+ms/2,pl.veh?pl.veh.a:pl.a,6);
@@ -112,14 +112,19 @@ var DG={'0':'01110100011001110101110011000101110','1':'0010001100001000010000100
 var DGN={':':[0,0,1,0,1,0,0],'.':[0,0,0,0,0,0,1],',':[0,0,0,0,0,1,1],'-':[0,0,0,1,0,0,0]};
 function dgW(ch){ return DG[ch]?5:DGN[ch]?1:ch==='+'?3:ch===' '?3:0; }
 PX.digitsW=function(t,sc){ var w=0; for(var i=0;i<t.length;i++){ var cw=dgW(t[i]); if(cw) w+=(cw+1)*sc; } return Math.max(0,w-sc); };
-PX.digits=function(t,x,y,sc,col,align,sh){ var c=ctx, w=PX.digitsW(t,sc); x=Math.round(align==='right'?x-w:align==='center'?x-w/2:x); y=Math.round(y-3.5*sc);
+/* önbellekli: her metin bir kez küçük tuvale çizilir, sonra tek drawImage (eskiden her piksel ayrı fillRect → karede yüzlerce çağrı) */
+var DGC=new Map();
+PX.digits=function(t,x,y,sc,col,align,sh){ var w=PX.digitsW(t,sc), k=t+'|'+sc+'|'+col+'|'+(sh===false?0:1), e=DGC.get(k);
+  if(!e){ var o=Math.max(1,Math.floor(sc/2)), cv2=document.createElement('canvas'); cv2.width=w+o+1; cv2.height=7*sc+o+1; var oc=ctx; ctx=cv2.getContext('2d'); try{ digitsRaw(t,0,3.5*sc,sc,col,'left',sh); } finally { ctx=oc; } e={c:cv2}; DGC.set(k,e); if(DGC.size>80) DGC.delete(DGC.keys().next().value); }
+  var dx=Math.round(align==='right'?x-w:align==='center'?x-w/2:x), dy=Math.round(y-3.5*sc); ctx.drawImage(e.c,dx,dy); return w; };
+function digitsRaw(t,x,y,sc,col,align,sh){ var c=ctx, w=PX.digitsW(t,sc); x=Math.round(align==='right'?x-w:align==='center'?x-w/2:x); y=Math.round(y-3.5*sc);
   for(var pass=sh===false?1:0;pass<2;pass++){ c.fillStyle=pass?col:'rgba(10,8,16,.85)'; var o=pass?0:Math.max(1,Math.floor(sc/2)), cx=x;
     for(var i=0;i<t.length;i++){ var ch=t[i], g=DG[ch], cw=dgW(ch); if(!cw) continue;
       if(g){ for(var r=0;r<7;r++) for(var q=0;q<5;q++) if(g.charCodeAt(r*5+q)===49) c.fillRect(cx+q*sc+o,y+r*sc+o,sc,sc); }
       else if(DGN[ch]){ var a=DGN[ch]; for(r=0;r<7;r++) if(a[r]) c.fillRect(cx+o,y+r*sc+o,sc,sc); }
       else if(ch==='+'){ c.fillRect(cx+sc+o,y+2*sc+o,sc,3*sc); c.fillRect(cx+o,y+3*sc+o,3*sc,sc); }
       cx+=(cw+1)*sc; } }
-  return w; };
+  return w; }
 // ---------- sol HUD kartı: saat + hava, semt, itibar ----------
 var WI={'Açık':'sun','Bulutlu':'cloud','Yağmurlu':'rain','Sağanak':'rain','Sisli':'fog','Karlı':'snow'};
 function wIcon(k,x,y){ var c=ctx; x=Math.round(x); y=Math.round(y); var nk=G.nightK||0;

@@ -146,6 +146,7 @@ PX.renderWorld=function(){
   function inv(u,v){ var a=(u-cxF+U)/S, bb=2*(v-cyF+V)/S; return [(a+bb)/2,(bb-a)/2]; }
   var c0=inv(0,0), c1=inv(aw,0), c2=inv(0,ah+120), c3=inv(aw,ah+120);
   var wx0=Math.min(c0[0],c1[0],c2[0],c3[0])-200, wx1=Math.max(c0[0],c1[0],c2[0],c3[0])+60, wy0=Math.min(c0[1],c1[1],c2[1],c3[1])-200, wy1=Math.max(c0[1],c1[1],c2[1],c3[1])+60;
+  /* ekran-uzayı eleme: dünya kutusu ekranın ~2 katı; görünmeyenleri listeye hiç alma */ function scr(x,y,mx,up){ var u=AXf(x,y), v=AYf(x,y); return u>-mx&&u<aw+mx&&v>-mx*0.5&&v<ah+up; }
   function visA(u,v,w,h){ return u+w>-2&&v+h>-2&&u<aw+2&&v<ah+2; }
   function vis(x0,y0,w,h){ var u0=AXf(x0,y0+h), u1=AXf(x0+w,y0), v0=AYf(x0,y0)-160, v1=AYf(x0+w,y0+h)+10; return u1>-30&&u0<aw+30&&v1>-30&&v0<ah+30; }
   // zemin
@@ -178,16 +179,16 @@ PX.renderWorld=function(){
   NI=0; var visB=[];
   for(i=0;i<buildings.length;i++){ b=buildings[i]; if(b.kind==='fountain') continue; if(b.x>wx1||b.y>wy1||b.x+b.w<wx0-300||b.y+b.h<wy0-300) continue; if(!vis(b.x,b.y-b.h3*1.5,b.w,b.h+b.h3*1.5)) continue; visB.push(b); item(bKey(b),'b',b); }
   if(bBudget>0){ var miss=null; for(i=0;i<visB.length;i++){ if(!bHas(visB[i],night)){ (miss||(miss=[])).push(visB[i]); } } if(miss){ miss.sort(function(p,q){ return Math.abs(p.x+p.w/2-ocx)+Math.abs(p.y+p.h/2-ocy)-Math.abs(q.x+q.w/2-ocx)-Math.abs(q.y+q.h/2-ocy); }); for(i=0;i<miss.length&&bBudget>0;i++) bSprite(miss[i],night); } }
-  for(i=0;i<STAT.length;i++){ var s=STAT[i]; if(s.x<wx0||s.x>wx1+40||s.y<wy0||s.y>wy1+40) continue; item(s.key,s.t,s); }
-  for(i=0;i<peds.length;i++){ p=peds[i]; if(p.state==='dead'||p.state==='inside'||p.hidden) continue; if(p.x<wx0||p.x>wx1+40||p.y<wy0||p.y>wy1+40) continue; item(cK(p,p.x,p.y,4,visB),'p',p); }
+  for(i=0;i<STAT.length;i++){ var s=STAT[i]; if(s.x<wx0||s.x>wx1+40||s.y<wy0||s.y>wy1+40) continue; if(!scr(s.x,s.y,44,70)) continue; item(s.key,s.t,s); }
+  for(i=0;i<peds.length;i++){ p=peds[i]; if(p.state==='dead'||p.state==='inside'||p.hidden) continue; if(p.x<wx0||p.x>wx1+40||p.y<wy0||p.y>wy1+40) continue; if(!scr(p.x,p.y,24,40)) continue; item(cK(p,p.x,p.y,4,visB),'p',p); }
   /* hikâye karakterleri (story.js SC) + görev karakterleri (G.pxExtraPeds) piksel yaya olarak — eskiden vektör çiziliyordu */
   if(G.SC) for(var sk in SC){ var sc=SC[sk]; if(!sc||sc.gone||sc.inCar||sc.noWorld||sc.x<wx0||sc.x>wx1+40||sc.y<wy0||sc.y>wy1+40) continue; if(sc.state!=='walk') sc.state='idle'; item(cK(sc,sc.x,sc.y,4,visB),'p',sc); }
   if(G.SQC) for(var qk in SQC){ var qc=SQC[qk]; if(!qc||qc.inCar||qc.hidden||qc.x<wx0||qc.x>wx1+40||qc.y<wy0||qc.y>wy1+40) continue; item(cK(qc,qc.x,qc.y,4,visB),'p',qc); }
   if(G.pxExtraPeds) for(i=0;i<pxExtraPeds.length;i++){ var xp=pxExtraPeds[i]; if(!xp||xp.hidden||xp.x<wx0||xp.x>wx1+40||xp.y<wy0||xp.y>wy1+40) continue; item(cK(xp,xp.x,xp.y,4,visB),'p',xp); }
-  for(i=0;i<vehicles.length;i++){ var vv=vehicles[i]; if(vv.type==='boat'||vv.x<wx0-60||vv.x>wx1+80||vv.y<wy0-60||vv.y>wy1+80) continue; item(cK(vv,vv.x,vv.y,Math.max(vv.L,vv.Wd)/2,visB),'v',vv); }
+  for(i=0;i<vehicles.length;i++){ var vv=vehicles[i]; if(vv.type==='boat'||vv.x<wx0-60||vv.x>wx1+80||vv.y<wy0-60||vv.y>wy1+80) continue; if(!scr(vv.x,vv.y,60,60)&&vv!==pl.veh) continue; item(cK(vv,vv.x,vv.y,Math.max(vv.L,vv.Wd)/2,visB),'v',vv); }
   if(PX.drawBoat) for(i=0;i<boats.length;i++){ var bq=boats[i]; if(vis(bq.x-90,bq.y-40,180,80)) item(bq.x+bq.y,'boat',bq); }
   if(!pl.veh&&pl.dead<=0&&!G.__ride) item(constrain(pl.x,pl.y,4,visB),'pl',pl);
-  if(PX.itemHooks) for(var ih=0;ih<PX.itemHooks.length;ih++){ try{ PX.itemHooks[ih](function(x,y,r,o){ if(o.x===undefined||o._hp){ o.x=x; o.y=y; o._hp=1; } item(constrain(x,y,r||4,visB),'fn',o); },wx0,wy0,wx1,wy1,vis); }catch(e){} }
+  if(PX.itemHooks) for(var ih=0;ih<PX.itemHooks.length;ih++){ try{ PX.itemHooks[ih](function(x,y,r,o){ if(!o.big&&!scr(x,y,90,120)) return; if(o.x===undefined||o._hp){ o.x=x; o.y=y; o._hp=1; } item(constrain(x,y,r||4,visB),'fn',o); },wx0,wy0,wx1,wy1,vis); }catch(e){} }
   sortItems();
   ex.setTransform(1,0,0,1,0,0); ex.globalCompositeOperation='source-over'; ex.clearRect(0,0,aw,ah); egClear();
   /* oyuncunun önünde kalan binayı saydamlaştır (izometrik örtme) */

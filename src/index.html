@@ -73,7 +73,7 @@ button.small{font-size:13px;padding:.4em 1em;border:0;border-radius:999px;backgr
   </div>
   <div class="soz" id="soz" style="display:none"></div>
   <div><button class="big" id="startBtn">BAŞLA</button></div>
-  <div><button class="small" id="fsBtn">Tam ekran</button></div>
+  <div><button class="small" id="fsBtn">Tam ekran</button> <button class="small" id="instBtn" style="display:none">📲 Telefona yükle</button></div>
 </div></div>
 <div id="rotate"><div style="font-size:54px">📱↻</div><div>Lütfen telefonu yatay çevir</div></div>
 <div id="insets" style="position:absolute;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
@@ -169,6 +169,7 @@ button.small{font-size:13px;padding:.4em 1em;border:0;border-radius:999px;backgr
 <script src="diva.js"></script>
 <script src="harita2.js"></script>
 <script src="main.js"></script>
+<script>(function(){ var dp=null, b=document.getElementById('instBtn'); addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; if(b) b.style.display=''; }); if(b) b.addEventListener('click',function(){ if(!dp) return; dp.prompt(); dp.userChoice.then(function(){ dp=null; b.style.display='none'; }); }); addEventListener('appinstalled',function(){ if(b) b.style.display='none'; }); })();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:') addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });</script>
 </body>
 </html>

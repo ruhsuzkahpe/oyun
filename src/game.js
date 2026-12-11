@@ -536,17 +536,19 @@ function spawnPed(minD,maxD){
   }
   return null;
 }
+var _sdT=0; function G_toastSD(){ if(time-_sdT<6) return false; _sdT=time; return true; }
 function hurtPed(p,dmg,sx,sy,byPlayer){
   if(p.state==='dead') return;
+  /* meşru müdafaa: sana ilk o saldırdıysa (son 20 sn) suç sayılmaz / az sayılır */ var selfDef=byPlayer&&!p.cop&&(p.state==='fight'||(p._sd&&time-p._sd<20)); if(selfDef) p._sd=time;
   p.hp-=dmg;
   if(p.hp<=0){
-    p.state='dead'; p.die=0; sfx('hit'); if(window.npcEvent) npcEvent('kill',p.x,p.y,3,byPlayer,p);
+    p.state='dead'; p.die=0; sfx('hit'); if(window.npcEvent) npcEvent('kill',p.x,p.y,selfDef?2:3,byPlayer&&!selfDef,p); if(selfDef&&G_toastSD()) toast('Meşru müdafaa: o başlattı, sen bitirdin.',2.2);
     if(p.cop){ if(byPlayer) crime(1.0); addMoney(rndi(20,60),p.x,p.y-10); }
-    else { if(byPlayer) crime(p.thief?0.5:1.0); var n=rndi(10,45); pickups.push({x:p.x,y:p.y,t:'cash',amt:n,life:45,active:true}); }
+    else { if(byPlayer) crime(p.thief?0.5:selfDef?0.3:(pl.wep&&pl.wep!=='yumruk'?1.0:0.8)); var n=rndi(10,45); pickups.push({x:p.x,y:p.y,t:'cash',amt:n,life:45,active:true}); }
     for(var i=0;i<6;i++) addPart(p.x,p.y,rnd(-60,60),rnd(-60,60),.5,3,'#b3202a',-3);
   } else {
-    p.state='flee'; p.fear=rnd(4,7); p.tx=sx; p.ty=sy; sfx('hit'); var kd=max(1,dist(p.x,p.y,sx,sy)); p.kx=(p.x-sx)/kd*min(220,dmg*9); p.ky=(p.y-sy)/kd*min(220,dmg*9); if(window.npcEvent) npcEvent('hurt',p.x,p.y,1,byPlayer,p);
-    if(byPlayer&&!p.thief) crime(p.cop?1.0:0.4);
+    p.state='flee'; p.fear=rnd(4,7); p.tx=sx; p.ty=sy; sfx('hit'); var kd=max(1,dist(p.x,p.y,sx,sy)); p.kx=(p.x-sx)/kd*min(220,dmg*9); p.ky=(p.y-sy)/kd*min(220,dmg*9); if(window.npcEvent) npcEvent('hurt',p.x,p.y,1,byPlayer&&!selfDef,p);
+    if(byPlayer&&!p.thief&&!selfDef) crime(p.cop?1.0:0.4);
   }
 }
 function freeR(x,y){ return !tsolid(floor((x+4)/T),floor(y/T))&&!tsolid(floor((x-4)/T),floor(y/T))&&!tsolid(floor(x/T),floor((y+4)/T))&&!tsolid(floor(x/T),floor((y-4)/T)); }
@@ -1388,7 +1390,7 @@ var fixAcc=0, FIXDT=1/60, slowN=0, RSMIN=min(1,rsMax);
 /* telefonda varsayılan 30 FPS (pil + ısınma + kararlı kare); kullanıcı Ayarlar'dan 60 seçebilir */
 var AF={on60:false,good:0,flips:0}; /* otomatik kare hızı (telefon): cihaz rahatsa 60, zorlanırsa 30 — en fazla 2 kez değişir, sonra sabit */
 function capFps(){ var st=window.settings||{}; if(st.fpsCap===30) return 30; if(st.fpsCap===60) return 0; return isTouch?(AF.on60?0:30):0; }
-function autoFps(cost){ var st=window.settings||{}; if(!isTouch||st.fpsCap===30||st.fpsCap===60||AF.flips>=2) return; if(!AF.on60){ if(cost<8.5){ if(++AF.good>=3){ AF.on60=true; AF.good=0; AF.flips++; } } else AF.good=0; } else { if(cost>12.5){ if(++AF.good>=2){ AF.on60=false; AF.good=0; AF.flips++; } } else AF.good=0; } }
+function autoFps(cost,fps){ var st=window.settings||{}; if(!isTouch||st.fpsCap===30||st.fpsCap===60||AF.flips>=3) return; if(!AF.on60){ if(cost<11&&fps>27){ if(++AF.good>=3){ AF.on60=true; AF.good=0; AF.flips++; } } else AF.good=0; } else { if(cost>14.5||fps<48){ if(++AF.good>=2){ AF.on60=false; AF.good=0; AF.flips++; } } else AF.good=0; } }
 var PF={n:0,acc:0,u:0,r:0,mx:0,fps:0,uE:0,rE:0,mxS:0,t:0,hitch:0};
 function perfRec(u,r,dt){ PF.n++; PF.acc+=dt; PF.u+=u; PF.r+=r; if(u+r>PF.mx) PF.mx=u+r; if(dt>0.07) PF.hitch++; if(PF.acc>=1){ PF.fps=PF.n/PF.acc; PF.uE=PF.u/PF.n; PF.rE=PF.r/PF.n; PF.mxS=PF.mx; PF.hS=PF.hitch; PF.n=0; PF.acc=0; PF.u=0; PF.r=0; PF.mx=0; PF.hitch=0; } }
 window.perfHUD=function(){ if(!(window.settings&&settings.perfHUD)) return; ctx.save(); ctx.setTransform(RS,0,0,RS,0,0); var s=Math.round(PF.fps)+' FPS · güncelleme '+PF.uE.toFixed(1)+' ms · çizim '+PF.rE.toFixed(1)+' ms · en kötü '+Math.round(PF.mxS)+' ms · takılma '+(PF.hS||0)+' · K'+(window.PX&&PX.calcK?PX.calcK():'-')+' · '+(capFps()||60)+'Hz';
@@ -1405,7 +1407,7 @@ function frame(ts){
   if(window.settings&&settings.perfHUD) try{ perfHUD(); }catch(_){}
   var _tE=performance.now(), cost=_tE-t0; if(cost<200) costEMA=costEMA*0.95+cost*0.05; perfRec(_tU-t0,_tE-_tU,dt); window.fxBudget=costEMA<11&&!window.fpsLow;
   // gerçek kare aralığı (raster GPU'da olduğu için JS maliyeti yetmez); 30 Hz kilidini (iOS düşük güç) yanlış okuma
-  fpsAcc+=dt; fpsN++; if(dt>0.0315&&dt<0.0355) lock30++; if(fpsAcc>2){ autoFps(costEMA); var fps=fpsN/fpsAcc, locked=lock30/fpsN>0.75, capd=capFps()===30; fpsAcc=0; fpsN=0; lock30=0;
+  fpsAcc+=dt; fpsN++; if(dt>0.0315&&dt<0.0355) lock30++; if(fpsAcc>2){ autoFps(costEMA,fpsN/fpsAcc); var fps=fpsN/fpsAcc, locked=lock30/fpsN>0.75, capd=capFps()===30; fpsAcc=0; fpsN=0; lock30=0;
     var auto2=!window.settings||settings.kalite==='oto', slow=capd?fps<26:(fps<42&&!locked), vslow=fps<(capd?22:30); window.fpsLow=slow;
     if(auto2&&fps<14&&!window.fxLowAuto){ rsCur=RSMIN; window.fxLowAuto=true; resize(); slowN=0; }
     else if(auto2&&fps<14&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} }

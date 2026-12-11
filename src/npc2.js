@@ -25,7 +25,7 @@ function updatePed(p,dt){
       if(pl.veh||pl.dead||p.actT<=0){ p.state='walk'; p.path=null; if(pl.veh) say(p,'Kaç bakalım, kaç!',2); return; }
       p.a=atan2(ty-p.y,tx-p.x); p.ph+=dt*10;
       if(d>18){ pedMove(p,cos(p.a)*95*dt,sin(p.a)*95*dt); }
-      p.atkT-=dt; if(d<22&&p.atkT<=0){ p.atkT=1.4; pl.hp-=2; pl.hurt=0.2; sfx('punch'); p.punch=0.15; }
+      p._sd=time; p.atkT-=dt; if(d<22&&p.atkT<=0){ p.atkT=1.4; pl.hp-=2; pl.hurt=0.2; sfx('punch'); p.punch=0.15; }
       if(p.punch>0) p.punch-=dt;
       return;
     case 'act':

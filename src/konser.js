@@ -35,7 +35,7 @@ interactProviders.push(function(){ if(!K||pl.veh) return null; var d=Math.hypot(
   if(!on) return {label:provaOn()?'Provayı izle':'Konser programı',pri:3,x:K.x,y:K.y+T*2,fn:function(){ var L=ART.map(function(a){ return a.n+' ('+{emo:'emo-rap',trap:'trap',arabesk:'arabesk-pop'}[a.st]+')'; }).join(' · '); toast('Yenişehir Açıkhava · Cuma & Cumartesi 21:00 · Sanatçılar: '+L,5); }};
   return null; });
 // sahne sprite'ı
-if(G.PX&&PX.itemHooks) PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ if(!K||K.x<wx0-400||K.x>wx1+400||K.y<wy0-400||K.y>wy1+400) return; if(!K._o) K._o={draw:drawStage}; push(K.x,K.y+10,40,K._o); });
+if(G.PX&&PX.itemHooks) PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ if(!K||K.x<wx0-400||K.x>wx1+400||K.y<wy0-400||K.y>wy1+400) return; if(!K._o) K._o={draw:drawStage,big:1}; push(K.x,K.y+10,40,K._o); });
 function drawStage(ax,ex,u,v,night){ var on=showOn()||provaOn(), A=artistNow(), T2=G.time||0, r=function(c,x,y,w,h,col){ c.fillStyle=col; c.fillRect(Math.round(u+x),Math.round(v+y),w,h); };
   r(ax,-60,-6,120,8,'rgba(0,0,0,.3)');
   r(ax,-58,-14,116,14,'#1b1424'); r(ax,-57,-13,114,12,'#2a2a33'); r(ax,-57,-13,114,2,'#3c3c48'); // sahne platformu
