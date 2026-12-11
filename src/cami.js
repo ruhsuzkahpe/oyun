@@ -1,5 +1,5 @@
 // ===== cami.js — Yeditepe Camii iç mekânı + CUMA NAMAZI + küçük mezarlık =====
-// Her gün 05:00–23:00 açık: sessizce oturup dinlenmek (huzur). CUMA 11:45–14:30 arası: cemaat saf tutar, İmam Halil Hoca
+// Her gün 05:00–23:00 açık: sessizce oturup dinlenmek (huzur). CUMA 11:45–14:30 arası: cemaat saf tutar, İmam Yusuf Hoca
 // minberde hutbe/vaaz okur (komşuluk, sabır, emanet, temizlik...), oyuncu saflara katılabilir. Saygılı ve sade bir gösterim.
 (function(){ var G=window, IN=G.__interiors; if(!IN||!IN.X) return; var I=IN.X, DEFS=IN.DEFS, PI=Math.PI;
 function pk(a){ return a[Math.floor(Math.random()*a.length)]; }
@@ -7,6 +7,10 @@ function hr(){ return G.gameHour?gameHour():12; }
 function friday(){ if(G.settings&&settings.gercekSaat===false) return (G.dayCount||0)%7===4; return new Date().getDay()===5; }
 function cumaVakti(){ var h=hr(); return friday()&&h>=11.75&&h<14.5; }
 G.cumaVakti=cumaVakti;
+/* vakit namazları: ezan okunduktan sonraki 25 dk cemaatle kılınır (İmam Yusuf Hoca kıldırır) */
+function vakit(){ if(cumaVakti()) return null; var E=G.ezanBugun&&ezanBugun(); if(!E) return null; var h=hr(); for(var i=0;i<E.length;i++){ var e=E[i]; if(e.k==='gunes') continue; if(h>=e.h&&h<e.h+25/60) return e.n; } return null; }
+G.vakitNamazi=vakit;
+var NAMAZ=['Allahu ekber.','(Kıyam... cemaat imama uyuyor.)','Semiallahu limen hamideh.','Allahu ekber.','(Secde. Halının kokusu, sessizlik.)','Esselamü aleyküm ve rahmetullah.'];
 var VAAZ=[
  ['Muhterem cemaat, komşusu açken tok yatan bizden değildir.','Bu hafta bir kapı çalın; bir tabak çorba, bir selam yeter.','Mahallemizin bereketi, birbirimizi sormamızdadır.'],
  ['Kıymetli kardeşlerim, sabır acıdır ama meyvesi tatlıdır.','Trafikte de sabır, kuyrukta da sabır. Korna sabrın düşmanıdır.','Öfkeyle kalkan zararla oturur.'],
@@ -26,9 +30,9 @@ function regIK(){ var P=G.ICP; if(!P||!P.IK||P.IK.mihrab) return; var X=P.X, Y=P
 }
 DEFS.cami={id:'cami',name:'Yeditepe Camii',icon:'🕌',col:'#4fa3b3',glow:'rgba(120,200,220,1)',music:null,quiet:true,
   isOpen:function(){ var h=hr(); return h>=5&&h<23; },
-  doorLabel:function(){ return cumaVakti()?'Yeditepe Camii · CUMA':'Yeditepe Camii'; },
+  doorLabel:function(){ var vk=vakit(); return cumaVakti()?'Yeditepe Camii · CUMA':vk?'Yeditepe Camii · '+vk+' namazı':'Yeditepe Camii'; },
   doorTry:function(){ if(!this.isOpen()){ toast('Cami gece kapalı. Kapıda not: "Sabah namazında buluşalım."',2.8); return; } I.enterInterior('cami'); setTimeout(function(){ toast('Ayakkabılarını çıkardın, rafa koydun. Sessiz ol, burası huzur yeri.',3.2); },700); },
-  build:function(){ regIK(); var W2=760, H2=460, cuma=cumaVakti();
+  build:function(){ regIK(); var W2=760, H2=460, cuma=cumaVakti(), vk=vakit();
     var S={w:W2,h:H2,pad:16,npcs:[],solids:[],acts:[],zoom:1,spawn:{x:380,y:H2-40}};
     S.exit={x:380,y:H2-18,label:'Dışarı çık',fn:function(){ I.exitInterior(); }};
     S.px={wall:'#efe6d2',wall2:'#2f6a7a',pat:'tile',floor:'#8a1f2a',floor2:'#c9a24a',fpat:'carpet',gloss:0.1,amb:'#f0e6d8',wains:22,
@@ -36,27 +40,30 @@ DEFS.cami={id:'cami',name:'Yeditepe Camii',icon:'🕌',col:'#4fa3b3',glow:'rgba(
       lights:[{k:'pend',x:250,len:22,col:'#fff0c8',shade:'#c9a24a'},{k:'pend',x:510,len:22,col:'#fff0c8',shade:'#c9a24a'}],
       items:[{k:'mihrab',x:380,y:16,solid:false},{k:'minber',x:470,y:44,solid:false},{k:'kursu',x:290,y:40,solid:false},{k:'avize',x:380,y:230,solid:false},{k:'raf',x:690,y:420,solid:false}].concat([120,190,260,330,400].map(function(y){ return {k:'saf',x0:60,x1:700,y:y,solid:false}; }))};
     S.solids.push({x:340,y:0,w:80,h:30},{x:440,y:0,w:60,h:50});
-    S.imam=I.mkNpc({name:'İmam Halil Hoca',x:cuma?470:300,y:cuma?20:70,col:'#f3efe6',pants:'#3a3540',style:'kasket',hair:'#f3efe6',face:PI/2,staff:true,beard:1});
+    S.imam=I.mkNpc({name:'İmam Yusuf Hoca',x:cuma?470:vk?380:300,y:cuma?20:vk?62:70,col:'#f3efe6',pants:'#3a3540',style:'kasket',hair:'#f3efe6',face:PI/2,staff:true,beard:1});
     S.npcs.push(S.imam);
     if(cuma){ for(var r=0;r<4;r++) for(var k=0;k<9;k++){ if(Math.random()<0.18) continue; var x=110+k*62+(r%2)*8, y=130+r*68; if(Math.abs(x-380)<30&&r===3) continue;
         S.npcs.push(I.mkNpc({x:x,y:y,sit:true,face:-PI/2,col:pk(['#f3efe6','#5a6e8a','#3a3540','#2c3e50','#7f8c8d','#6d5a43','#e8e0d0']),pants:pk(['#2c3e50','#3a3540','#5a5a5a']),style:pk(['kasket','bald','short','short']),hair:pk(['#d9d9d9','#2a1a10','#5a3a22','#1b1b1b']),male:true,cemaat:1})); } }
+    else if(vk){ S.imam.face=-PI/2; var nR=(vk==='Akşam'||vk==='Yatsı')?2:1; for(var r2=0;r2<nR;r2++) for(var k2=0;k2<8;k2++){ if(Math.random()<0.35) continue; var x2=150+k2*62+(r2%2)*8, y2=130+r2*68; if(Math.abs(x2-380)<30) continue;
+        S.npcs.push(I.mkNpc({x:x2,y:y2,sit:true,face:-PI/2,col:pk(['#f3efe6','#5a6e8a','#3a3540','#2c3e50','#7f8c8d','#6d5a43']),pants:pk(['#2c3e50','#3a3540','#5a5a5a']),style:pk(['kasket','bald','short']),hair:pk(['#d9d9d9','#2a1a10','#1b1b1b']),male:true,cemaat:1})); } }
     else { S.npcs.push(I.mkNpc({x:200,y:300,sit:true,face:-PI/2,col:'#5a6e8a',style:'kasket',hair:'#d9d9d9',male:true}),I.mkNpc({x:560,y:220,sit:true,face:-PI/2,col:'#3a3540',style:'bald',male:true})); }
+    S.vk=vk; S.ni=0; S.nt=2;
     S.cuma=cuma; S.vi=Math.floor(Math.random()*VAAZ.length); S.vt=3; S.vline=0;
-    S.acts.push({label:cuma?'Saflara katıl (Cuma namazı)':'Sessizce otur, dinlen',x:380,y:330,r:60,pri:4.5,fn:function(){ katil(S); }});
-    S.acts.push({label:'İmam Halil Hoca',r:44,pri:3.6,at:function(){ return S.imam; },fn:function(){ if(G.__imamMenu) __imamMenu(); else toast('Hoca: "Hoş geldin evlat. Hayırlı olsun."',2.6); }});
+    S.acts.push({label:cuma?'Saflara katıl (Cuma namazı)':vk?'Cemaate katıl ('+vk+' namazı)':'Sessizce otur, dinlen',x:380,y:330,r:60,pri:4.5,fn:function(){ katil(S); }});
+    S.acts.push({label:'İmam Yusuf Hoca',r:44,pri:3.6,at:function(){ return S.imam; },fn:function(){ if(G.__imamMenu) __imamMenu(); else toast('Hoca: "Hoş geldin evlat. Hayırlı olsun."',2.6); }});
     S.acts.push({label:'Sadaka kutusu (₺20)',x:690,y:400,r:40,pri:3.2,fn:function(){ if(money<20){ toast('Cebinde 20 yok. Niyetin yeter.',2.2); return; } money-=20; if(G.repChange) repChange(districtAt(pl.x,pl.y),1); toast('Kutuya bıraktın. Kimse görmedi; zaten görmemesi gerekiyordu.',2.8); }});
-    S.update=function(dt){ if(!S.cuma) return; S.vt-=dt; if(S.vt<=0){ var L=VAAZ[S.vi]; if(S.vline<L.length){ S.imam.say=L[S.vline]; S.imam.sayT=5.2; S.vline++; S.vt=5.8; } else { S.vi=(S.vi+1)%VAAZ.length; S.vline=0; S.vt=9; } } };
-    S.sub=function(){ return S.cuma?'Cuma · Hutbe: İmam Halil Hoca':'Sessiz · 05:00–23:00'; };
+    S.update=function(dt){ if(S.vk&&!S.cuma){ S.nt-=dt; if(S.nt<=0){ S.imam.say=NAMAZ[S.ni%NAMAZ.length]; S.imam.sayT=3.6; S.ni++; S.nt=S.ni%NAMAZ.length===0?14:4.2; } return; } if(!S.cuma) return; S.vt-=dt; if(S.vt<=0){ var L=VAAZ[S.vi]; if(S.vline<L.length){ S.imam.say=L[S.vline]; S.imam.sayT=5.2; S.vline++; S.vt=5.8; } else { S.vi=(S.vi+1)%VAAZ.length; S.vline=0; S.vt=9; } } };
+    S.sub=function(){ return S.cuma?'Cuma · Hutbe: İmam Yusuf Hoca':S.vk?S.vk+' namazı · İmam Yusuf Hoca kıldırıyor':'Sessiz · 05:00–23:00'; };
     return S; }};
 function katil(S){ if(!G.oturDbg){ toast('Saflara katıldın.',2); return; } var I2=IN.INT; if(!I2) return; var P=I2.p;
-  var o={x:380,y:330,a:-PI/2,dur:S.cuma?22:12,lines:S.cuma?['...','(Hutbeyi dinliyorsun)','Âmin.']:['...','(Sessizlik. Uzaktan bir güvercin.)','Huzur.'],npc:[],healRate:S.cuma?1.5:2,
-    doneMsg:S.cuma?'Namaz kılındı. Cemaat birbirine "hayırlı cumalar" diyor.':'İçin rahatladı.',end:function(){ if(G.heat>0) heat=Math.max(0,heat-1); if(G.repChange) repChange(districtAt(pl.x,pl.y),S.cuma?3:1); if(S.cuma){ S.npcs.forEach(function(n){ if(n.cemaat&&Math.random()<0.4){ n.say=pk(['Hayırlı cumalar.','Allah kabul etsin.','Cumanız mübarek olsun.']); n.sayT=3; } }); if(G.civilPost&&Math.random()<0.4) civilPost('@yeditepe_camii','Bugünkü hutbemiz: komşuluk ve sabır. Katılan tüm cemaatimize teşekkür ederiz. Hayırlı cumalar. 🕌',{likes:420,good:true}); } }};
+  var o={x:380,y:330,a:-PI/2,dur:S.cuma?22:S.vk?16:12,lines:S.cuma?['...','(Hutbeyi dinliyorsun)','Âmin.']:S.vk?['Allahu ekber...','(Rükû... secde...)','Esselamü aleyküm ve rahmetullah.']:['...','(Sessizlik. Uzaktan bir güvercin.)','Huzur.'],npc:[],healRate:S.cuma?1.5:2,
+    doneMsg:S.cuma?'Namaz kılındı. Cemaat birbirine "hayırlı cumalar" diyor.':S.vk?(S.vk+' namazı kılındı. Yusuf Hoca: "Allah kabul etsin."'):'İçin rahatladı.',end:function(){ if(G.heat>0) heat=Math.max(0,heat-1); if(G.repChange) repChange(districtAt(pl.x,pl.y),S.cuma?3:1); if(S.cuma){ S.npcs.forEach(function(n){ if(n.cemaat&&Math.random()<0.4){ n.say=pk(['Hayırlı cumalar.','Allah kabul etsin.','Cumanız mübarek olsun.']); n.sayT=3; } }); if(G.civilPost&&Math.random()<0.4) civilPost('@yeditepe_camii','Bugünkü hutbemiz: komşuluk ve sabır. Katılan tüm cemaatimize teşekkür ederiz. Hayırlı cumalar. 🕌',{likes:420,good:true}); } }};
   if(G.oturStart){ oturStart(o); return; } toast('Saflara katıldın.',2); }
 // kapı: Yeditepe Camii özel binası
 G.onBoot.push(function(){ try{ var b=buildings.filter(function(b){ return b.kind==='mosque'; })[0]; if(b&&IN.visDoor) IN.visDoor('cami',b); }catch(e){ console.warn('cami kapı',e); } });
 // Cuma: camiye giden cemaat (dışarıda) + duyuru
 var CUMA={on:false,said:-1};
-updHooks.push(function(){ var c=cumaVakti(); if(c&&!CUMA.on){ CUMA.on=true; var d=G.dayCount||0; if(CUMA.said!==d){ CUMA.said=d; if(G.notify) notify('🕌 Yeditepe Camii','Cuma namazı vakti. Hutbe: İmam Halil Hoca. Cemaat toplanıyor.','#4fa3b3'); } }
+updHooks.push(function(){ var c=cumaVakti(); if(c&&!CUMA.on){ CUMA.on=true; var d=G.dayCount||0; if(CUMA.said!==d){ CUMA.said=d; if(G.notify) notify('🕌 Yeditepe Camii','Cuma namazı vakti. Hutbe: İmam Yusuf Hoca. Cemaat toplanıyor.','#4fa3b3'); } }
   if(!c&&CUMA.on) CUMA.on=false;
   if(c&&G.peds&&Math.random()<0.02){ var D=DEFS.cami&&DEFS.cami.door; if(!D) return; for(var i=0;i<peds.length;i++){ var p=peds[i]; if(p.male&&!p.cop&&!p.storyAI&&p.state==='walk'&&!p.cumaGo&&Math.hypot(p.x-D.x,p.y-D.y)<700&&Math.random()<0.15){ p.cumaGo=1; p.tx=D.x; p.ty=D.y; if(p.path) p.path=null; } } } });
 

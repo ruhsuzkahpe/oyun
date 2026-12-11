@@ -331,8 +331,9 @@ function stepVehicle(v,dt){
   var sp=abs(vf)/P.maxv;
   var grip=(hb?1.5:(P.grip-sp*1.6))*gripMul; if(v.assist&&!hb&&v.driver==='player') grip=max(grip,P.grip*0.9)*1.7; // kolay sürüş: daha az kayma
   vl*=Math.exp(-grip*dt);
-  var sf=clamp(abs(vf)/60,0,1)*(vf>=0?1:-1);
-  var turn=P.turn*(1-0.3*clamp(sp,0,1))*(hb?1.35:1); /* yüksek hızda dönüş kaybı %42 → %30 */
+  var isP=v.driver==='player', sf=clamp(abs(vf)/(isP?38:60),0,1)*(vf>=0?1:-1);
+  var turn=P.turn*(1-(isP?0.18:0.3)*clamp(sp,0,1))*(hb?1.35:1)*(isP?1.22:1); /* oyuncu: daha keskin dönüş, düşük hızda bile çevik, yüksek hızda az kayıp */
+  if(isP){ v.strS=(v.strS||0)+(st-(v.strS||0))*Math.min(1,dt*14); st=v.strS; } /* direksiyon yumuşatma: titremesiz ama gecikmesiz */
   var da=st*turn*sf*dt;
   v.vx=c*vf-s*vl; v.vy=s*vf+c*vl;
   v.a+=da; v.steerVis=lerp(v.steerVis,st,0.3);
@@ -659,7 +660,7 @@ function doAttack(){
     pl.a=a; if(policeNear(450)) crime(0.15);
   } else {
     pl.atk=0.38; pl.punch=0.16; sfx('punch');
-    for(var k=0;k<peds.length;k++){ var p2=peds[k]; if(p2.state==='dead'||p2.state==='inside') continue; var d2=dist(p2.x,p2.y,pl.x,pl.y); if(d2<34&&abs(angDiff(pl.a,atan2(p2.y-pl.y,p2.x-pl.x)))<1.1){ hurtPed(p2,p2.cop?9:16,pl.x,pl.y,true); sparks(p2.x,p2.y,3); } }
+    for(var k=0;k<peds.length;k++){ var p2=peds[k]; if(p2.state==='dead'||p2.state==='inside') continue; var d2=dist(p2.x,p2.y,pl.x,pl.y); if(d2<34&&abs(angDiff(pl.a,atan2(p2.y-pl.y,p2.x-pl.x)))<1.1){ hurtPed(p2,(p2.cop?9:16)*(window.gucMul?gucMul():1),pl.x,pl.y,true); sparks(p2.x,p2.y,3); } }
   }
 }
 function killPlayerCheck(){
@@ -686,7 +687,7 @@ function updatePlayer(dt,ctl){
     var thr=-ctl.my, st=ctl.mx;
     if(abs(ctl.mx)<0.12) st=0; if(abs(ctl.my)<0.12) thr=0;
     // Kolay sürüş (dokunmatik varsayılan): araç joystick yönüne döner, gaz = itme miktarı
-    if(wheelMode()){ /* direksiyon: tam kilit ~86° (eskisi 137°), merkezde hassas tepki */ var wr=drvMode()==='egim'?tilt.g*1.25:wheel.rot/1.5; wr=clamp(wr,-1,1); st=(abs(wr)<0.03?0:Math.sign(wr)*Math.pow(abs(wr),0.9));
+    if(wheelMode()){ /* direksiyon: tam kilit ~86° (eskisi 137°), merkezde hassas tepki */ var wr=drvMode()==='egim'?tilt.g*1.35:wheel.rot/1.0; wr=clamp(wr,-1,1); st=(abs(wr)<0.03?0:Math.sign(wr)*Math.pow(abs(wr),0.8)); /* tam kilit artık ~57° çevirmede */
       if(held.gas) thr=1; else if(held.brake) thr=-1; else if(!keys['w']&&!keys['s']&&!keys['arrowup']&&!keys['arrowdown']) thr=0; }
     else if(stick&&!(window.settings&&settings.surusMod==='klasik')){ var smag=sqrt(ctl.mx*ctl.mx+ctl.my*ctl.my);
       if(smag<0.15){ thr=0; st=0; } else { var tgt=atan2(ctl.my,ctl.mx), da=angDiff(v2.a,tgt), fwd=v2.vx*cos(v2.a)+v2.vy*sin(v2.a);
@@ -702,7 +703,7 @@ function updatePlayer(dt,ctl){
     if(v2.hornT>0) v2.hornT-=dt;
   } else {
     var mag=sqrt(ctl.mx*ctl.mx+ctl.my*ctl.my);
-    var sp=ctl.run?215:125;
+    var sp=ctl.run?215*(window.kondMul?kondMul():1):125;
     if(mag>0.12){
       var m=min(1,mag); var ang=atan2(ctl.my,ctl.mx);
       pl.a=ang; pl.x+=cos(ang)*sp*m*dt; pl.y+=sin(ang)*sp*m*dt; pl.walk+=dt*(ctl.run?14:9);
@@ -963,9 +964,9 @@ function onTouchStart(e){
 function onTouchMove(e){
   if(!started) return; e.preventDefault();
   for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(stick&&t.identifier===stick.id){ var tp=tpos(t); stick.cx=tp.x; stick.cy=tp.y; }
-    if(wheel.id===t.identifier){ var tq=tpos(t), a=atan2(tq.y-wheel.cy,tq.x-wheel.cx), d=angDiff(wheel.ang0,a); wheel.ang0=a;
+    if(wheel.id===t.identifier){ var tq=tpos(t), a=atan2(tq.y-wheel.cy,tq.x-wheel.cx), d=angDiff(wheel.ang0,a)*1.5; wheel.ang0=a; /* başparmakla az çevirip çok dönsün */
       // merkeze çok yakın dokunuşta açı gürültülü: yatay sürükleme ile de çevrilebilir
-      var rr0=dist(tq.x,tq.y,wheel.cx,wheel.cy); if(rr0<wheel.R*0.35){ d=(tq.x-(wheel.lx===undefined?tq.x:wheel.lx))/wheel.R*1.4; } wheel.lx=tq.x; wheel.rot=clamp(wheel.rot+d,-1.8,1.8); } } /* merkeze yakın: yatay sürükleme çevirir */
+      var rr0=dist(tq.x,tq.y,wheel.cx,wheel.cy); if(rr0<wheel.R*0.35){ d=(tq.x-(wheel.lx===undefined?tq.x:wheel.lx))/wheel.R*1.4; } wheel.lx=tq.x; wheel.rot=clamp(wheel.rot+d,-1.15,1.15); } } /* merkeze yakın: yatay sürükleme çevirir */
 }
 function onTouchEnd(e){
   if(!started) return; e.preventDefault();
@@ -1389,7 +1390,7 @@ uiTaps.unshift(function(){ if(resumeT>0){ resumeT=0; return true; } return false
 var fixAcc=0, FIXDT=1/60, slowN=0, RSMIN=min(1,rsMax);
 /* telefonda varsayılan 30 FPS (pil + ısınma + kararlı kare); kullanıcı Ayarlar'dan 60 seçebilir */
 var AF={on60:false,good:0,flips:0}; /* otomatik kare hızı (telefon): cihaz rahatsa 60, zorlanırsa 30 — en fazla 2 kez değişir, sonra sabit */
-function capFps(){ var st=window.settings||{}; if(st.fpsCap===30) return 30; if(st.fpsCap===60) return 0; return isTouch?(AF.on60?0:30):0; }
+function capFps(){ var st=window.settings||{}; if(st.fpsCap===30) return 30; if(st.fpsCap===60) return isTouch?60:0; return isTouch?(AF.on60?60:30):0; } /* 90/120 Hz telefonlarda da sabit 30 ya da 60 (her kare eşit aralıkta) */
 function autoFps(cost,fps){ var st=window.settings||{}; if(!isTouch||st.fpsCap===30||st.fpsCap===60||AF.flips>=3) return; if(!AF.on60){ if(cost<11&&fps>27){ if(++AF.good>=3){ AF.on60=true; AF.good=0; AF.flips++; } } else AF.good=0; } else { if(cost>14.5||fps<48){ if(++AF.good>=2){ AF.on60=false; AF.good=0; AF.flips++; } } else AF.good=0; } }
 var PF={n:0,acc:0,u:0,r:0,mx:0,fps:0,uE:0,rE:0,mxS:0,t:0,hitch:0};
 function perfRec(u,r,dt){ PF.n++; PF.acc+=dt; PF.u+=u; PF.r+=r; if(u+r>PF.mx) PF.mx=u+r; if(dt>0.07) PF.hitch++; if(PF.acc>=1){ PF.fps=PF.n/PF.acc; PF.uE=PF.u/PF.n; PF.rE=PF.r/PF.n; PF.mxS=PF.mx; PF.hS=PF.hitch; PF.n=0; PF.acc=0; PF.u=0; PF.r=0; PF.mx=0; PF.hitch=0; } }
@@ -1402,7 +1403,12 @@ function frame(ts){
   // otomatik kalite
   // otomatik kalite: kare *işlem* süresine göre iner VE çıkar (30 Hz/düşük güç modunu yanlış okumaz)
   var t0=performance.now();
-  /* sabit adımlı döngü (1/60 sn) + biriktirici; FPS sınırı ayarı (30/60) */ var cap=capFps(); if(cap&&ts-(window._lastR||0)<1000/cap-3){ last=ts-dt*1000; return; } window._lastR=ts; FIXDT=cap===30?1/30:1/60; if(resumeT>0) resumeT-=dt; else if(!paused){ fixAcc=min(fixAcc+dt,0.1); var ns=0; while(fixAcc>=FIXDT-1e-6&&ns<(FIXDT>0.02?3:6)){ try{ update(FIXDT); }catch(e){ ysErr(e,'update'); fixAcc=0; break; } fixAcc-=FIXDT; ns++; } window.renderAlpha=fixAcc/FIXDT; }
+  /* sabit adımlı döngü (1/60 sn) + biriktirici; FPS sınırı ayarı (30/60) */ var cap=capFps(); if(cap&&ts-(window._lastR||0)<1000/cap-3){ last=ts-dt*1000; return; } window._lastR=ts; if(resumeT>0) resumeT-=dt; else if(!paused){
+    /* AKICILIK: her çizilen kareye tam olarak geçen süre kadar oyun ilerletilir (değişken adım, gerekirse alt adımlara bölünür).
+       Eskiden sabit adım + biriktirici, telefonun kare zamanlamasındaki ufak oynamalarda bazı karelerde 0, bazılarında 2 adım atıyordu → takılır gibi görünüyordu. */
+    var dd=dt; if(cap===30&&Math.abs(dd-1/30)<0.006) dd=1/30; else if(cap===60&&Math.abs(dd-1/60)<0.004) dd=1/60; dd=min(dd,0.1);
+    var nst=Math.max(1,Math.ceil(dd/0.0345)), sdt=dd/nst; FIXDT=sdt; fixAcc=0;
+    for(var si=0;si<nst;si++){ try{ update(sdt); }catch(e){ ysErr(e,'update'); break; } } window.renderAlpha=0; }
   var _tU=performance.now(); try{ render(); if(resumeT>0) drawResume(); window._rErrN=0; }catch(e){ window._rErrN=(window._rErrN||0)+1; if(window.ISO&&window._rErrN>=3&&window.PX&&PX.isOn&&!PX.broken){ PX.broken=true; try{ toast('Görüntü hatası: sade izometrik görünüme geçildi.',3.5); }catch(_){} } if(window._rErrN===60) ysErr({message:'Çizim sürekli hata veriyor: '+(e&&e.message),stack:e&&e.stack},'render-kalıcı'); ysErr(e,'render'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }catch(_){} }
   if(window.settings&&settings.perfHUD) try{ perfHUD(); }catch(_){}
   var _tE=performance.now(), cost=_tE-t0; if(cost<200) costEMA=costEMA*0.95+cost*0.05; perfRec(_tU-t0,_tE-_tU,dt); window.fxBudget=costEMA<11&&!window.fpsLow;

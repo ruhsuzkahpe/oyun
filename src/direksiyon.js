@@ -17,7 +17,7 @@ function pedal(b,on,label,col){ var x=b.x,y=b.y,w=b.w,h=b.h, sq=on?0.94:1; ctx.s
   ctx.fillStyle='rgba(255,255,255,.10)'; for(var yy=12;yy<h-10;yy+=9) rr(ctx,10,yy,w-20,4,2), ctx.fill();
   ctx.globalAlpha=1; ctx.fillStyle=col; rr(ctx,5,h-22,w-10,17,6); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold '+floor(min(13,w*0.24))+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label,w/2,h-13.5);
   ctx.restore(); }
-window.drawWheelCtl=function(){ var R=wheel.R, cx=wheel.cx, cy=wheel.cy, rot=drvMode()==='egim'?tilt.g*2.4:wheel.rot;
+window.drawWheelCtl=function(){ var R=wheel.R, cx=wheel.cx, cy=wheel.cy, rot=drvMode()==='egim'?tilt.g*2.4:wheel.rot*1.5;
   ctx.save(); ctx.globalAlpha=wheel.held?0.92:0.62; ctx.translate(cx,cy);
   ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(4,6,R,0,TAU); ctx.fill();
   ctx.rotate(rot);

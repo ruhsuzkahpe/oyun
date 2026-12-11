@@ -50,6 +50,8 @@ function settingsMenu(){ var it=[
   {t:'Titreşim: '+(settings.titresim===false?'Kapalı':'Açık'),d:'Vuruş/çarpma titreşimi (Android)',fn:function(){ settings.titresim=settings.titresim===false; saveSettings(); }},
   {t:'Kontrol boyutu: '+({0.85:'Küçük',1:'Normal',1.2:'Büyük'}[settings.ctl]||'Normal'),fn:function(){ settings.ctl=settings.ctl===1?1.2:settings.ctl===1.2?0.85:1; applySettings(); saveSettings(); }},
   {t:'Grafik: '+({oto:'Otomatik',dusuk:'Düşük (hızlı)',yuksek:'Yüksek'}[settings.kalite]),d:'Düşük: eski telefonlar için',fn:function(){ settings.kalite=settings.kalite==='oto'?'dusuk':settings.kalite==='dusuk'?'yuksek':'oto'; applySettings(); saveSettings(); }},
+  {t:'İsmin: '+((window.plAd&&plAd())||'—'),d:'Mahallede sana bu isimle seslenirler',closeAfter:true,fn:function(){ if(window.isimDegistir) isimDegistir(); }},
+  {t:'Argo laflar: '+(settings.argo===false?'Kapalı':'Açık'),d:'Sokakta esprili, yer yer argolu konuşmalar (çocuklar ve imam argo konuşmaz)',fn:function(){ settings.argo=settings.argo===false?true:false; saveSettings(); }},
   {t:'Performans göstergesi: '+(settings.perfHUD?'Açık':'Kapalı'),d:'FPS ve kare süresi (ms) üstte küçük yazıyla görünür; kasma olursa ekran görüntüsü at',fn:function(){ settings.perfHUD=!settings.perfHUD; saveSettings(); }},
   {t:'Başarımlar',d:'Gizli olanlar dahil',closeAfter:true,fn:function(){ if(window.achMenu) setTimeout(achMenu,0); }},
   {t:'Yetenekler',d:'Seviye '+prog.lvl+' · '+prog.pts+' puan · XP '+prog.xp+'/'+xpNeed(prog.lvl),closeAfter:true,fn:function(){ setTimeout(skillMenu,0); }},

@@ -7,8 +7,8 @@ var PC=document.createElement('canvas'); PC.width=60; PC.height=72; var px=PC.ge
 var OC=document.createElement('canvas'); OC.width=60; OC.height=72; var ox=OC.getContext('2d');
 var memFx=null, slide={l:0,r:0,lw:null};
 function other(){ if(!dlg) return null; var L=dlg.lines, i, k;
-  for(i=dlg.i;i>=0;i--){ k=L[i]&&L[i][0]; if(k&&k!=='sen'&&k!=='_') return k; }
-  for(i=dlg.i+1;i<L.length;i++){ k=L[i]&&L[i][0]; if(k&&k!=='sen'&&k!=='_') return k; } return null; }
+  for(i=dlg.i;i>=0;i--){ k=L[i]&&L[i][0]; if(k&&k!=='sen'&&k!=='ic'&&k!=='_') return k; }
+  for(i=dlg.i+1;i<L.length;i++){ k=L[i]&&L[i][0]; if(k&&k!=='sen'&&k!=='ic'&&k!=='_') return k; } return null; }
 // yüzü küçük tuvale çiz → koyu kontur → büyüterek (bulanıksız) bas: oyunun piksel diliyle aynı
 function portrait(who,x,y,w,h,act,flip,talkT){ var c=G.ctx, sv=ctx;
   px.setTransform(1,0,0,1,0,0); px.clearRect(0,0,60,72);
@@ -56,7 +56,7 @@ G.drawDialog=function(){
     ctx.fillStyle='#f5e6c8'; ctx.font=f; ctx.textAlign='center'; ctx.textBaseline='middle'; for(var q=0;q<Ls.length;q++) ctx.fillText(Ls[q],W/2,H/2-(Ls.length-1)*13+q*26);
     ctx.fillStyle='rgba(245,230,200,.35)'; ctx.fillRect(W/2-40,H/2+Ls.length*13+10,80,1);
     ctx.fillStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(time*5))+')'; ctx.font='11px system-ui,sans-serif'; ctx.fillText((isTouch?'Dokun':'Boşluk')+' ▶',W/2,H-26); drawMem(); return; }
-  var l=L(), oth=other(), me=who==='sen', talking=Math.floor(dlg.t*55)<text.length;
+  var l=L(), oth=other(), me=who==='sen'||who==='ic', talking=Math.floor(dlg.t*55)<text.length;
   if(oth!==slide.lw){ slide.lw=oth; slide.l=0; } slide.l=Math.min(1,slide.l+dt*5); slide.r=Math.min(1,slide.r+dt*5);
   var eL=1-Math.pow(1-slide.l,3), eR=1-Math.pow(1-slide.r,3);
   // portreler
