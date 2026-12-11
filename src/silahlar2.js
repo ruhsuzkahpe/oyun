@@ -19,7 +19,7 @@ G.drawWepIcon=function(k,x,y,s,col){ var c=icon(k), sc=Math.max(1,Math.round(2*s
 // ---------- bildirim şeridi (telefon) ----------
 var NQ=[], NCUR=null, NLT=0; G.NOTIFS=G.NOTIFS||[];
 G.notifyClear=function(){ NQ.length=0; NCUR=null; G.NBANNER=null; };
-G.notify=function(from,text,col,app){ var n={from:from,text:text,col:col||'#ffd23f',app:app||null,t:0,at:G.clockStr?clockStr():''}; NOTIFS.unshift(n); if(NOTIFS.length>40) NOTIFS.length=40; NQ.push(n); try{ sfx('tick'); }catch(e){} };
+G.notify=function(from,text,col,app){ if(app==='sms'&&G.smsGel){ /* SMS bildirimleri Mesajlar'a da kaydedilsin (dokununca boş ekran çıkmasın) */ smsGel(from,text,{unknown:/Bilinmeyen|Gizli/i.test(from)}); return; } var n={from:from,text:text,col:col||'#ffd23f',app:app||null,t:0,at:G.clockStr?clockStr():''}; NOTIFS.unshift(n); if(NOTIFS.length>40) NOTIFS.length=40; NQ.push(n); try{ sfx('tick'); }catch(e){} };
 hudHooks.push(function(){ if(!started) return; if(G.dlg){ NLT=performance.now(); return; } /* diyalog sırasında bildirim bekler */ if(!NCUR&&NQ.length){ NCUR=NQ.shift(); NCUR.t=0; } if(!NCUR) return; var nw=performance.now(); NCUR.t+=Math.min(0.1,(nw-(NLT||nw))/1000); NLT=nw; var n=NCUR, life=6.5, a=n.t<0.25?n.t/0.25:(n.t>life-0.4?(life-n.t)/0.4:1); if(n.t>life){ NCUR=null; G.NBANNER=null; return; }
   var w=Math.min(420,W-40), h=54, x=(W-w)/2, y=Math.round(Math.min(96,H*0.2))-(1-Math.min(1,n.t/0.25))*30;
   ctx.save(); ctx.globalAlpha=Math.max(0,a); ctx.setTransform(RS,0,0,RS,0,0);
