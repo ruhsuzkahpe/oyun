@@ -17,10 +17,10 @@ G.onBoot.push(function(){
   var sw=G.scr2w; if(sw&&!sw._u){ G.scr2w=function(x,y){ var u=G.hudU||1; return sw(x*u,y*u); }; G.scr2w._u=1; }
   // kare ara-değerleme kurulumu
   var u0=G.update; G.update=function(dt){ snap(); return u0.apply(this,arguments); };
-  var r1=G.render; G.render=function(){ var a=interpOn()?Math.max(0,Math.min(1,(G.fixAcc||0)/(G.FIXDT||1/60))):1; if(a>0.02&&a<0.98){ lerp(a); try{ return r1.apply(this,arguments); } finally { unlerp(); } } return r1.apply(this,arguments); };
+  var r1=G.render; G.render=function(){ var a=interpOn()?Math.max(0,Math.min(1,(G.fixAcc||0)/(G.FIXDT||1/60))):1; if(a<0.999){ lerp(a); try{ return r1.apply(this,arguments); } finally { unlerp(); } } return r1.apply(this,arguments); };
 });
 // ---------- (3) ara-değerleme ----------
-function interpOn(){ var s=G.settings||{}; if(s.interp===false) return false; if(G.paused||(G.__interiors&&__interiors.INT)||G.menuUI) return false; return true; }
+function interpOn(){ var s=G.settings||{}; if(s.interp===false||!G.__interp60) return false; if(G.paused||(G.__interiors&&__interiors.INT)||G.menuUI) return false; return true; }
 var LIST=[];
 function snap(){ if(G.pl){ pl._ix=pl.x; pl._iy=pl.y; } if(G.cam){ cam._ix=cam.x; cam._iy=cam.y; } var V=G.vehicles||[], P=G.peds||[], i; for(i=0;i<V.length;i++){ V[i]._ix=V[i].x; V[i]._iy=V[i].y; } for(i=0;i<P.length;i++){ P[i]._ix=P[i].x; P[i]._iy=P[i].y; } }
 function one(o,a){ if(o._ix===undefined) return; var dx=o.x-o._ix, dy=o.y-o._iy; if(dx*dx+dy*dy>40000||(dx===0&&dy===0)) return; LIST.push(o,o.x,o.y); o.x=o._ix+dx*a; o.y=o._iy+dy*a; }
