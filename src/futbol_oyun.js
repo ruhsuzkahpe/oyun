@@ -9,9 +9,10 @@ var A=document.createElement('canvas'), ax=A.getContext('2d'); var aw=0, ah=0, K
 function R(x,y,w,h,col){ ax.fillStyle=col; ax.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
 function night(){ var h=G.istNow?istNow().h:12; return h>=18||h<7; }
 // ---------------- ses ----------------
-function crowd(v,d){ if(!G.actx||G.muted) return; try{ var n=Math.floor(actx.sampleRate*d), b=actx.createBuffer(1,n,actx.sampleRate), q=b.getChannelData(0); for(var i=0;i<n;i++){ var e=i<n*0.1?i/(n*0.1):1-(i-n*0.1)/(n*0.9); q[i]=(Math.random()*2-1)*e*e; } var s=actx.createBufferSource(); s.buffer=b; var f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=900; f.Q.value=0.6; var g=actx.createGain(); g.gain.value=v; s.connect(f); f.connect(g); g.connect(actx.destination); s.start(); }catch(e){} }
-function kick(){ if(G.tone){ tone(120,0.09,'square',0.06,0.4); tone(60,0.12,'sine',0.08,0.5); } }
-function whistle(n){ if(!G.tone) return; for(var i=0;i<(n||1);i++) setTimeout(function(){ tone(2900,0.22,'square',0.03); tone(3100,0.22,'square',0.02); },i*300); }
+function sbo(){ var R=G.__radio, A=R&&R.A; return A?A.sfx:null; }
+function crowd(v,d){ if(!G.actx||G.muted) return; var o=sbo(); if(o&&G.SB&&SB.play((d||1)>1.3?'stad':'tezahurat',o,Math.max(0.2,Math.min(0.8,(v||0.1)*4)))) return; try{ var n=Math.floor(actx.sampleRate*d), b=actx.createBuffer(1,n,actx.sampleRate), q=b.getChannelData(0); for(var i=0;i<n;i++){ var e=i<n*0.1?i/(n*0.1):1-(i-n*0.1)/(n*0.9); q[i]=(Math.random()*2-1)*e*e; } var s=actx.createBufferSource(); s.buffer=b; var f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=900; f.Q.value=0.6; var g=actx.createGain(); g.gain.value=v; s.connect(f); f.connect(g); g.connect(actx.destination); s.start(); }catch(e){} }
+function kick(){ var o=sbo(); if(o&&G.SB&&SB.play('top',o,0.6,1+(Math.random()-0.5)*0.1)) return; if(G.tone){ tone(120,0.09,'square',0.06,0.4); tone(60,0.12,'sine',0.08,0.5); } }
+function whistle(n){ var o=sbo(); if(o&&G.SB&&SB.has('duduk')){ n=n||1; for(var i=0;i<n;i++) SB.play(n>=3&&i===n-1?'duduk_uzun':'duduk',o,0.55,1,i*0.32); return; } if(!G.tone) return; for(var i=0;i<(n||1);i++) setTimeout(function(){ tone(2900,0.22,'square',0.03); tone(3100,0.22,'square',0.02); },i*300); }
 G.fbSes={crowd:crowd,kick:kick,whistle:whistle};
 // ---------------- piksel parçalar ----------------
 function look(col,col2,skin,keeper){ return {_t:'fb'+col+col2+(keeper?'k':''),skin:skin||'#e0ac85',shirt:col,pants:col2||'#1d1d28',hair:'#2a1a10',style:0}; }

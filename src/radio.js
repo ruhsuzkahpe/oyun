@@ -52,7 +52,7 @@ function auSetup(){
     // diğer dosyalardaki actx.destination bağlantılarını efekt veriyoluna yönlendir (ana ses ayarı her şeye işlesin)
     var oc=AudioNode.prototype.connect;
     if(!oc._au){ var nc=function(dst){ if(A&&dst===A.dest&&!this._auOut){ var a=Array.prototype.slice.call(arguments); a[0]=A.sfx; return oc.apply(this,a); } return oc.apply(this,arguments); }; nc._au=1; AudioNode.prototype.connect=nc; }
-    G.rAC=ac; auVol(); A.timer=setInterval(radioTick,100);
+    G.rAC=ac; if(G.SB) SB.init(ac); auVol(); A.timer=setInterval(radioTick,100);
   }catch(e){ console.warn('audio setup',e); A=null; }
 }
 function auVol(){ if(!A) return; var t=now(); G.sfxVol=AS.sfx;
@@ -62,8 +62,8 @@ G.radioApplyMute=function(){ auVol(); };
 // arka plana geçince tüm ses (radyo dahil) durur, dönünce kaldığı yerden devam eder
 var auHidden=false;
 function auBg(hide){ auHidden=hide; if(!A) return; try{ var t=now();
-  if(hide){ A.master.gain.cancelScheduledValues(t); A.master.gain.setValueAtTime(0,t); A.ac.suspend(); }
-  else if(G.started){ var p=A.ac.resume(); var go=function(){ lastTuned=-1; RQ=[]; auVol(); }; if(p&&p.then) p.then(go,go); else go(); } }catch(e){} }
+  if(hide){ A.master.gain.cancelScheduledValues(t); A.master.gain.setValueAtTime(0,t); A.ac.suspend(); if(MP2.T) try{ MP2.T.el.pause(); }catch(e){} }
+  else if(G.started){ var p=A.ac.resume(); var go=function(){ lastTuned=-1; RQ=[]; auVol(); if(MP2.st) mpStop(); }; if(p&&p.then) p.then(go,go); else go(); } }catch(e){} }
 document.addEventListener('visibilitychange',function(){ auBg(document.hidden); });
 window.addEventListener('pagehide',function(){ auBg(true); });
 window.addEventListener('pageshow',function(){ if(!document.hidden) auBg(false); });
@@ -91,37 +91,43 @@ function wOut(x,y,range,vol){
   if(ac.createStereoPanner&&dd>30){ var p=ac.createStereoPanner(); p.pan.value=clamp((x-pl.x)/420,-0.85,0.85); p.connect(dst); dst=p; }
   return {d:dst,v:vol*k}; }
 function fq(root,semi){ return root*Math.pow(2,semi/12); }
+/* gerçek ses dosyası çal (ses.js bankası). Yüklenmediyse false döner → eski sentez yedeği çalar */
+function S(k,o,vol,rate,when,opt){ if(!G.SB||!o||!A) return false; return !!SB.play(k,o.d,(vol==null?1:vol)*(o.v==null?1:o.v),rate,when,opt); }
+function SD(k,vol,rate){ return S(k,{d:A.sfx,v:1},vol,rate); }
+var HRATE={araba:1,taksi:1.08,spor:1.18,suv:0.92,kamyonet:0.86,dolmus:0.9,otobus:0.68,motor:1.42,ambulans:1.22,polis:1.12,hatch:1.1,super:1.22,sahan:0.95};
 
 // ---------------- efektler ----------------
 var HORNS={araba:{f:[392,494],h:0.24,lp:1800,v:0.05},taksi:{f:[415,523],h:0.09,rep:2,gap:0.15,lp:2000,v:0.05},spor:{f:[466,587],h:0.2,lp:2800,v:0.05},
   suv:{f:[349,440],h:0.3,lp:1500,v:0.055},kamyonet:{f:[330,415],h:0.32,lp:1300,v:0.055},dolmus:{f:[311,392],h:0.14,rep:2,gap:0.2,lp:1500,v:0.055},
   otobus:{f:[147,185,220],h:0.6,lp:900,w:'sawtooth',v:0.06},motor:{f:[620],h:0.12,lp:3200,v:0.04},polis:{yelp:true,v:0.05},ambulans:{f:[659,784],h:0.22,lp:2400,v:0.05}};
 function hornSnd(v,t){ var type=v?v.type:'araba', H=HORNS[type]||HORNS.araba, own=v&&v===pl.veh, o=own?{d:A.sfx,v:1}:wOut(v?v.x:undefined,v?v.y:undefined,750,1); if(!o) return;
+  if(G.SB&&SB.has('korna')){ var hr=(HRATE[type]||1)*(own?1:1+rnd(-0.03,0.03)), hd=clamp((H.h||0.2)*1.7+0.1,0.16,1.1); for(var q=0;q<(H.rep||1);q++) S('korna',o,own?0.5:0.6,hr,q*((H.gap||0.15)+hd*0.6),{off:0.02,dur:hd}); return; }
   if(H.yelp){ note('square',700,t,{a:0.01,h:0.18,r:0.08,v:H.v*o.v,f2:1500,ft:0.2,dst:mkFilt('lowpass',2500,1,o.d)}); return; }
   var lp=mkFilt('lowpass',H.lp,1.5,o.d); if(!own) lp.connect(A.echoIn);
   for(var r=0;r<(H.rep||1);r++) for(var i=0;i<H.f.length;i++) note(H.w||'square',H.f[i]*(own?1:1+rnd(-0.02,0.02)),t+r*(H.gap||0),{a:0.01,h:H.h,r:0.06,v:H.v*o.v/H.f.length*1.6,dst:lp}); }
 function crashSnd(x,y,k,own){ var o=own?{d:A.sfx,v:1}:wOut(x,y,800,1); if(!o) return; var t=now(), v=o.v*(0.4+0.6*k);
+  if(S('kaza',o,0.45+0.45*k,1+rnd(-0.05,0.05))){ if(k>0.55) S('cam',o,0.3); return; }
   nz(t,0.45,0.45*v,'lowpass',2600,0.7,o.d,{f2:350,send:own?null:A.echoIn}); note('sine',85,t,{a:0.003,r:0.3,v:0.5*v,f2:32,dst:o.d});
   for(var i=0;i<3;i++) note('square',rnd(900,2700),t+rnd(0,0.05),{a:0.002,r:rnd(0.08,0.2),v:0.025*v,dst:o.d});
   if(k>0.55) for(i=0;i<6;i++) note('sine',rnd(2800,6200),t+0.03+rnd(0,0.35),{a:0.001,r:0.07,v:0.02*v,dst:o.d}); }
-function boomSnd(x,y){ var o=wOut(x,y,1600,1); if(!o) return; var t=now();
+function boomSnd(x,y){ var o=wOut(x,y,1600,1); if(!o) return; var t=now(); if(S(o.v<0.35?'patlama_uzak':'patlama',o,0.95)) return;
   nz(t,1.8,0.7*o.v,'lowpass',1400,0.6,o.d,{f2:120,brown:false,send:A.echoIn}); nz(t,2.2,0.6*o.v,'lowpass',260,0.7,o.d,{brown:true,a:0.02}); note('sine',62,t,{a:0.005,r:1.1,v:0.6*o.v,f2:24,dst:o.d});
   for(var i=0;i<5;i++) nz(t+0.2+rnd(0,1.2),0.04,0.1*o.v,'highpass',2000,0.7,o.d); }
-function gunSnd(kind,x,y,own){ var o=own?{d:A.sfx,v:1}:wOut(x,y,1200,1); if(!o) return; var t=now(), v=o.v;
+function gunSnd(kind,x,y,own){ var o=own?{d:A.sfx,v:1}:wOut(x,y,1200,1); if(!o) return; var t=now(), v=o.v; if(S(kind==='shotgun'?'pompali':kind==='smg'?'taramali':'silah',o,0.7,1+rnd(-0.04,0.04))) return;
   var L=kind==='shotgun'?0.32:kind==='smg'?0.07:0.15;
   nz(t,0.018,0.5*v,'highpass',2600,0.7,o.d); nz(t,L,(kind==='smg'?0.32:0.48)*v,'lowpass',kind==='shotgun'?3200:5000,0.7,o.d,{f2:280,send:A.echoIn});
   note('sine',kind==='shotgun'?105:150,t,{a:0.002,r:kind==='shotgun'?0.2:0.11,v:0.42*v,f2:38,dst:o.d}); }
-function punchSnd(x,y){ var o=wOut(x,y,500,1); if(!o) return; var t=now(); note('sine',150,t,{a:0.002,r:0.11,v:0.45*o.v,f2:55,dst:o.d}); nz(t,0.035,0.25*o.v,'bandpass',1400,1,o.d); }
-function hitSnd(x,y){ var o=wOut(x,y,500,1); if(!o) return; var t=now(); nz(t,0.07,0.22*o.v,'bandpass',800,1.2,o.d); note('triangle',230,t,{a:0.002,r:0.1,v:0.12*o.v,f2:110,dst:o.d}); }
-function gullSnd(x,y,vol){ var o=wOut(x,y,900,vol||1); if(!o) return; var t=now(), n=rndi(2,4), b=rnd(1500,2000);
+function punchSnd(x,y){ var o=wOut(x,y,500,1); if(!o) return; var t=now(); if(S('yumruk',o,0.7,1+rnd(-0.07,0.07))) return; note('sine',150,t,{a:0.002,r:0.11,v:0.45*o.v,f2:55,dst:o.d}); nz(t,0.035,0.25*o.v,'bandpass',1400,1,o.d); }
+function hitSnd(x,y){ var o=wOut(x,y,500,1); if(!o) return; var t=now(); if(S('darbe',o,0.5,1+rnd(-0.07,0.07))) return; nz(t,0.07,0.22*o.v,'bandpass',800,1.2,o.d); note('triangle',230,t,{a:0.002,r:0.1,v:0.12*o.v,f2:110,dst:o.d}); }
+function gullSnd(x,y,vol){ var o=wOut(x,y,900,vol||1); if(!o) return; if(S('marti',o,0.45,1+rnd(-0.06,0.08))) return; var t=now(), n=rndi(2,4), b=rnd(1500,2000);
   for(var i=0;i<n;i++){ var tt=t+i*rnd(0.22,0.32); note('sawtooth',b*1.15,tt,{a:0.02,h:0.08,r:0.12,v:0.03*o.v,f2:b*0.72,ft:0.22,dst:mkFilt('bandpass',2200,2,o.d)}); } }
-function flapSnd(x,y){ var o=wOut(x,y,400,1); if(!o) return; var t=now(); for(var i=0;i<6;i++) nz(t+i*0.055,0.04,0.09*o.v,'bandpass',rnd(500,900),0.9,o.d); }
-function chirp(x,y,vol){ var o=wOut(x,y,600,vol); if(!o) return; var t=now(), n=rndi(2,5), b=rnd(2600,4200), dn=Math.random()<.5;
+function flapSnd(x,y){ var o=wOut(x,y,400,1); if(!o) return; if(S('kanat',o,0.5,1+rnd(-0.1,0.1))) return; var t=now(); for(var i=0;i<6;i++) nz(t+i*0.055,0.04,0.09*o.v,'bandpass',rnd(500,900),0.9,o.d); }
+function chirp(x,y,vol){ var o=wOut(x,y,600,vol); if(!o) return; if(S('kus',o,0.3,1+rnd(-0.12,0.12))) return; var t=now(), n=rndi(2,5), b=rnd(2600,4200), dn=Math.random()<.5;
   for(var i=0;i<n;i++){ var tt=t+i*rnd(0.07,0.13); note('sine',b*(1+rnd(-0.06,0.06)),tt,{a:0.004,r:0.06,v:0.025*o.v,f2:b*(dn?0.75:1.3),ft:0.06,dst:o.d}); } }
-function cricket(x,y,vol){ var o=wOut(x,y,500,vol); if(!o) return; var t=now(), f=rnd(4200,4800); for(var i=0;i<rndi(3,6);i++) note('sine',f,t+i*0.05,{a:0.002,r:0.025,v:0.012*o.v,dst:o.d}); }
-function barkSnd(x,y,vol){ var o=wOut(x,y,1400,vol); if(!o) return; var t=now(), n=rndi(1,3), lp=mkFilt('bandpass',700,1.2,o.d);
+function cricket(x,y,vol){ if(amb.cri) return; var o=wOut(x,y,500,vol); if(!o) return; var t=now(), f=rnd(4200,4800); for(var i=0;i<rndi(3,6);i++) note('sine',f,t+i*0.05,{a:0.002,r:0.025,v:0.012*o.v,dst:o.d}); }
+function barkSnd(x,y,vol){ var o=wOut(x,y,1400,vol); if(!o) return; if(S('kopek',o,0.55,1+rnd(-0.08,0.08))){ if(Math.random()<0.5) S('kopek',o,0.45,1+rnd(-0.08,0.08),rnd(0.3,0.5)); return; } var t=now(), n=rndi(1,3), lp=mkFilt('bandpass',700,1.2,o.d);
   for(var i=0;i<n;i++){ var tt=t+i*rnd(0.28,0.4); note('sawtooth',rnd(330,420),tt,{a:0.005,r:0.13,v:0.05*o.v,f2:180,ft:0.12,dst:lp}); nz(tt,0.08,0.03*o.v,'bandpass',900,1,lp); } }
-function shipHorn(x,y){ var o=wOut(x,y,3000,1); if(!o) return; var t=now(), lp=mkFilt('lowpass',600,1,o.d); lp.connect(A.echoIn); [98,147].forEach(function(f){ note('sawtooth',f,t,{a:0.15,h:1.8,r:0.6,v:0.05*o.v,dst:lp}); }); }
+function shipHorn(x,y){ var o=wOut(x,y,3000,1); if(!o) return; if(S('vapur',o,0.8)) return; var t=now(), lp=mkFilt('lowpass',600,1,o.d); lp.connect(A.echoIn); [98,147].forEach(function(f){ note('sawtooth',f,t,{a:0.15,h:1.8,r:0.6,v:0.05*o.v,dst:lp}); }); }
 function chimes(fs,gap,type,vol){ var t=now(); fs.forEach(function(f,i){ note(type,f,t+i*gap,{a:0.004,r:0.22,v:vol,dst:A.sfx}); }); }
 
 // bilinmeyen kaynaklar için konum tahmini
@@ -137,13 +143,16 @@ G.sfx=function(n){
   switch(n){
     case 'horn': c=(pl.veh&&pl.veh.hornT>=0.34)?pl.veh:nearestVeh(function(v){ return !v.dead&&v.hornT>=0.29; }); hornSnd(c,t); break;
     case 'crash': c=nearestVeh(function(v){ return v.impactT===0.25||v.impactT===0.3; }); if(c){ var sp=hyp(c.vx,c.vy); crashSnd(c.x,c.y,clamp(sp/350+0.3,0.3,1),c===pl.veh); } else crashSnd(pl.x,pl.y,0.6,!!pl.veh); break;
-    case 'boom': if(pl.dead>3.3){ note('sawtooth',220,t,{a:0.01,h:0.5,r:1.2,v:0.06,f2:55,ft:1.6,dst:mkFilt('lowpass',900,1,A.sfx)}); break; }
+    case 'boom': if(pl.dead>3.3){ if(SD('dusme',0.6,0.8)) break; note('sawtooth',220,t,{a:0.01,h:0.5,r:1.2,v:0.06,f2:55,ft:1.6,dst:mkFilt('lowpass',900,1,A.sfx)}); break; }
       c=nearestVeh(function(v){ return v.dead&&!v._boomS; }); if(c){ c._boomS=1; boomSnd(c.x,c.y); } else boomSnd(pl.x,pl.y); break;
     case 'shot': var b=bullets[bullets.length-1]; if(b&&!b._snd&&b.from!=='p'){ b._snd=1; gunSnd('pistol',b.x,b.y,false); } else gunSnd('pistol',pl.x,pl.y,true); break;
     case 'punch': punchSnd(P?P.x:pl.x,P?P.y:pl.y); break;
     case 'hit': hitSnd(P?P.x:pl.x,P?P.y:pl.y); break;
-    case 'cash': chimes([1318,1760],0.07,'triangle',0.05); break;
-    case 'ok': chimes([660,880,1320],0.09,'triangle',0.05); break;
+    case 'cash': if(!SD('para',0.45)) chimes([1318,1760],0.07,'triangle',0.05); break;
+    case 'ok': if(!SD('ui_ok',0.5)) chimes([660,880,1320],0.09,'triangle',0.05); break;
+    case 'tick': if(!SD('ui_tik',0.45)) _sfx(n); break;
+    case 'door': if(!SD('kapi',0.5)) _sfx(n); break;
+    case 'pickup': if(!SD('bozuk',0.45)) _sfx(n); break;
     case 'gull': gullSnd(pl.x+rnd(-300,300),pl.y+rnd(-250,250),0.8); break;
     case 'flap': flapSnd(pl.x+rnd(-60,60),pl.y+rnd(-60,60)); break;
     default: _sfx(n);
@@ -151,10 +160,11 @@ G.sfx=function(n){
 };
 var _wepSfx=G.wepSfx; if(_wepSfx) G.wepSfx=function(n){ if(!A||G.muted) return _wepSfx(n); if(n==='shotgun'||n==='smg') gunSnd(n,pl.x,pl.y,true); else G.sfx('shot'); };
 var _thunder=G.thunder; G.thunder=function(){ if(!A) return _thunder&&_thunder(); if(G.muted||G.paused||auHidden) return; var t=now(), near=Math.random()<0.35;
+  if(S(near?'gok':'gok_uzak',{d:A.world,v:1},near?0.9:0.75,1+rnd(-0.08,0.05))) return;
   if(near) nz(t,0.15,0.45,'highpass',1200,0.5,A.world);
   for(var i=0;i<4;i++) nz(t+(near?0.05:0.3)+i*rnd(0.25,0.6),rnd(0.9,2),rnd(0.35,0.7)*(near?1:0.7),'lowpass',rnd(110,240),0.7,A.world,{brown:true,a:0.08}); };
 // polis helikopteri rotoru (police.js rDrum('kick') çağırır) — artık efekt veriyolunda, helikoptere göre yönlü
-G.rDrum=function(t,kind,vol){ if(!A||G.muted) return; var h=G.heli, dst=A.world;
+G.rDrum=function(t,kind,vol){ if(!A||G.muted) return; if(heliL) return; var h=G.heli, dst=A.world;
   if(h&&A.ac.createStereoPanner){ var p=A.ac.createStereoPanner(); p.pan.value=clamp((h.x-pl.x)/420,-0.8,0.8); p.connect(A.world); dst=p; }
   if(kind==='kick'||kind==='dum'){ note('sine',78,t,{a:0.002,r:0.08,v:vol*1.3,f2:46,dst:dst}); nz(t,0.06,vol*0.7,'lowpass',380,1,dst); }
   else nz(t,0.05,vol,'highpass',3000,0.7,dst); };
@@ -163,8 +173,15 @@ G.rDrum=function(t,kind,vol){ if(!A||G.muted) return; var h=G.heli, dst=A.world;
 var ENG={hatch:{i:38,top:170,g:5,lp:1100},super:{i:52,top:280,g:7,lp:2200},sahan:{i:32,top:130,g:4,lp:750},araba:{i:36,top:150,g:5,lp:900},taksi:{i:34,top:140,g:5,lp:850},polis:{i:40,top:170,g:5,lp:1100},spor:{i:46,top:230,g:6,lp:1700,v:1.15,q:3},
   suv:{i:31,top:125,g:5,lp:800,v:1.1},kamyonet:{i:28,top:105,g:4,lp:700,ds:1},dolmus:{i:27,top:96,g:4,lp:650,ds:1},otobus:{i:21,top:72,g:4,lp:520,ds:1,v:1.2},
   ambulans:{i:33,top:125,g:5,lp:850},motor:{i:62,top:320,g:5,lp:2400,w:'square',v:0.8,q:2}};
-var eng=null, skidL=null, sprayL=null;
-function engStart(v){ var ac=A.ac, E=ENG[v.type]||ENG.araba; eng={v:v,E:E,gear:0};
+var eng=null, skidL=null, sprayL=null, heliL=null, heliP=null, telL=null;
+/* gerçek motor kaydı: düşük devir + yüksek devir döngüsü, devire göre hız (pitch) ve geçiş */
+function engReady(v){ return G.SB&&(v.type==='motor'?SB.has('l_motosiklet'):(SB.has('l_motor_dusuk')&SB.has('l_motor_yuksek'))); }
+function engStartS(v){ var E=ENG[v.type]||ENG.araba, moto=v.type==='motor'; eng={v:v,E:E,gear:0,smp:true,base:clamp(E.i/36,0.55,1.5)};
+  eng.f=mkFilt('lowpass',8000,0.6); eng.g=mkGain(A.sfx,0); eng.f.connect(eng.g);
+  eng.lo=SB.loop(moto?'l_motosiklet':'l_motor_dusuk',eng.f,1); eng.hi=moto?null:SB.loop('l_motor_yuksek',eng.f,0);
+  skidL=SB.loop('l_patinaj',A.sfx,0); var sf=mkFilt('highpass',1800,0.5,A.sfx); sprayL=SB.loop('l_yagmur',sf,0);
+  SB.play(moto?'el_freni':'mars',A.sfx,moto?0.25:0.4); }
+function engStart(v){ if(engReady(v)) return engStartS(v); var ac=A.ac, E=ENG[v.type]||ENG.araba; eng={v:v,E:E,gear:0};
   eng.f=mkFilt('lowpass',E.lp,E.q||2); eng.g=mkGain(A.sfx,0); eng.f.connect(eng.g);
   eng.o1=ac.createOscillator(); eng.o1.type=E.w||'sawtooth'; eng.o1.connect(eng.f);
   eng.o2=ac.createOscillator(); eng.o2.type='triangle'; eng.g2=mkGain(eng.f,0.5); eng.o2.connect(eng.g2);
@@ -173,12 +190,17 @@ function engStart(v){ var ac=A.ac, E=ENG[v.type]||ENG.araba; eng={v:v,E:E,gear:0
   skidL=loopSrc(NB,'bandpass',1100,1.4,A.sfx); sprayL=loopSrc(NB,'highpass',2500,0.5,A.sfx);
   nz(now(),0.12,0.12,'lowpass',500,1,A.sfx); note('sawtooth',E.i*0.6,now(),{a:0.01,h:0.15,r:0.25,v:0.05,f2:E.i*1.3,ft:0.3,dst:eng.f}); // marş
 }
-function engStop(){ if(!eng) return; var t=now(), e=eng; e.g.gain.setTargetAtTime(0,t,0.08); [e.o1,e.o2,e.lfo].forEach(function(o){ if(o) try{ o.stop(t+0.5); }catch(x){} }); stopLoop(skidL); stopLoop(sprayL); skidL=sprayL=null; eng=null; }
+function engStop(){ if(!eng) return; var t=now(), e=eng; e.g.gain.setTargetAtTime(0,t,0.08); if(e.smp){ SB.stop(e.lo,0.08); SB.stop(e.hi,0.08); SB.stop(skidL); SB.stop(sprayL); skidL=sprayL=null; eng=null; return; } [e.o1,e.o2,e.lfo].forEach(function(o){ if(o) try{ o.stop(t+0.5); }catch(x){} }); stopLoop(skidL); stopLoop(sprayL); skidL=sprayL=null; eng=null; }
 function engUpdate(){
-  var v=pl.veh; if(eng&&(eng.v!==v||!v||v.dead||G.muted)) engStop(); if(!v||v.dead||G.muted||pl.dead) return; if(!eng) engStart(v);
+  var v=pl.veh; if(eng&&(eng.v!==v||!v||v.dead||G.muted)) engStop(); if(!v||v.dead||G.muted||pl.dead) return; if(eng&&!eng.smp&&engReady(v)) engStop(); if(!eng) engStart(v);
   var E=eng.E, t=now(), fwd=abs(v.fwd||0), s=clamp(fwd/v.P.maxv,0,1), thr=abs(v.inp.thr||0), x=s*E.g*0.999, g=floor(x), r=x-g, rpm=g===0?x:0.38+0.62*r;
   if(fwd<12) rpm=0.04*thr; if(v.inp.thr<0&&(v.fwd||0)<0) rpm=clamp(fwd/(v.P.maxv*0.35),0,1)*0.7;
   if(g>eng.gear&&fwd>40){ eng.g.gain.setValueAtTime(eng.g.gain.value*0.4,t); } eng.gear=g; // vites atma
+  var paus0=paused?0.25:1, duck0=(cur&&ST[cur]&&ST[cur].k!=='off'&&!G.muted)?0.5:1, ev=(AS.eng!==undefined?AS.eng/0.6:1);
+  if(eng.smp){ var rt=eng.base*(0.72+0.95*rpm+0.07*thr); if(eng.lo) eng.lo.s.playbackRate.setTargetAtTime(rt,t,0.06); if(eng.hi){ eng.hi.s.playbackRate.setTargetAtTime(rt*0.85,t,0.06); eng.hi.g.gain.setTargetAtTime(0.15+0.85*rpm,t,0.08); eng.lo.g.gain.setTargetAtTime(1-0.65*rpm,t,0.08); }
+    eng.g.gain.setTargetAtTime((0.22+0.3*thr+0.18*rpm)*(E.v||1)*paus0*(v.burning>0?0.7:1)*duck0*ev,t,0.08);
+    var lat0=abs(v.lat||0), sk0=clamp((lat0-45)/160,0,1)*(fwd>55?1:0); if(v.inp.hb&&fwd>90) sk0=max(sk0,0.5); if(v.inp.thr<0&&(v.fwd||0)>180) sk0=max(sk0,0.3); if(v.type==='motor') sk0*=0.6; var wet0=G.weather?weather.wet:0;
+    if(skidL){ skidL.g.gain.setTargetAtTime(sk0*(wet0>0.4?0.25:0.55)*paus0,t,0.04); skidL.s.playbackRate.setTargetAtTime(0.9+0.25*s,t,0.1); } if(sprayL) sprayL.g.gain.setTargetAtTime(wet0*s*0.35*paus0,t,0.2); return; }
   var f=E.i*(1+rpm*(E.top/E.i-1))*(1+0.06*thr)*(1+0.01*sin(time*31));
   eng.o1.frequency.setTargetAtTime(f,t,0.05); eng.o2.frequency.setTargetAtTime(f/2*1.003,t,0.05); if(eng.lfo) eng.lfo.frequency.setTargetAtTime(f/3,t,0.1);
   eng.f.frequency.setTargetAtTime(E.lp*(0.45+0.9*rpm+0.35*thr),t,0.06);
@@ -190,7 +212,8 @@ function engUpdate(){
   if(sprayL) sprayL.g.gain.setTargetAtTime(wet*s*0.05*paus,t,0.2);
 }
 var sir=[null,null], _pvx=0,_pvy=0,_ppx=0,_ppy=0;
-function sirVoice(){ var ac=A.ac, o={}; o.o=ac.createOscillator(); o.o.type='square'; o.o2=ac.createOscillator(); o.o2.type='triangle'; o.f=mkFilt('lowpass',2600,1);
+function sirVoice(){ var ac=A.ac, o={};
+  if(G.SB&&SB.has('l_siren')){ o.smp=true; o.f=mkFilt('lowpass',2600,0.7); o.g=mkGain(null,0); o.f.connect(o.g); if(ac.createStereoPanner){ o.p=ac.createStereoPanner(); o.g.connect(o.p); o.p.connect(A.world); } else o.g.connect(A.world); o.L=SB.loop('l_siren',o.f,1); if(!o.L) return null; return o; } o.o=ac.createOscillator(); o.o.type='square'; o.o2=ac.createOscillator(); o.o2.type='triangle'; o.f=mkFilt('lowpass',2600,1);
   o.g=mkGain(null,0); o.o.connect(o.f); o.o2.connect(o.f); o.f.connect(o.g);
   if(ac.createStereoPanner){ o.p=ac.createStereoPanner(); o.g.connect(o.p); o.p.connect(A.world); } else o.g.connect(A.world);
   o.o.start(); o.o2.start(); return o; }
@@ -199,26 +222,37 @@ function sirUpdate(dt){
   var cand=[]; if(!G.muted&&!pl.dead&&!G.__inInterior) for(var i=0;i<vehicles.length;i++){ var c=vehicles[i]; if(c.dead||c.sleep||c===pl.veh) continue;
     var chase=c.type==='polis'&&c.mode==='chase', sp=hyp(c.vx,c.vy); if(!(chase||(c.siren&&sp>40))) continue; var d=dist(c.x,c.y,pl.x,pl.y); if(d<1100) cand.push({c:c,d:d}); }
   cand.sort(function(a,b){ return a.d-b.d; }); cand.length=min(2,cand.length);
-  for(var k=0;k<2;k++){ var V=sir[k], C=cand[k]; if(!C){ if(V){ V.g.gain.setTargetAtTime(0,t,0.25); V.idle=(V.idle||0)+dt; if(V.idle>2){ try{ V.o.stop(); V.o2.stop(); }catch(e){} sir[k]=null; } } continue; }
-    if(!V) V=sir[k]=sirVoice(); V.idle=0; var c2=C.c, dx=c2.x-pl.x, dy=c2.y-pl.y, d2=max(1,C.d), vr=((c2.vx-_pvx)*dx+(c2.vy-_pvy)*dy)/d2, dop=clamp(1/(1+vr/1100),0.85,1.18);
+  for(var k=0;k<2;k++){ var V=sir[k], C=cand[k]; if(!C){ if(V){ V.g.gain.setTargetAtTime(0,t,0.25); V.idle=(V.idle||0)+dt; if(V.idle>2){ try{ if(V.smp) SB.stop(V.L); else { V.o.stop(); V.o2.stop(); } }catch(e){} sir[k]=null; } } continue; }
+    if(!V) V=sir[k]=sirVoice(); if(!V){ sir[k]=null; continue; } V.idle=0; var c2=C.c, dx=c2.x-pl.x, dy=c2.y-pl.y, d2=max(1,C.d), vr=((c2.vx-_pvx)*dx+(c2.vy-_pvy)*dy)/d2, dop=clamp(1/(1+vr/1100),0.85,1.18);
     var ph=(time+(c2.id||0)*13)%11, f;
     if(c2.type==='ambulans') f=(floor(time*1.7)%2)?960:760; else if(ph<7.5) f=650+600*(0.5-0.5*cos(ph/7.5*TAU*2)); else f=700+650*(0.5-0.5*cos(ph*TAU*3.2));
-    V.o.frequency.setTargetAtTime(f*dop,t,0.03); V.o2.frequency.setTargetAtTime(f*dop*1.005,t,0.03);
-    var kk=1-C.d/1100; V.g.gain.setTargetAtTime(0.055*kk*kk*(paused?0.3:1),t,0.1); if(V.p) V.p.pan.setTargetAtTime(clamp(dx/420,-0.9,0.9),t,0.05);
+    var kk=1-C.d/1100; if(V.smp){ V.L.s.playbackRate.setTargetAtTime(dop*(c2.type==='ambulans'?1.15:1),t,0.05); V.g.gain.setTargetAtTime(0.5*kk*kk*(paused?0.3:1),t,0.1); }
+    else { V.o.frequency.setTargetAtTime(f*dop,t,0.03); V.o2.frequency.setTargetAtTime(f*dop*1.005,t,0.03); V.g.gain.setTargetAtTime(0.055*kk*kk*(paused?0.3:1),t,0.1); } if(V.p) V.p.pan.setTargetAtTime(clamp(dx/420,-0.9,0.9),t,0.05);
     V.f.frequency.setTargetAtTime(900+2400*kk,t,0.1); }
 }
+/* polis helikopteri: gerçek pervane kaydı, uzaklık + yön */
+function heliUpdate(){ var h=G.heli, on=h&&!h.dead&&!G.muted&&!G.__inInterior&&G.SB; if(!on){ if(heliL){ SB.stop(heliL,0.4); heliL=null; } return; }
+  var d=dist(h.x,h.y,pl.x,pl.y), k=max(0,1-d/1100); if(!heliL){ if(!SB.has('l_helikopter')) return; var ac=A.ac; heliP=ac.createStereoPanner?ac.createStereoPanner():null; if(heliP) heliP.connect(A.world); heliL=SB.loop('l_helikopter',heliP||A.world,0); if(!heliL) return; }
+  heliL.g.gain.setTargetAtTime(0.6*k*k*(paused?0.3:1),now(),0.2); if(heliP) heliP.pan.setTargetAtTime(clamp((h.x-pl.x)/420,-0.8,0.8),now(),0.1); }
 var _stepI=0;
 function footstep(){ var t=now(), ty=tget(floor(pl.x/T),floor(pl.y/T)), run=!!G.ctlRunning, v=run?0.1:0.06, wet=G.weather?weather.wet:0;
+  var fk=(ty===PARK||ty===GRASS)?'adim_kum':ty===PIER?'adim_tahta':(wet>0.45||(G.PX&&PX.snowK>0.5))?'adim_islak':'adim_tas'; if(SD(fk,run?0.4:0.28,1+rnd(-0.07,0.07))) return;
   if(ty===PARK||ty===GRASS){ nz(t,0.07,v*0.8,'bandpass',rnd(2400,3400),0.7,A.sfx); }
   else if(ty===PIER){ note('triangle',rnd(170,210),t,{a:0.002,r:0.07,v:v*0.9,f2:110,dst:A.sfx}); nz(t,0.04,v*0.5,'bandpass',650,1,A.sfx); }
   else { nz(t,0.03,v,'bandpass',rnd(1700,2500),1.2,A.sfx); note('sine',rnd(140,175),t,{a:0.002,r:0.045,v:v*0.7,f2:80,dst:A.sfx}); }
   if(wet>0.3&&ty!==PIER) nz(t+0.01,0.09,v*0.8*wet,'highpass',2800,0.5,A.sfx); }
 
 // ---------------- ortam sesleri ----------------
-var amb={hum:null,wave:null,rain:null,mur:null,wind:null}, ambTick=0, envS={water:0,park:0,peds:0,cars:0,tx:-9,ty:-9,mosque:null}, ezan=null, ezanDone={};
+var amb={hum:null,wave:null,rain:null,mur:null,wind:null,kus:null,cri:null}, ambTick=0, envS={water:0,park:0,peds:0,cars:0,tx:-9,ty:-9,mosque:null}, ezan=null, ezanDone={};
 var EZAN_H=[5.75,12.9,15.9,18.35,19.85];
-function ambEnsure(on){ if(on){ if(!amb.hum){ amb.hum=loopSrc(BB,'lowpass',260,0.7,A.amb); amb.wave=loopSrc(BB,'lowpass',520,0.7,A.amb); amb.rain=loopSrc(NB,'highpass',900,0.5,A.amb); amb.mur=loopSrc(NB,'bandpass',480,0.9,A.amb); amb.wind=loopSrc(NB,'bandpass',420,2.5,A.amb); } }
-  else if(amb.hum){ for(var k in amb){ stopLoop(amb[k]); amb[k]=null; } } }
+/* ortam döngüleri: gerçek kayıtlar (trafik, dalga, yağmur, kalabalık, rüzgâr, kuş, cırcır). Kayıt henüz yüklenmediyse gürültü yedeği, yüklenince değişir */
+var AMBK={hum:'l_trafik',wave:'l_dalga',rain:'l_yagmur',mur:'l_kalabalik',wind:'l_ruzgar',kus:'l_kus',cri:'l_cirkirk'}, AMBM={hum:1.6,wave:1.3,rain:1.0,mur:0.9,wind:1.3,kus:1,cri:1};
+var AMBS={hum:[1,'lowpass',260,0.7],wave:[1,'lowpass',520,0.7],rain:[0,'highpass',900,0.5],mur:[0,'bandpass',480,0.9],wind:[0,'bandpass',420,2.5]};
+function mkAmb(n){ var k=AMBK[n]; if(G.SB&&SB.has(k)){ var fl=mkFilt('lowpass',16000,0.5,A.amb), L=SB.loop(k,fl,0); if(L){ L.f=fl; L.smp=true; return L; } } var q=AMBS[n]; if(!q) return null; var L2=loopSrc(q[0]?BB:NB,q[1],q[2],q[3],A.amb); L2.syn=true; return L2; }
+function stopAmb(L){ if(!L) return; if(L.smp) SB.stop(L,0.3); else stopLoop(L); }
+function ambEnsure(on){ if(on){ for(var n in AMBK){ var L=amb[n]; if(!L||(L.syn&&G.SB&&SB.has(AMBK[n]))){ var nl=mkAmb(n); if(nl){ stopAmb(L); amb[n]=nl; } } } }
+  else if(amb.hum){ for(var k in amb){ stopAmb(amb[k]); amb[k]=null; } } }
+function aG(n,v,tc){ var L=amb[n]; if(!L) return; L.g.gain.setTargetAtTime(v*(L.smp?AMBM[n]:1),now(),tc); }
 function scanEnv(){ var tx=floor(pl.x/T), ty=floor(pl.y/T);
   if(abs(tx-envS.tx)+abs(ty-envS.ty)>=2){ envS.tx=tx; envS.ty=ty; var w=0,p=0,n=0; for(var j=-8;j<=8;j+=2) for(var i=-8;i<=8;i+=2){ var tt=tget(tx+i,ty+j); n++; if(tt===WATER) w++; else if(tt===PARK||tt===GRASS) p++; } envS.water=w/n; envS.park=p/n; }
   var pc=0, cc=0, i2; for(i2=0;i2<peds.length;i2++){ var q=peds[i2]; if(q.state!=='dead'&&q.state!=='inside'&&abs(q.x-pl.x)<260&&abs(q.y-pl.y)<200) pc++; }
@@ -230,13 +264,14 @@ function ambUpdate(dt){
   A.worldF.frequency.setTargetAtTime(G.__inInterior?450:inCar?2300:16000,t,0.15);
   var on=AS.amb&&!G.muted&&G.started; ambEnsure(on); ezanUpdate(on); if(!on) return; scanEnv();
   var h=gameHour(), day=(h>=6.5&&h<21.5), W2=G.weather||{rain:0,type:'acik',wet:0}, rain=W2.rain||0, pz=paused?0.4:1;
-  amb.hum.g.gain.setTargetAtTime(((day?0.03:0.014)+min(envS.cars,10)*0.005)*pz,t,0.6);
-  var storm=W2.type==='saganak'?1.7:1; amb.wave.g.gain.setTargetAtTime(envS.water*(0.11+0.06*sin(time*0.55)+0.03*sin(time*1.7))*storm*pz,t,0.4);
-  amb.rain.g.gain.setTargetAtTime(rain*(inCar?0.2:0.13)*pz,t,0.5); amb.rain.f.frequency.setTargetAtTime(inCar?400:1000,t,0.3);
-  amb.mur.g.gain.setTargetAtTime(min(0.05,envS.peds*0.0035)*(day?1:0.5)*(0.7+0.3*sin(time*0.8))*pz,t,0.5);
-  var wind=W2.type==='saganak'?0.06:W2.type==='yagmur'?0.02:W2.type==='bulutlu'?0.012:0.004; amb.wind.g.gain.setTargetAtTime(wind*(0.6+0.4*sin(time*0.37))*pz,t,0.8); amb.wind.f.frequency.setTargetAtTime(300+250*(0.5+0.5*sin(time*0.23)),t,0.5);
+  aG('hum',((day?0.03:0.014)+min(envS.cars,10)*0.005)*pz,0.6);
+  var storm=W2.type==='saganak'?1.7:1; aG('wave',envS.water*(amb.wave&&amb.wave.smp?0.9:(0.11+0.06*sin(time*0.55)+0.03*sin(time*1.7)))*storm*pz,0.4);
+  if(amb.rain.smp){ aG('rain',rain*(inCar?0.8:0.9)*pz,0.5); amb.rain.f.frequency.setTargetAtTime(inCar?900:16000,t,0.3); } else { aG('rain',rain*(inCar?0.2:0.13)*pz,0.5); amb.rain.f.frequency.setTargetAtTime(inCar?400:1000,t,0.3); }
+  aG('mur',(amb.mur&&amb.mur.smp?min(0.5,envS.peds*0.03):min(0.05,envS.peds*0.0035))*(day?1:0.5)*(0.7+0.3*sin(time*0.8))*pz,0.5);
+  var wind=W2.type==='saganak'?0.06:W2.type==='yagmur'?0.02:W2.type==='bulutlu'?0.012:0.004; if(amb.wind.smp) aG('wind',wind*8*(0.6+0.4*sin(time*0.37))*pz,0.8); else { aG('wind',wind*(0.6+0.4*sin(time*0.37))*pz,0.8); amb.wind.f.frequency.setTargetAtTime(300+250*(0.5+0.5*sin(time*0.23)),t,0.5); }
+  aG('kus',(day&&rain<0.2&&h<19.5?(0.15+0.85*envS.park)*0.35:0)*(inCar?0.4:1)*pz,1.2); aG('cri',(!day&&rain<0.2?(0.2+0.8*envS.park)*0.3:0)*(inCar?0.3:1)*pz,1.2);
   if(paused||G.__inInterior) return; var R=Math.random(), px=pl.x+rnd(-320,320), py=pl.y+rnd(-240,240);
-  if(day&&rain<0.2&&h<19.5&&R<0.04+0.3*envS.park) chirp(px,py,inCar?0.5:1);
+  if(day&&rain<0.2&&h<19.5&&R<(amb.kus&&amb.kus.smp?0.02+0.08*envS.park:0.04+0.3*envS.park)) chirp(px,py,inCar?0.5:1);
   else if(!day&&rain<0.2&&envS.park>0&&R<0.35*envS.park+0.03) cricket(px,py,1);
   if(envS.water>0.05&&h>6&&h<20&&Math.random()<0.06*envS.water+0.01) gullSnd(px,py,1);
   if(envS.water>0.25&&Math.random()<0.004) shipHorn(pl.x+rnd(-900,900),pl.y+700);
@@ -293,7 +328,8 @@ function I_ney(f,t,d,v){ note('sine',f,t,{a:0.15,h:max(0.05,d-0.2),r:0.3,v:v,vib
 function I_synth(f,t,d,v){ note('square',f,t,{a:0.005,h:max(0.01,d*0.55),r:0.12,v:v,dst:A.leadLP,send:A.rDel}); note('sawtooth',f*1.004,t,{a:0.005,h:max(0.01,d*0.55),r:0.12,v:v*0.6,dst:A.leadLP}); }
 function I_bell(f,t,v){ note('sine',f,t,{a:0.002,r:0.8,v:v,dst:A.rIn,send:A.rDel}); note('sine',f*2.76,t,{a:0.002,r:0.35,v:v*0.35,dst:A.rIn}); }
 function I_static(t,d,v){ nz(t,d,v,'bandpass',2000,0.6,A.rIn); }
-function blips(t,txt,base,mode){ // DJ/spiker konuşması: kısa sentez heceleri
+function blips(t,txt,base,mode){ // DJ/spiker konuşması: kısa sentez heceleri (gerçek ses paketi yüklüyse yalnız müzik kısılır, yazı ekranda)
+  if(G.SB&&SB.ok){ var dd=min(6,1.2+txt.length*0.05); A.rDuck.gain.setTargetAtTime(mode==='mc'?0.8:0.4,t,0.1); A.rDuck.gain.setTargetAtTime(1,t+dd,0.4); return dd; }
   var n=min(30,Math.round(txt.length/3.2)), tt=t, rate=mode==='mc'?60/90/4:0.085;
   for(var i=0;i<n;i++){ var ch=txt.charAt(i*3)||''; if(/[.,!?:;—]/.test(txt.charAt(i*3+1))) tt+=0.12;
     note(mode==='radio'?'square':'triangle',base*(1+0.28*Math.random())*(i===n-1?0.85:1),tt,{a:0.004,h:rate*0.45,r:0.03,v:mode==='radio'?0.02:0.03,dst:A.voiceBP}); tt+=rate*(mode==='mc'?(Math.random()<.25?2:1):(0.8+0.5*Math.random())); }
@@ -436,7 +472,7 @@ function songPop(R){ var bpm=110+floor(R()*14), sd=60/bpm/4, spb=16, root=fq(110
     if(b%2===0) I_bass(fq(root/2,ch[0]+(b%4?12:0)),t,sd*1.6,0.13,'sawtooth');
     if(sec==='C'&&b%4===2) I_pad(ch.map(function(s){return fq(root*2,s);}),t,sd*1.2,0.014); else if(b===0) I_pad(ch.map(function(s){return fq(root*2,s);}),t,sd*15,0.01);
     var P=sec==='C'?pC:pV, nn=P[(bar%2)*16+b]; if(nn&&sec!=='I') (sec==='C'?I_synth:I_kanun)(fq(root*4,sdeg(mel,nn.d)),t,sec==='C'?sd*nn.l:0.04,sec==='C'?0.022:0.05); }}; }
-function jingle(k,t){
+function jingle(k,t){ if(G.SB&&SB.play('jingle_'+(k==='cay'?'cay':k),A.rIn,0.55,1,max(0,t-now()))) return;
   if(k==='arabesk'){ [0,1,4,5,7].forEach(function(s,i){ I_str(fq(293.66,s),t+i*0.12,0.18,0.035); }); I_str(fq(293.66,12),t+0.62,0.8,0.04); I_dum(t+0.62,0.5); }
   else if(k==='rap'){ for(var i=0;i<4;i++) nz(t+i*0.09,0.08,0.12,'bandpass',800+i*600,3,A.rIn,{f2:300}); I_kick(t+0.4,0.6); I_snare(t+0.62,0.3); I_808(55,t+0.4,0.6,0.25); }
   else if(k==='halk'){ [0,3,5,7,5,3,0].forEach(function(s,i){ I_pluck(fq(220,s),t+i*0.09,0.05,0.25); }); I_davul(t+0.65,0.6); }
@@ -452,7 +488,7 @@ function genTalk(st){ st.seg=((st.seg||0)+1)%6; var L=[], seg=st.seg;
   else if(seg===5) { L.push(pick(CHAT)); L.push(pick(ADS)); }
   else { L.push('Çay FM 98.7 — '+greet()+'. Saat '+clockStr()+'.'); L.push(weatherLine()); }
   var sd=0.25, per=24, tx=L.map(function(s,j){ return {i:8+j*per,s:s,mode:'talk'}; }), n=8+L.length*per+8, news=(seg===1||seg===4), ad=/^REKLAM/;
-  return {kind:'talk',sd:sd,n:n,tx:tx,step:function(i,t){ if(i===0) jingle('cay',t); if(i%16===0&&i>0&&!news) I_pad([fq(220,0),fq(220,3),fq(220,7)].map(function(f){return f*(i%32?1:0.89);}),t,3.8,0.006);
+  return {kind:'talk',sd:sd,n:n,tx:tx,step:function(i,t){ if(G.SB&&SB.ok){ if(i===0) SB.play(news?'jingle_haber':'jingle_cay',A.rIn,0.55,1,max(0,t-now())); var x0=(i-8)/per; if(x0>=0&&x0===floor(x0)&&L[x0]&&ad.test(L[x0])) SB.play('jingle_reklam',A.rIn,0.5,1,max(0,t-now())); return; } if(i===0) jingle('cay',t); if(i%16===0&&i>0&&!news) I_pad([fq(220,0),fq(220,3),fq(220,7)].map(function(f){return f*(i%32?1:0.89);}),t,3.8,0.006);
     if(news&&i%8===0&&i>0) note('sine',110,t,{a:0.01,r:0.4,v:0.012,dst:A.rIn});
     var x=(i-8)/per; if(x>=0&&x===floor(x)&&L[x]&&ad.test(L[x])) [523,659,784,1047].forEach(function(f,q){ I_bell(f,t+q*0.1,0.02); }); }}; }
 function telsizLine(){ var d=plDistrict(), hs=floor(heat), u=pick(['34','12','7','21','Kartal 3','Martı 1']);
@@ -461,8 +497,11 @@ function telsizLine(){ var d=plDistrict(), hs=floor(heat), u=pick(['34','12','7'
   return pick(['Merkez\'den '+u+' Ekip\'e: Çay ocağında iki kişinin tavla tartışması var, bir bakar mısınız?',u+' Ekip: Sahil yolunda yolu kapatan çift park var, çekici istiyoruz.','Merkez: Eski Çarşı\'da kayıp bir çocuk bulundu, ailesi karakola geliyor.',u+' Ekip: Rutin devriye, '+d+' sakin. Merkez, simitçi kapanmadan mola veriyoruz.','Merkez: Düğün konvoyunda havaya ateş ihbarı. En yakın ekip gitsin.','Tüm ekiplere: Kırmızı ışık ihlallerine dikkat, kamera sistemi arızalı.']); }
 function genTelsiz(st){ var L=[telsizLine()]; if(Math.random()<0.6) L.push(telsizLine()); var sd=0.25, per=26;
   return {kind:'talk',sd:sd,n:12+L.length*per,tx:L.map(function(s,j){ return {i:4+j*per,s:'📡 '+s,mode:'radio'}; }),step:function(i,t){ var x=(i-4)/per;
+    if(G.SB&&SB.ok){ if(x>=0&&x===floor(x)&&x<L.length) SB.play('telsiz_bip',A.rIn,0.5,1,max(0,t-now())); if(i%per===4+20) SB.play('telsiz_bip',A.rIn,0.35,1.2,max(0,t-now())); return; }
     if(x>=0&&x===floor(x)&&x<L.length){ I_static(t,0.12,0.05); } if(i%per===4+20) { I_static(t,0.06,0.04); note('sine',1000,t+0.07,{a:0.002,h:0.06,r:0.02,v:0.02,dst:A.rIn}); } if(i%4===0) nz(t,0.25,0.004,'bandpass',2500,0.4,A.rIn); }}; }
+function gapItem(sec){ return {kind:'gap',sd:0.5,n:Math.round(sec/0.5),tx:[],step:function(){}}; }
 function nextItem(st){ st.cnt++;
+  if(st.k==='cay'&&G.SB&&SB.ok&&SB.list('cay').length) return (st.cnt%2===0)?gapItem(rnd(45,80)):genTalk(st);
   if(st.k==='cay') return (st.cnt%4===0)?genCayMusic():genTalk(st);
   if(st.k==='telsiz') return genTelsiz(st);
   if(st.lastWasSong&&G.__radioForce!==st.k){ st.lastWasSong=false; return genBreak(st); } st.lastWasSong=true; return genSong(st.k); }
@@ -471,10 +510,34 @@ function genCayMusic(){ var it=genSong(pick(['arabesk','pop'])); it.n=min(it.n,1
 var cur=0, lastTuned=-1, RQ=[], djShow=null, banner={t:-99,st:0}, radioUntil=0;
 function stAdvance(st,t){ if(!st.item){ st.item=nextItem(st); var k=st.item.kind==='song'?Math.random()*0.7:0; st.t0=t-k*st.item.n*st.item.sd; }
   var guard=0; while(t>st.t0+st.item.n*st.item.sd&&guard++<50){ st.t0+=st.item.n*st.item.sd; st.item=nextItem(st); } }
+/* ---- gerçek müzik çalar: istasyon başına telifsiz (CC0) parça listesi, "canlı yayın" gibi ayar dışındayken de ilerler ---- */
+var MP2={T:null,st:null,it:null,ci:-1,tm:null};
+function plList(k){ return (G.SB&&SB.ok)?SB.list(k):[]; }
+function mpEnsure(){ if(!MP2.T&&G.SB&&SB.ac){ MP2.T=SB.track(A.rIn); if(MP2.T){ MP2.T.el.addEventListener('ended',function(){ mpNext(); }); MP2.T.el.addEventListener('error',function(){ clearTimeout(MP2.tm); MP2.tm=setTimeout(mpNext,2000); }); } } return MP2.T; }
+function mpTune(st,ci,t){ var T=mpEnsure(), L=plList(st.k); if(!T||!L.length) return false;
+  if(st.ti==null||st.ti>=L.length){ st.ti=floor(Math.random()*L.length); st.ts=t-Math.random()*L[st.ti].d*0.7; }
+  var g=0; while(t-st.ts>L[st.ti].d&&g++<80){ st.ts+=L[st.ti].d+2.5; st.ti=(st.ti+1)%L.length; }
+  MP2.st=st; MP2.ci=ci; mpLoad(L[st.ti],max(0,t-st.ts),ci); return true; }
+function mpLoad(it,off,ci){ var T=MP2.T, el=T.el, t=now(); clearTimeout(MP2.tm); MP2.it=it; T.g.gain.cancelScheduledValues(t); T.g.gain.setValueAtTime(0,t);
+  var url='ses/muzik/'+it.f; if(el.getAttribute('src')!==url){ el.src=url; }
+  var go=function(){ if(MP2.it!==it) return; try{ if(off>1&&off<it.d-4) el.currentTime=off; }catch(e){} var p=el.play(); if(p&&p.catch) p.catch(function(){}); T.g.gain.setTargetAtTime(1,now(),0.3); };
+  if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata',go,{once:true});
+  var s='♪ '+it.t+' — '+it.a; RQ.push({t:now()+0.5,s:s,mode:'song',st:ci}); if(G.__radioForce) G.__radioNow=s; }
+function mpNext(){ var st=MP2.st; if(!st) return; var L=plList(st.k); if(!L.length) return; st.ti=(st.ti+1)%L.length; st.ts=now()+2.5; var ci=MP2.ci;
+  if(st.k!=='cay'){ RQ.push({t:now()+0.3,s:djDynamic(st.k),mode:'dj',st:ci}); jingle(st.k,now()+0.1); }
+  clearTimeout(MP2.tm); MP2.tm=setTimeout(function(){ if(MP2.st===st&&lastTuned===ci) mpLoad(L[st.ti],0,ci); },2500); }
+function mpStop(){ var T=MP2.T; MP2.st=null; MP2.it=null; clearTimeout(MP2.tm); if(!T) return; try{ T.g.gain.setTargetAtTime(0,now(),0.15); setTimeout(function(){ if(!MP2.st) T.el.pause(); },600); }catch(e){} }
+G.__mp2=MP2;
 function radioTick(){
   if(!A) return; var fk=G.__radioForce, ci=fk?stIdx(fk):cur; var t=now(), st=ST[ci], inCar=(!!pl.veh||!!fk)&&G.started&&!pl.dead, want=(inCar&&ci!==0&&!G.muted)?(paused?0.35:1):0;
   A.rFade.gain.setTargetAtTime(want,t,want>0?0.3:0.6);
-  if(want>0) radioUntil=t+2.5; if(t>radioUntil||ci===0){ lastTuned=-1; return; }
+  if(want>0) radioUntil=t+2.5; if(t>radioUntil||ci===0){ if(MP2.st) mpStop(); if(telL){ SB.stop(telL,0.2); telL=null; } lastTuned=-1; return; }
+  /* polis telsizi: gerçek cızırtı döngüsü */
+  if(st.k==='telsiz'&&G.SB&&SB.ok){ if(!telL&&SB.has('l_telsiz')) telL=SB.loop('l_telsiz',A.rIn,0.5); } else if(telL){ SB.stop(telL,0.2); telL=null; }
+  var real=st.k!=='telsiz'&&plList(st.k).length>0;
+  if(real&&st.k!=='cay'){ if(lastTuned!==ci){ lastTuned=ci; RQ=[]; if(!mpTune(st,ci,t)) lastTuned=-1; } return; }
+  if(real&&st.k==='cay'&&(lastTuned!==ci||!MP2.st)) mpTune(st,ci,t);
+  if(!real&&MP2.st) mpStop();
   if(lastTuned!==ci){ stAdvance(st,t); st.ni=Math.ceil((t+0.08-st.t0)/st.item.sd); lastTuned=ci; RQ=[];
     if(st.item.kind==='song') RQ.push({t:t+0.6,s:'♪ '+st.item.title+' — '+st.item.artist,mode:'song',st:ci}); }
   var guard=0;
@@ -493,12 +556,13 @@ function radioCarCheck(){ var v=pl.veh; if(v===_lastVeh) return; _lastVeh=v; if(
   if(v.radioSt===undefined) v.radioSt=AS.auto?vehDefaultStation(v):0; if(ST[v.radioSt]&&ST[v.radioSt].police&&v.type!=='polis') v.radioSt=1;
   cur=v.radioSt; lastTuned=-1; if(cur){ banner={t:time,st:cur}; } }
 function radioSet(i){ cur=i; if(pl.veh) pl.veh.radioSt=i; lastTuned=-1; RQ=[]; djShow=null; banner={t:time,st:i};
-  if(A){ nz(now(),0.16,0.06,'bandpass',2200,0.6,A.music); } }
+  if(A){ if(!(G.SB&&SB.play('ui_tus',A.music,0.4))) nz(now(),0.16,0.06,'bandpass',2200,0.6,A.music); } }
 function radioNext(dir){ G.initAudio(); dir=dir||1; var n=ST.length, i=cur; for(var k=0;k<n;k++){ i=(i+dir+n)%n; if(!ST[i].police||(pl.veh&&pl.veh.type==='polis')) break; } radioSet(i); }
 G.radioNext=radioNext;
 // ritim oyunları için: zorlanan/çalan istasyonun vuruş ızgarası {now,t0,beat} (ses yoksa null)
-G.radioBeat=function(){ if(!A) return null; var fk=G.__radioForce, st=ST[fk?stIdx(fk):cur]; if(!st||!st.item||st.item.kind!=='song') return null; var it=st.item; return {now:now(),t0:st.t0,beat:it.spb===9?it.sd*2:it.sd*4,title:it.title,artist:it.artist}; };
-G.radioSfx=function(kind){ if(!A||G.muted) return; var t=now(); if(kind==='cheer'){ nz(t,1.2,0.12,'bandpass',1100,0.6,A.sfx,{a:0.15}); for(var i=0;i<4;i++) note('square',rnd(700,1100),t+rnd(0,0.6),{a:0.01,h:0.12,r:0.1,v:0.012,f2:rnd(900,1400),dst:A.sfx}); }
+G.radioBeat=function(){ if(!A) return null; if(MP2.st&&MP2.it&&MP2.T&&!MP2.T.el.paused){ var b=60/(MP2.it.bpm||100), et=MP2.T.el.currentTime||0; return {now:now(),t0:now()-et,beat:b,title:MP2.it.t,artist:MP2.it.a}; } var fk=G.__radioForce, st=ST[fk?stIdx(fk):cur]; if(!st||!st.item||st.item.kind!=='song') return null; var it=st.item; return {now:now(),t0:st.t0,beat:it.spb===9?it.sd*2:it.sd*4,title:it.title,artist:it.artist}; };
+var RSFX={cheer:'tezahurat',card:'kart',chip:'fis',dice:'zar',tick:'ui_tik',win:'kazandin',lose:'kaybettin',door:'kapi'};
+G.radioSfx=function(kind){ if(!A||G.muted) return; var t=now(); if(RSFX[kind]&&SD(RSFX[kind],kind==='tick'?0.35:0.5,kind==='card'||kind==='chip'?1+rnd(-0.06,0.06):1)) return; if(kind==='cheer'){ nz(t,1.2,0.12,'bandpass',1100,0.6,A.sfx,{a:0.15}); for(var i=0;i<4;i++) note('square',rnd(700,1100),t+rnd(0,0.6),{a:0.01,h:0.12,r:0.1,v:0.012,f2:rnd(900,1400),dst:A.sfx}); }
   else if(kind==='card'){ nz(t,0.04,0.12,'highpass',2500,0.7,A.sfx); } else if(kind==='chip'){ note('triangle',rnd(2200,2600),t,{a:0.001,r:0.06,v:0.05,dst:A.sfx}); note('triangle',rnd(1800,2100),t+0.04,{a:0.001,r:0.05,v:0.04,dst:A.sfx}); }
   else if(kind==='dice'){ for(var j=0;j<5;j++) nz(t+j*0.05+rnd(0,0.02),0.03,0.15,'bandpass',rnd(1500,2600),2,A.sfx); }
   else if(kind==='tick'){ note('square',1800,t,{a:0.001,r:0.02,v:0.02,dst:A.sfx}); } else if(kind==='win'){ [784,988,1175,1568].forEach(function(f,i){ note('triangle',f,t+i*0.09,{a:0.003,r:0.25,v:0.05,dst:A.sfx}); }); }
@@ -511,7 +575,7 @@ window.addEventListener('keydown',function(e){ if(G.started&&pl.veh&&!G.menuUI&&
 updHooks.push(function(dt){
   if(!A&&G.actx) auSetup(); if(!A) return;
   radioCarCheck();
-  try{ engUpdate(); sirUpdate(dt); ambUpdate(dt);
+  try{ engUpdate(); sirUpdate(dt); ambUpdate(dt); heliUpdate();
     if(!pl.veh&&!pl.dead&&pl._moving&&!G.muted&&!paused){ var si=floor((pl.walk||0)/PI); if(si!==_stepI){ _stepI=si; footstep(); } }
   }catch(e){ if(!G.__auErr){ G.__auErr=String(e&&e.stack||e); console.warn('audio upd',e); } }
   if(A&&RQ.length){ var t=now(); while(RQ.length&&RQ[0].t<=t){ var q=RQ.shift(); if(q.st===cur||G.__radioForce){ if(G.__radioForce){ if(q.mode==='song') G.__radioNow=q.s; } else if(q.mode==='song'){ banner.song=q.s; if(time-banner.t>4) banner={t:time,st:cur,song:q.s,small:true}; } else djShow={s:q.s,until:time+(q.mode==='talk'?5.6:q.mode==='mc'?6:5.2),mode:q.mode}; } } }
@@ -578,6 +642,6 @@ document.addEventListener('mousemove',function(e){ if(SP&&SP.drag&&e.buttons) sp
 window.addEventListener('keydown',function(e){ if(SP&&e.key==='Escape') SP=null; });
 G.sesPanelOpen=function(){ return !!SP; };
 // test kancası
-G.__radio={ST:ST,get cur(){ return cur; },set:radioSet,next:radioNext,AS:AS,get A(){ return A; },gen:function(k){ return k==='cay'?genTalk(ST[5]):k==='telsiz'?genTelsiz(ST[6]):genSong(k); },news:newsItems,ezan:function(){ if(A) ezanStart(); },get djShow(){ return djShow; }};
+G.__radio={ST:ST,get cur(){ return cur; },set:radioSet,next:radioNext,AS:AS,get A(){ return A; },gen:function(k){ return k==='cay'?genTalk(ST[5]):k==='telsiz'?genTelsiz(ST[6]):genSong(k); },news:newsItems,ezan:function(){ if(A) ezanStart(); },get djShow(){ return djShow; },get eng(){ return eng; },get amb(){ return amb; },get sir(){ return sir; },get heliL(){ return heliL; }};
 })();
 

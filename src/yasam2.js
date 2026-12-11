@@ -255,9 +255,22 @@ function bankScene(b){ var Fm={n:'Genç adam',col:'#34495e',skin:'#e0ac85',hair:
       if(w==='vaz'||!w) return;
       var tail=w==='huzur'?[[Fm,'...'],[Fm,'Anladım. Hadi kalkalım, sevgilim. Adam haklı.'],[Ff,'Neye haklı?'],[Fm,'Bilmiyorum. Ama haklı.']]:w==='soz'?[[Fm,'Kolay gelsin o zaman. Umarım gelir.']]:w==='rica'?[[Ff,'Peki peki... Zaten üşüdük. Hadi kalkalım.']]:[[Fm,'Tamam, nasıl istersen.']];
       showDialog(tail,function(){ Y.bank[dayKey()+'_'+BANKS.indexOf(b)]=1; save(); if(CP){ CP.m.hidden=CP.f.hidden=true; } bankSit(b,w==='huzur'); }); }); }
+/* her banka oturulabilir: park/meydan bankları + kaldırım bankları + deniz bankları; ayrıca parklara ve meydanlara yeni banklar */
+(function(){ if(!G.decor||!G.tiles) return; var have=decor.filter(function(d){ return d.t==='bench'; }), add=0;
+  function hh(i,j){ var h=(i*374761393+j*668265263+91*2246822519)|0; h=(h^(h>>>13))*1274126177; h=h^(h>>>16); return (h>>>0)/4294967296; }
+  for(var j=2;j<MH-2;j++) for(var i=2;i<MW-2;i++){ var t=tget(i,j); if(t!==PARK&&t!==PLAZA) continue; if(hh(i,j)>0.12) continue; var x=(i+0.5)*T, y=(j+0.5)*T, ok=true, k;
+    for(k=0;k<have.length&&ok;k++) if(Math.abs(have[k].x-x)<T*2.6&&Math.abs(have[k].y-y)<T*2.6) ok=false;
+    for(k=0;k<trees.length&&ok;k++) if(Math.abs(trees[k].x-x)<16&&Math.abs(trees[k].y-y)<16) ok=false;
+    if(G.lamps) for(k=0;k<lamps.length&&ok;k++) if(Math.abs(lamps[k].x-x)<20&&Math.abs(lamps[k].y-y)<20) ok=false;
+    for(k=0;k<buildings.length&&ok;k++){ var b=buildings[k]; if(x>b.x-14&&x<b.x+b.w+14&&y>b.y-14&&y<b.y+b.h+14) ok=false; }
+    if(!ok) continue; var d={t:'bench',x:x,y:y}; decor.push(d); have.push(d); add++; }
+  G.__benchAdded=add; })();
+G.benchList=function(){ var L=(G.decor||[]).filter(function(d){ return d.t==='bench'; }); if(G.STAT_BANKS) L=L.concat(STAT_BANKS); return L.concat(BANKS); };
+interactProviders.push(function(){ if(pl.veh||busy()||(BH&&BH.sit)) return null; var L=benchList(), best=null, bd=30; for(var i=0;i<L.length;i++){ var b=L[i]; if(b.sea) continue; var d=Math.hypot(b.x-pl.x,b.y-pl.y); if(d<bd){ bd=d; best=b; } }
+  if(!best) return null; return {label:'🪑 Banka otur',pri:3.6,x:best.x,y:best.y,fn:function(){ bankSit(best,false); if(G.toast) toast(pk(['Oturdun. Biraz soluklan.','Bank soğukmuş ama olsun.','Gelen geçeni izliyorsun.','Bir simit olsa iyiydi.']),2); }}; });
 function bankSit(b,cine){ if(pl.veh) return; BH={b:b,sit:true,t:0,cine:cine,ox:pl.x,oy:pl.y}; pl.x=b.x; pl.y=b.y-1; pl.a=Math.PI/2; if(cine){ if(G.epicMoment) epicMoment('HUZUR.','Bazı şeyler parayla anlatılmaz','#f5e6c8'); post('@sahil_gozlemcisi','Sahilde biri bir çifte para verip bankı istedi. "Neden?" dediler. "Huzur" dedi. Sonra oturdu, denize baktı. Hepimiz bir an sustuk. 🌊',{likes:7400,good:true}); log('Deniz kenarında bankı aldın. "Huzur."',true); } else toast('Denizi izliyorsun. Dokununca kalkarsın.',2.2); }
 function bankKalk(){ if(!BH) return; BH=null; toast('Kalktın. Biraz hafiflemiş gibisin.',1.8); }
-updHooks.push(function(dt){ if(!BH||!BH.sit) return; if(Math.hypot(pl.x-BH.b.x,pl.y-BH.b.y)>60||pl.veh||G.__inInterior){ BH=null; return; } BH.t+=dt; pl.x=BH.b.x; pl.y=BH.b.y-1; pl.a=Math.PI/2; if(G.cam){ var tz=(BH.cine?1.25:1.1)*(H/380); cam.zoom+=(tz-cam.zoom)*Math.min(1,dt*0.6); cam.x+=(BH.b.x-cam.x)*Math.min(1,dt); cam.y+=(BH.b.y+70-cam.y)*Math.min(1,dt*0.8); }
+updHooks.push(function(dt){ G.__plSit=!!(BH&&BH.sit); if(!BH||!BH.sit) return; if(Math.hypot(pl.x-BH.b.x,pl.y-BH.b.y)>60||pl.veh||G.__inInterior){ BH=null; G.__plSit=false; return; } BH.t+=dt; pl.x=BH.b.x; pl.y=BH.b.y-1; pl.a=Math.PI/2; if(G.cam){ var tz=(BH.cine?1.25:1.1)*(H/380); cam.zoom+=(tz-cam.zoom)*Math.min(1,dt*0.6); cam.x+=(BH.b.x-cam.x)*Math.min(1,dt); cam.y+=(BH.b.y+(BH.b.sea?70:16)-cam.y)*Math.min(1,dt*0.8); }
   if(BH.t>1&&pl.hp<(G.maxHP?maxHP():100)) pl.hp=Math.min(G.maxHP?maxHP():100,pl.hp+dt*2.5); if(G.heat>0&&BH.t>6) heat=Math.max(0,heat-dt*0.05);
   var c=G.getCtl&&getCtl(); if(c&&(c.mx||c.my)&&BH.t>0.8) bankKalk(); });
 topHudHooks.push(function(){ if(!BH||!BH.cine||BH.t>14) return; var a=Math.min(1,BH.t/2,(14-BH.t)/2); ctx.save(); ctx.setTransform(G.RS||1,0,0,G.RS||1,0,0); var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(255,170,90,'+(0.18*a)+')'); g.addColorStop(1,'rgba(60,20,80,'+(0.3*a)+')'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);

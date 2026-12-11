@@ -91,8 +91,11 @@ function konserStep(t){ var R=KS.R, sd=60/KS.bpm/4, b=KS.step%16, bar=KS.bar, ro
   KS.step++; if(KS.step%16===0) KS.bar++; return sd; }
 // ---------- MP3 çalma listesi ----------
 var MP={list:null,el:null,i:0,playing:false,tried:false};
-function mp3Init(){ if(MP.tried) return; MP.tried=true; try{ fetch('ses/muzik/liste.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.length){ MP.list=j.map(function(x){ return typeof x==='string'?{f:x,t:x.replace(/\.(mp3|ogg|m4a)$/i,'').replace(/[_-]/g,' ')}:x; }); } }).catch(function(){}); }catch(e){} }
-function mp3Next(){ if(!MP.list||!MP.list.length) return false; var it=MP.list[MP.i%MP.list.length]; MP.i++; try{ if(!MP.el){ MP.el=new Audio(); MP.el.preload='auto'; MP.el.addEventListener('ended',function(){ MP.playing=false; ST.useMp3=false; newTrack(); }); var A=AU(); if(A&&A.ac&&A.ac.createMediaElementSource){ var src=A.ac.createMediaElementSource(MP.el); src.connect(C.out); } }
+/* gerçek parçalar: ses/liste.json → muzik.sehir (CC0 lo-fi). Varsa yalnız bunlar çalar, kodla müzik üretilmez */
+function useReal(){ return !!(G.SB&&SB.ok&&SB.list('sehir').length); }
+function realInit(){ if(MP.real||!useReal()) return; MP.real=true; var L=SB.list('sehir').slice(); for(var i=L.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=L[i]; L[i]=L[j]; L[j]=x; } MP.list=L.map(function(it){ return {f:it.f,t:it.t+' — '+it.a}; }); MP.i=0; }
+function mp3Init(){ realInit(); if(MP.tried) return; MP.tried=true; if(useReal()) return; try{ fetch('ses/muzik/liste.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.length){ MP.list=j.map(function(x){ return typeof x==='string'?{f:x,t:x.replace(/\.(mp3|ogg|m4a)$/i,'').replace(/[_-]/g,' ')}:x; }); } }).catch(function(){}); }catch(e){} }
+function mp3Next(){ if(!MP.list||!MP.list.length) return false; var it=MP.list[MP.i%MP.list.length]; MP.i++; try{ if(!MP.el){ MP.el=new Audio(); MP.el.preload='auto'; MP.el.addEventListener('ended',function(){ MP.playing=false; ST.useMp3=false; if(!useReal()) newTrack(); }); MP.el.addEventListener('error',function(){ MP.playing=false; MP.wait=performance.now()+4000; }); var A=AU(); if(A&&A.ac&&A.ac.createMediaElementSource){ var src=A.ac.createMediaElementSource(MP.el); src.connect(C.out); } }
     MP.el.src='ses/muzik/'+it.f; MP.el.volume=1; MP.el.play().then(function(){ MP.playing=true; nowPlaying(it.t,'mp3'); }).catch(function(){ MP.playing=false; }); return true; }catch(e){ return false; } }
 // ---------- ana döngü ----------
 var lastT=0, curLvl=0, kLvl=0;
@@ -106,8 +109,15 @@ function tick(){ if(!setup()) return; mp3Init(); var t=C.ac.currentTime, w=want(
   var kv=0; if(KS.on&&G.KONSER&&G.pl){ var d=Math.hypot(pl.x-KONSER.x,pl.y-KONSER.y); kv=Math.max(0,1-d/1400)*(G.__inInterior?0:1)*MS.vol*(G.muted?0:1); } kLvl+=(kv-kLvl)*0.2; C.kOut.gain.setTargetAtTime(kLvl*0.9,t,0.2); C.kLP.frequency.setTargetAtTime(kv>0.6?12000:2200+kv*6000,t,0.3);
   if(kv>0.3) curLvl*=0.6;
   // zamanlama (100 ms ileriye)
-  if(curLvl>0.003&&!MP.playing){ if(!ST.mood||(ST.mood!==mood()&&ST.step%64===0&&ST.step>0)) newTrack(); if(ST.useMp3===undefined) ST.useMp3=false; if(ST.next<t) ST.next=t+0.05; var guard=0; while(ST.next<t+0.25&&guard++<16) ST.next+=schedStep(ST.next); }
-  if(kLvl>0.01&&KS.R){ if(KS.next<t) KS.next=t+0.05; var g2=0; while(KS.next<t+0.25&&g2++<16) KS.next+=konserStep(KS.next); }
+  if(useReal()){ realInit(); var wv=want();
+    if(wv>0.01&&!MP.playing&&!(MP.wait>performance.now())){ MP.wait=performance.now()+3000; if(MP.hold&&MP.el&&MP.el.src){ MP.hold=false; var pp=MP.el.play(); if(pp&&pp.then) pp.then(function(){ MP.playing=true; }).catch(function(){}); } else mp3Next(); }
+    else if(wv<=0.01&&curLvl<0.01&&MP.playing&&MP.el){ MP.el.pause(); MP.playing=false; MP.hold=true; }
+  }
+  else if(curLvl>0.003&&!MP.playing){ if(!ST.mood||(ST.mood!==mood()&&ST.step%64===0&&ST.step>0)) newTrack(); if(ST.useMp3===undefined) ST.useMp3=false; if(ST.next<t) ST.next=t+0.05; var guard=0; while(ST.next<t+0.25&&guard++<16) ST.next+=schedStep(ST.next); }
+  if(useReal()&&KS.on){ var KL=SB.list(KS.style==='arabesk'?'arabesk':'rap'); if(!KS.T&&KL.length){ KS.T=SB.track(C.kIn); if(KS.T){ KS.T.g.gain.value=1; KS.T.el.addEventListener('ended',function(){ KS.ki=(KS.ki||0)+1; KS.T.el.src='ses/muzik/'+KL[KS.ki%KL.length].f; KS.T.el.play().catch(function(){}); }); } }
+    if(KS.T){ if(kLvl>0.01&&KS.T.el.paused){ if(!KS.T.el.src) KS.T.el.src='ses/muzik/'+KL[(KS.ki||0)%KL.length].f; KS.T.el.play().catch(function(){}); } else if(kLvl<0.005&&!KS.T.el.paused) KS.T.el.pause(); } }
+  if(KS.T&&!KS.on&&!KS.T.el.paused) KS.T.el.pause();
+  if(!useReal()&&kLvl>0.01&&KS.R){ if(KS.next<t) KS.next=t+0.05; var g2=0; while(KS.next<t+0.25&&g2++<16) KS.next+=konserStep(KS.next); }
   if(MP.el) MP.el.volume=Math.max(0,Math.min(1,want()*MS.vol)); }
 setInterval(function(){ try{ tick(); }catch(e){} },100);
 // parça bitince sırayla mp3 çal (varsa): her 2 üretilen parçadan sonra bir mp3
@@ -116,7 +126,7 @@ var genCount=0; var _nt=newTrack; newTrack=function(){ genCount++; if(MS.mp3&&MP
 var NP=null; function nowPlaying(t,m){ NP={t:t,m:m,a:performance.now()}; }
 var MI={sabah:'☀',gunduz:'☕',aksam:'🌇',gece:'🌙',yagmur:'🌧',kar:'❄',mp3:'🎵'};
 hudHooks.push(function(){ if(!NP||!G.started||G.dlg||G.menuUI||G.civilOpen) return; var e=(performance.now()-NP.a)/1000; if(e>5){ NP=null; return; } if(curLvl<0.02&&NP.m!=='mp3') return; var a=Math.min(1,e*3,(5-e)*2);
-  ctx.save(); ctx.setTransform(G.RS||1,0,0,G.RS||1,0,0); ctx.globalAlpha=a*0.92; ctx.font='bold 11px system-ui,sans-serif'; var s=(MI[NP.m]||'♪')+'  '+NP.t+'  ·  Yeditepe Lo-Fi', w=ctx.measureText(s).width+34, x=(G.insL||0)+12, y=H-(G.insB||0)-(isPortraitUI&&isPortraitUI()?250:150);
+  ctx.save(); ctx.setTransform(G.RS||1,0,0,G.RS||1,0,0); ctx.globalAlpha=a*0.92; ctx.font='bold 11px system-ui,sans-serif'; var s=(MI[NP.m]||'♪')+'  '+NP.t+(NP.m==='mp3'?'':'  ·  Yeditepe Lo-Fi'), w=ctx.measureText(s).width+34, x=(G.insL||0)+12, y=H-(G.insB||0)-(isPortraitUI&&isPortraitUI()?250:150);
   ctx.fillStyle='rgba(16,14,26,.82)'; ctx.fillRect(x,y,w,22); ctx.fillStyle='#f4b03e'; ctx.fillRect(x,y,3,22); for(var i=0;i<4;i++){ var hh=3+Math.abs(Math.sin(e*6+i*1.3))*8; ctx.fillRect(x+w-14+i*3,y+16-hh,2,hh); }
   ctx.fillStyle='#f3e6c8'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(s,x+10,y+11.5); ctx.restore(); });
 // ayar menüsüne "Şehir müziği" satırı

@@ -75,7 +75,7 @@ function buildStatics(){ STAT=[]; var i;
   // parklara: pinpon masası, bank; plaza köşelerine koni/bariyer yok
   for(i=0;i<decor.length;i++){ var dd=decor[i]; if(dd.t==='bench') STAT.push({x:dd.x,y:dd.y,t:'prop',k:'bank'}); else if(dd.t==='table') STAT.push({x:dd.x,y:dd.y,t:'prop',k:'pinpon'}); }
   for(i=0;i<buildings.length;i++){ var sb=buildings[i]; if(sb.kind!=='stadium') continue; for(var q2=0;q2<16;q2++){ var tq=q2/16, side=Math.floor(q2/4), f2=(q2%4+0.5)/4, px2=side===0?sb.x+f2*sb.w:side===1?sb.x+sb.w+30:side===2?sb.x+f2*sb.w:sb.x-30, py2=side===0?sb.y-30:side===1?sb.y+f2*sb.h:side===2?sb.y+sb.h+30:sb.y+f2*sb.h; STAT.push({x:px2,y:py2,t:'tree',o:{x:px2,y:py2,palm:1}}); } }
-  if(PX.extraStatics) PX.extraStatics(STAT);
+  if(PX.extraStatics) PX.extraStatics(STAT); G.STAT_BANKS=STAT.filter(function(q){ return q.k==='bank'; });
   // kısıtlar
   for(i=0;i<STAT.length;i++){ var s=STAT[i]; s.key=constrain(s.x,s.y,6,buildings); }
 }
@@ -285,7 +285,8 @@ function drawItem(it,night){ var o=it.o, u, v, sp;
     if(it.t==='pl') fr=pl._moving?(Math.floor(pl.walk*0.8)%4+4)%4:0;
     sp=PX.pedSprite(lk,fc.f,fr,fc.m); u=Math.round(AXf(q.x,q.y))-8; v=Math.round(AYf(q.x,q.y))-25;
     if(it.t==='pl'){ ax.fillStyle='rgba(255,214,64,.55)'; var pu=u+8, pv=v+25; ax.fillRect(pu-6,pv,12,1); ax.fillRect(pu-4,pv-1,8,1); ax.fillRect(pu-4,pv+1,8,1); }
-    if(q.kid&&it.t==='p'){ ax.drawImage(sp,u+3,v+8,10,17); if(night) ecut(sp,u+3,v+8,10,17); } else { ax.drawImage(sp,u,v); if(night) ecut(sp,u,v); }
+    var sitQ=(it.t==='pl'?!!G.__plSit:!!q.sit)&&!mv; /* bankta oturma: bacaklar bankın arkasında kalır */
+    if(sitQ){ ax.drawImage(sp,0,0,17,22,u,v+4,17,22); if(night) ecut(sp,u,v+4,17,22); } else if(q.kid&&it.t==='p'){ ax.drawImage(sp,u+3,v+8,10,17); if(night) ecut(sp,u+3,v+8,10,17); } else { ax.drawImage(sp,u,v); if(night) ecut(sp,u,v); }
     if(it.t==='p'&&G.weather&&weather.rain>0.2&&q.state!=='dead'&&!q.inCar){ var cx=u+8, ty=v-1; if(q.acc==='umbrella'){ var uc=q.umb||(q.umb=['#c0392b','#2980b9','#f1c40f','#8e44ad','#222'][(q.id||0)%5]); ax.fillStyle='#1b1424'; ax.fillRect(cx-8,ty-2,17,4); ax.fillRect(cx-6,ty-4,13,2); ax.fillStyle=uc; ax.fillRect(cx-7,ty-2,15,2); ax.fillRect(cx-5,ty-3,11,1); ax.fillStyle='rgba(255,255,255,.35)'; ax.fillRect(cx-4,ty-3,4,1); ax.fillStyle='#1b1424'; ax.fillRect(cx,ty-5,1,1); ax.fillRect(cx+2,ty+2,1,6); }
       else if(mv&&weather.rain>0.45&&((q.id||0)%3===0)){ ax.fillStyle='#1b1424'; ax.fillRect(cx-5,ty+1,11,3); ax.fillStyle='#d9d4c5'; ax.fillRect(cx-4,ty+1,9,2); ax.fillStyle='#8d8a80'; ax.fillRect(cx-3,ty+1,5,1); } }
     return;

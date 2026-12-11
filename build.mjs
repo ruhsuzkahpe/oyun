@@ -34,5 +34,6 @@ if(!files.includes('ses/ezan.m4a')){
 const h=crypto.createHash('sha256');
 for(const f of files){ const src=path.join(S,f), dst=path.join(D,f); if(!fs.existsSync(src)){ console.log('EKSİK',f); continue; } fs.mkdirSync(path.dirname(dst),{recursive:true}); fs.copyFileSync(src,dst); h.update(fs.readFileSync(src)); }
 const sw=fs.readFileSync(path.join(S,'sw.js'),'utf8'); h.update(sw);
-fs.writeFileSync(path.join(D,'sw.js'),sw.replace('__VER__',h.digest('hex').slice(0,12)).replace('__FILES__',JSON.stringify(files.map(f=>'/'+f))));
+/* müzik dosyaları önbelleğe peşin alınmaz (büyük): çalınınca akış olarak gelir */
+fs.writeFileSync(path.join(D,'sw.js'),sw.replace('__VER__',h.digest('hex').slice(0,12)).replace('__FILES__',JSON.stringify(files.filter(f=>!f.startsWith('ses/muzik/')).map(f=>'/'+f))));
 console.log('dist hazır:',files.length+1,'dosya');

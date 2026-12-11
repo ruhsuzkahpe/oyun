@@ -49,7 +49,7 @@ updHooks.push(function(dt){
     var vr=viewRadius(), cats=0, dogs=0, pig=0;
     for(var i=animals.length-1;i>=0;i--){ var a=animals[i]; if(!a.follow&&!a.owner&&dist(a.x,a.y,pl.x,pl.y)>vr+900){ animals.splice(i,1); continue; } if(a.kind==='cat') cats++; else if(a.kind==='dog'&&!a.owner) dogs++; else if(a.kind==='pigeon') pig++; }
     var night=gameHour()>=21||gameHour()<6;
-    if(cats<9){ var p=randomWalkPoint(vr*0.6,vr+400); if(p){ var c=spawnAnimal('cat',p.x,p.y); var pc=vehicles.find(function(v){ return !v.driver&&!v.dead&&!v.sleep&&dist(v.x,v.y,p.x,p.y)<300&&!v.catOn; }); if(pc&&Math.random()<.35){ c.onCar=pc; pc.catOn=c; c.x=pc.x; c.y=pc.y; c.state='sleep'; } } }
+    if(cats<16){ var p=randomWalkPoint(cats<6?vr*0.35:vr*0.6,vr+400); var bb=null; if(p&&Math.random()<0.25&&window.benchList){ var BL=benchList(); for(var bi=0;bi<BL.length;bi++){ var bq=BL[bi]; if(Math.hypot(bq.x-p.x,bq.y-p.y)<260&&!bq._cat){ bb=bq; break; } } } if(p){ var c=spawnAnimal('cat',bb?bb.x+rnd(-6,6):p.x,bb?bb.y-3:p.y); if(bb){ c.state='sleep'; c.t=rnd(20,60); bb._cat=1; } var pc=vehicles.find(function(v){ return !v.driver&&!v.dead&&!v.sleep&&dist(v.x,v.y,p.x,p.y)<300&&!v.catOn; }); if(pc&&Math.random()<.35){ c.onCar=pc; pc.catOn=c; c.x=pc.x; c.y=pc.y; c.state='sleep'; } } }
     if(dogs<(night?7:3)){ var q=randomWalkPoint(vr+50,vr+500); if(q){ var n=rndi(1,3); for(var k=0;k<n;k++) spawnAnimal('dog',q.x+rnd(-20,20),q.y+rnd(-20,20)); } }
     if(pig<24&&!night){ var spots=POI.meydan.concat(POI.mosque,POI.sahil.slice(0,20)); var s=pick(spots); if(s&&dist(s.x,s.y,pl.x,pl.y)<vr+600){ for(k=0;k<8;k++) spawnAnimal('pigeon',s.x+rnd(-40,40),s.y+rnd(-30,30)); } }
     // köpek gezdirenler

@@ -1,4 +1,82 @@
-ezan.m4a — "Beautiful adhan.ogg", Wikimedia Commons, yükleyen: Adam-synagda, lisans: CC0 1.0 (kamu malı).
-https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
-Oyun için mono 24 kHz AAC'ye dönüştürüldü, başındaki sessizlik kırpıldı, ses düzeyi dengelendi.
+Yeditepe Sokakları — ses ve müzik kaynakları
+Tüm dosyalar CC0 1.0 (kamu malı) lisanslıdır: her amaçla, ticari dahil, izin ve atıf gerekmeden kullanılabilir. Atıf zorunlu değildir; emeği geçenlere teşekkür olarak listelenmiştir.
+Dosyalar oyun için kesildi, ses düzeyi dengelendi, döngüler dikişsiz yapıldı ve mp3'e çevrildi.
 
+ezan.m4a — "Beautiful adhan.ogg", Wikimedia Commons, yükleyen: Adam-synagda, CC0 1.0. https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+
+EFEKTLER VE ORTAM SESLERİ
+- Kenney (kenney.nl): Interface Sounds, Impact Sounds, Casino Audio, Music Jingles — CC0
+- Maximilian Feix: plinkFX ses paketi — CC0
+- Soundza / SoundKit: kasa, alkış, bildirim sesleri — CC0
+- Free SFX Library derlemesi: https://github.com/Robj1925/free-sfx-library
+- 30 CC0 SFX loops — rubberduck (OpenGameArt, CC0) https://opengameart.org/content/30-cc0-sfx-loops
+- Solo Seagull Sound Effects — Rango Mango (OpenGameArt, CC0) https://opengameart.org/content/solo-seagull-sound-effects
+- Sound Effects Pack — OwlishMedia (OpenGameArt, CC0) https://opengameart.org/content/sound-effects-pack
+- Beach Ocean Waves — qubodup (OpenGameArt, CC0) https://opengameart.org/content/beach-ocean-waves
+- Dog sounds — pauliuw (OpenGameArt, CC0) https://opengameart.org/content/dog-sounds
+- Engine sounds(2) — pauliuw (OpenGameArt, CC0) https://opengameart.org/content/engine-sounds2
+- Fantozzi's Footsteps (Grass/Sand & Stone) — qubodup (OpenGameArt, CC0) https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+- Gunshot Sounds — Tabasco (OpenGameArt, CC0) https://opengameart.org/content/gunshot-sounds
+- Helicopter Sounds — aquinn (OpenGameArt, CC0) https://opengameart.org/content/helicopter-sounds
+- High traffic road sounds — IgnasD (OpenGameArt, CC0) https://opengameart.org/content/high-traffic-road-sounds
+- Punch — qubodup (OpenGameArt, CC0) https://opengameart.org/content/punch
+- Rain (loopable) — Ylmir (OpenGameArt, CC0) https://opengameart.org/content/rain-loopable
+- 37 hits/punches — qubodup (OpenGameArt, CC0) https://opengameart.org/content/37-hitspunches
+- 9 wet snow steps — qubodup (OpenGameArt, CC0) https://opengameart.org/content/9-wet-snow-steps
+- Door Open, Door Close Set — qubodup (OpenGameArt, CC0) https://opengameart.org/content/door-open-door-close-set
+- Water Waves — qubodup (OpenGameArt, CC0) https://opengameart.org/content/water-waves
+- windy ambient noise — Some Weirdo (OpenGameArt, CC0) https://opengameart.org/content/windy-ambient-noise
+- Foghorn Kinda Gross — Musheran (OpenGameArt, CC0) https://opengameart.org/content/foghorn-kinda-gross
+- Some sounds — Ziph (OpenGameArt, CC0) https://opengameart.org/content/some-sounds-0
+- Various Sound Effects — Spring Spring (OpenGameArt, CC0) https://opengameart.org/content/various-sound-effects-0
+- AMB Outside 1 — Kresiek The Furry (OpenGameArt, CC0) https://opengameart.org/content/amb-outside-1
+- Car Sound Effects Pack (Low Quality) — GGBotNet (OpenGameArt, CC0) https://opengameart.org/content/car-sound-effects-pack-low-quality
+- Cheers — Nocturnal_Vanguard (OpenGameArt, CC0) https://opengameart.org/content/cheers-0
+- Dog Growl — bonebrah (OpenGameArt, CC0) https://opengameart.org/content/dog-growl
+- Electricity Game Sound Pack — faxcorp (OpenGameArt, CC0) https://opengameart.org/content/electricity-game-sound-pack
+- Mechanical Explosion — Spring Spring (OpenGameArt, CC0) https://opengameart.org/content/mechanical-explosion
+- Meowing Cat Made in LabChirp — Traceletz (OpenGameArt, CC0) https://opengameart.org/content/meowing-cat-made-in-labchirp
+- Park ambiences — Thimras (OpenGameArt, CC0) https://opengameart.org/content/park-ambiences
+- 100 CC0 SFX #2 — rubberduck (OpenGameArt, CC0) https://opengameart.org/content/100-cc0-sfx-2
+- AMB Morning Sounds (Perfect Loop) — Kresiek The Furry (OpenGameArt, CC0) https://opengameart.org/content/amb-morning-sounds-perfect-loop
+- Cat Purr & Meow — Kerzoven (OpenGameArt, CC0) https://opengameart.org/content/cat-purr-meow
+- Coin sounds — Enci23 (OpenGameArt, CC0) https://opengameart.org/content/coin-sounds-1
+- Crickets Ambient Noise - loopable — Wolfgang_ (OpenGameArt, CC0) https://opengameart.org/content/crickets-ambient-noise-loopable
+- Crowd Shouting/Speaking Ambience — StarNinjas (OpenGameArt, CC0) https://opengameart.org/content/crowd-shoutingspeaking-ambience
+- Cugzilia II Prototype Sound Effects — Spring Spring (OpenGameArt, CC0) https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+
+MÜZİK (radyo istasyonları ve şehir müziği)
+- Sitarian — ShggothSlave (CC0) https://opengameart.org/content/sitarian
+- Sad ballade — ShggothSlave (CC0) https://opengameart.org/content/sad-ballade
+- Something sad — gearfox98 (CC0) https://opengameart.org/content/something-sad
+- A rain of tears in the soul — ShggothSlave (CC0) https://opengameart.org/content/a-rain-of-tears-in-the-soul
+- Tiny Desert Tune — Guy G. Gamerson (CC0) https://opengameart.org/content/tiny-desert-tune
+- City In The Rearview — Holizna (CC0) https://opengameart.org/content/chill-beats-collection
+- Families — Holizna (CC0) https://opengameart.org/content/chill-beats-collection
+- Opinions — Holizna (CC0) https://opengameart.org/content/chill-beats-collection
+- Urban Theme — MintoDog (CC0) https://opengameart.org/content/urban-theme
+- Upper Street Boy — iamoneabe (CC0) https://opengameart.org/content/upper-street-boy
+- Blow the Day with a Darbuka — glitchart (CC0) https://opengameart.org/content/blow-the-day-with-a-darbuka-chase-adiutorium-remixed
+- Calm fireplace guitar song — ShggothSlave (CC0) https://opengameart.org/content/calm-fireplace-guitar-song
+- Aug 1 Guitar — Pro Sensory (CC0) https://opengameart.org/content/aug-1-guitar
+- Sun Cave Village — jomusic (CC0) https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album
+- City of the Leviathan — jomusic (CC0) https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album
+- Back In The 80s — Holizna (CC0) https://opengameart.org/content/happy-pop-electronic-collection
+- Happy Dance — Holizna (CC0) https://opengameart.org/content/happy-pop-electronic-collection
+- Love Love Love — Holizna (CC0) https://opengameart.org/content/happy-pop-electronic-collection
+- Dance! — haruta (CC0) https://opengameart.org/content/dance
+- Make Money — Holizna (CC0) https://opengameart.org/content/funk-collection
+- Jazz Aug 18 — Pro Sensory (CC0) https://opengameart.org/content/jazz-aug-18
+- Jazz Aug 20 — Pro Sensory (CC0) https://opengameart.org/content/jazz-aug-20
+- Jazz Aug 21 Morning — Pro Sensory (CC0) https://opengameart.org/content/jazz-aug-21-morning
+- Monday Vibraphone — Pro Sensory (CC0) https://opengameart.org/content/monday-vibraphone
+- Tuesday Vibraphone — Pro Sensory (CC0) https://opengameart.org/content/tuesday-vibraphone
+- Poor, But Happy — Holizna (CC0) https://opengameart.org/content/happy-lo-fi-lofi-collection
+- Letting Go Of The Past — Holizna (CC0) https://opengameart.org/content/happy-lo-fi-lofi-collection
+- Clouds — Holizna (CC0) https://opengameart.org/content/happy-lo-fi-lofi-collection
+- New Shoes — Holizna (CC0) https://opengameart.org/content/happy-lo-fi-lofi-collection
+- Dreams — Holizna (CC0) https://opengameart.org/content/chillout-instrumentals-collection
+- Childhood — Holizna (CC0) https://opengameart.org/content/chillout-instrumentals-collection
+- Busy but Calm Street — SkyleTheFrench (CC0) https://opengameart.org/content/busy-but-calm-street
+
+OpenGameArt kopyaları: https://github.com/zuujis-cc0 (OpenGameArt CC0 içeriklerinin arşivi)
