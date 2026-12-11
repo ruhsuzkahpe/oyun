@@ -3,5 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2025-06-01",
   "build": { "command": "node build.mjs" },
-  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash" },
+  "durable_objects": { "bindings": [ { "name": "ODA", "class_name": "Oda" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Oda"] } ]
 }
