@@ -881,7 +881,7 @@ function managePop(dt){
     if(v.abandoned&&v.driver===null&&!v.owned&&!v.keep&&d>max(2200,vr+1500)&&!(mission&&mission.veh===v)){ vehicles.splice(i,1); continue; }
     v.sleep=(v.driver===null)&&d>1300&&(v.vx*v.vx+v.vy*v.vy)<4;
   }
-  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?20:30))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
+  var tries=0; while(npcCnt<(window.trafficTarget?(window.fxBudget===false?Math.min(28,trafficTarget):trafficTarget):(window.fxBudget===false?20:(isTouch?24:30)))&&tries<3){ if(spawnTraffic(vr*0.75,vr+700)) npcCnt++; tries++; }
   var walkers=0;
   for(i=peds.length-1;i>=0;i--){
     var p=peds[i];
@@ -890,7 +890,7 @@ function managePop(dt){
     if(dist(p.x,p.y,pl.x,pl.y)>vr+1000&&!p.cop&&!p.keep){ peds.splice(i,1); if(!p.res&&!p.storyAI) poolFree(PEDPOOL,p,80); continue; }
     if(!p.cop&&p.state!=='dead'&&p.state!=='inside') walkers++;
   }
-  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?46:66)*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
+  tries=0; var busy=/Çarşı|Merkez|Sahil/.test(districtAt(pl.x,pl.y))?1.35:1; while(walkers<(window.fxBudget===false?42:(isTouch?52:66))*busy*(window.pedDensity?pedDensity():1)&&tries<5){ if(spawnPed(vr*0.85,vr+550)) walkers++; tries++; }
 }
 function spawnParked(){
   var rng=mulberry(4242);
@@ -1247,14 +1247,15 @@ function drawHUD(){
   if(pl.dead>0){ /* ölüm ekranı: HUD tamamen gizli */ var da=clamp((3.4-pl.dead)*1.5,0.35,0.92); ctx.fillStyle='rgba(0,0,0,'+da+')'; ctx.fillRect(0,0,W,H); if(da>0.3){ txt('HASTANEYE KALDIRILDIN',W/2,H/2,clamp(H*0.08,22,40),'#ff6b6b','center'); txt('Masraf: hastane faturası',W/2,H/2+clamp(H*0.08,22,40),13,'#cfd8e3','center'); } return; }
   var ms=drawMinimap();
   // para & can & yıldız
-  txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right');
+  if(window.PX&&PX.isOn&&PX.digits){ var mstr=fmtMoney(money).replace('₺',''), msc=H<360?2:3, mw=PX.digits(mstr,RX,22,msc,'#9dff9d','right'); ctx.font='700 '+(msc*7+3)+"px 'Pixelify Sans',system-ui,sans-serif"; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(10,8,16,.85)'; ctx.fillText('₺',RX-mw-3+1,23); ctx.fillStyle='#9dff9d'; ctx.fillText('₺',RX-mw-3,22); }
+  else txt(fmtMoney(money),RX,24,clamp(H*0.06,18,26),'#9dff9d','right');
   var bw=clamp(W*0.15,90,140), bx=RX-bw, by=44;
   ctx.fillStyle='rgba(0,0,0,.55)'; rr(ctx,bx-2,by-2,bw+4,14,7); ctx.fill();
   ctx.fillStyle=pl.hp>35?'#e8344f':'#ff9a1f'; rr(ctx,bx,by,max(0,bw*clamp(pl.hp/100,0,1)),10,5); ctx.fill();
   txt('CAN',bx-6,by+5,11,'#fff','right');
   if(pl.ammo>0) txt('Mermi: '+pl.ammo,RX,72,13,'#ffd23f','right');
   var stars=floor(heat), sr=clamp(H*0.032,10,15), sx0=RX-sr;
-  if(!(stars===0&&window.hudQuiet&&hudQuiet())) for(var i=0;i<5;i++){ var on=i<stars; var blink=on&&floor(time*4)%2===0&&unseen<5; star(sx0-i*sr*2.2,pl.ammo>0?96:80,sr,on?(blink?'#fff':'#ffd23f'):'rgba(0,0,0,.35)',on?'#a36b00':'rgba(255,255,255,.35)'); }
+  if(stars>0) for(var i=0;i<5;i++){ var on=i<stars; var blink=on&&floor(time*4)%2===0&&unseen<5; star(sx0-i*sr*2.2,pl.ammo>0?96:80,sr,on?(blink?'#fff':'#ffd23f'):'rgba(0,0,0,.35)',on?'#a36b00':'rgba(255,255,255,.35)'); }
   if(stars>0&&unseen>5&&!window.aramaDbg){ txt('Saklan...',RX,pl.ammo>0?116:100,11,'#ffd23f','right'); }
   // bölge / sokak
   var SL=window.stableLoc?stableLoc(0):null, dn=SL?SL.d:districtAt(pl.x,pl.y), sn=SL?SL.s:streetAt(pl.x,pl.y);
@@ -1342,7 +1343,7 @@ function render(){
 }
 
 // ---------- güncelleme ----------
-var hitStop=0;
+var hitStop=0, _aiN=0, _aiFar2=1e12;
 /* hasar dengesi: vuruştan sonra 0.5 sn yarı-dokunulmazlık, 1 yıldızda hasar yarı, tek karede en fazla 35 (patlama hariç) */
 var _hpPrev=100, _iframe=0;
 function plDamageGov(dt){ if(_iframe>0) _iframe-=dt; if(pl.dead){ _hpPrev=pl.hp; return; } var dmg=_hpPrev-pl.hp; if(dmg>0.01){ var k=(_iframe>0?0.3:1)*(heat<1.5?0.5:heat<2.5?0.75:1); if(window.__noDmgGov) k=1; var cap=dmg>=40&&!window.__lastExplode?35:999; dmg=Math.min(dmg*k,cap); pl.hp=_hpPrev-dmg; if(dmg>2&&_iframe<=0) _iframe=0.5; } _hpPrev=pl.hp; }
@@ -1352,12 +1353,12 @@ function update(dt){
   runHooks(updHooks,dt);
   var ctl=getCtl(); if(window.ISO&&(ctl.mx||ctl.my)&&(!pl.veh||(stick&&!(window.settings&&settings.surusMod==='klasik')))){ var idr=isoDir(ctl.mx,ctl.my); ctl.mx=idr[0]; ctl.my=idr[1]; }
   updatePlayer(dt,ctl);
-  var i; _awakeV.length=0; for(i=0;i<vehicles.length;i++){ if(!vehicles[i].sleep&&!vehicles[i].dead) _awakeV.push(vehicles[i]); }
+  var i; _aiN++; var _vr=viewRadius()+160; _aiFar2=_vr*_vr; _awakeV.length=0; for(i=0;i<vehicles.length;i++){ if(!vehicles[i].sleep&&!vehicles[i].dead) _awakeV.push(vehicles[i]); }
   for(i=0;i<vehicles.length;i++){
     var v=vehicles[i]; if(v.sleep||v.dead) continue;
     v.impactT=max(0,v.impactT-dt); if(v.hornT>0&&v.driver!=='player') v.hornT-=dt;
     if(v._skT!==undefined){ v._skT-=dt; if(v._skT<0){ v._sk=null; v._skT=undefined; } }
-    if(v.driver==='npc'&&v.ai) aiDrive(v,dt);
+    if(v.driver==='npc'&&v.ai){ /* ekran dışı uzak araçlar: yapay zekâ kararı 3 karede bir (performans); fizik her kare */ var ddx=v.x-pl.x, ddy=v.y-pl.y; if(ddx*ddx+ddy*ddy>_aiFar2&&((_aiN+i)%3)&&!(mission&&mission.veh===v)&&v.mode!=='chase'&&!v.siren&&!v.cop) {} else aiDrive(v,dt*((ddx*ddx+ddy*ddy>_aiFar2)?3:1)); }
     else if(v.driver===null){ v.inp.thr=0;v.inp.str=0;v.inp.hb=1; }
     if(v.driver!==null||(v.vx*v.vx+v.vy*v.vy)>0.25) stepVehicle(v,dt); else { v.vx=0;v.vy=0; }
     // NPC arabası korna
@@ -1403,7 +1404,7 @@ function frame(ts){
     else if(auto2&&slow){ slowN++; /* basamak 2: ayrıntıyı kıs; basamak 3: izometrikten üstten görünüme */
       if(slowN>=2&&!window.fxLowAuto){ window.fxLowAuto=true; slowN=0; }
       else if(slowN>=2&&window.PX&&!PX.kBoost){ PX.kBoost=1; PX.kGood=0; slowN=0; try{ toast('Cihaz zorlanıyor: piksel boyutu büyütüldü (Ayarlar → Kalite).',3.2); }catch(_){} } }
-    else { slowN=0; if(auto2&&!slow&&(capd?fps>29:fps>56)&&costEMA<7&&rsCur<rsMax-0.01){ rsCur=min(rsMax,rsCur+0.1); resize(); } if(window.PX&&PX.kBoost&&auto2&&!slow&&costEMA<6&&++PX.kGood>=10){ PX.kBoost=0; PX.kGood=0; } } }
+    else { slowN=0; if(auto2&&!slow&&(capd?fps>29:fps>56)&&costEMA<7&&rsCur<rsMax-0.01){ rsCur=min(rsMax,rsCur+0.1); resize(); } if(window.PX&&PX.kBoost&&auto2&&!slow&&costEMA<4&&++PX.kGood>=30){ PX.kBoost=0; PX.kGood=0; } } }
   if(++adjN>(costEMA>20?30:90)){ adjN=0; var auto=!window.settings||settings.kalite==='oto';
     if(auto&&costEMA>13&&rsCur>RSMIN+0.01){ rsCur=max(RSMIN,rsCur-(costEMA>24?0.25:0.15)); resize(); } }
   if(window._needRR){ window._needRR=false; try{ render(); }catch(e){} }

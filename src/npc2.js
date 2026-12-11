@@ -193,7 +193,7 @@ function drawSpeech(vis){
   var n=0; ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   var list=peds.filter(function(p){ return p.say&&p.state!=='inside'&&vis(p.x-100,p.y-80,200,120); });
   list.sort(function(a,b){ return dist(a.x,a.y,pl.x,pl.y)-dist(b.x,b.y,pl.x,pl.y); });
-  G_pedBub=true; for(var i=0;i<min(4,list.length);i++){ var p=list[i]; bubble(p.x,p.y-16,p.say,p.state==='call'?'#e8f4ff':p.state==='fight'?'#ffe1e1':'#ffffff'); }
+  G_pedBub=true; for(var i=0;i<min(2,list.length);i++){ var p=list[i]; bubble(p.x,p.y-16,p.say,p.state==='call'?'#e8f4ff':p.state==='fight'?'#ffe1e1':'#ffffff'); }
   G_pedBub=false; if(window.drawExtraBubbles) drawExtraBubbles(vis);
 }
 var bubbleCache={};

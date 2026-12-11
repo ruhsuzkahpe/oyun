@@ -20,36 +20,65 @@ function pois(){ var L=[], seen={};
   (G.buildings||[]).forEach(function(b){ if(b._mt||(b.name&&/Cami/.test(b.name))){ var f=frontOf(b); add(b.name||'Cami',f.x,f.y,'🕌','#c8e6c9','Kamu'); } else if(b.name&&/Karakol|Emniyet/.test(b.name)){ var f2=frontOf(b); add(b.name,f2.x,f2.y,'🚓','#74b9ff','Kamu'); } });
   return L; }
 G.haritaPOI=pois;
-var MP={list:false,page:0,cache:null,ct:0};
+/* ---- Harita: sade görünüm ----
+   Haritada yalnız simgeler; yazı yalnız seçili yerde (ya da bir kategori seçiliyse o kategoride, çakışmadan).
+   Sağ/alt panel: kategori sekmeleri + yakından uzağa TÜM mekânlar (dokun → rota). Haritada simgeye dokunmak da seçer. */
+var TABS=[['Hepsi',null],['Mekân',['Mekân']],['Dükkân',['Dükkân']],['Kamu',['Kamu']],['Ulaşım',['Ulaşım']],['Diğer',['Hikâye','Simge','Pazar','Arsa']]];
+var MP={tab:0,page:0,cache:null,ct:0,rows:[],tabs:[],btns:[],chips:[]};
 function getP(){ var now=performance.now(); if(!MP.cache||now-MP.ct>3000){ MP.cache=pois(); MP.ct=now; } return MP.cache; }
-function chip(x,y,ic,col){ ctx.fillStyle='#14101c'; ctx.fillRect(x-7,y-7,14,14); ctx.fillStyle=col; ctx.fillRect(x-6,y-6,12,12); ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(x-6,y-6,12,3); ctx.font='9px system-ui,"Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#14101c'; ctx.fillText(ic,x,y+0.5); }
-// harita uygulaması çizildikten sonra etiketleri bas
+function inTab(q){ var t=TABS[MP.tab][1]; return !t||t.indexOf(q.cat)>=0; }
+function KRo(){ var X=G.KRdbg; return X&&X.KR?X.KR():null; }
+function selPoi(){ var K=KRo(); if(!K||!K.wp) return null; var L=getP(), best=null, bd=40; for(var i=0;i<L.length;i++){ var d=Math.hypot(L[i].x-K.wp.x,L[i].y-K.wp.y); if(d<bd){ bd=d; best=L[i]; } } return best; }
+function route(q){ var K=KRo(), X=G.KRdbg; if(!K) return; K.wp={x:q.x,y:q.y}; if(X.GPS) X.GPS.key=''; if(G.sfx) sfx('ok'); }
+function chip(x,y,ic,col,big){ var r=big?8:6; ctx.fillStyle='#14101c'; ctx.fillRect(x-r-1,y-r-1,2*r+2,2*r+2); ctx.fillStyle=col; ctx.fillRect(x-r,y-r,2*r,2*r); ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(x-r,y-r,2*r,3); ctx.font=(big?11:9)+'px system-ui,"Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#14101c'; ctx.fillText(ic,x,y+0.5); }
+function tag(x,y,t,col,fs,placed,B){ var w=ctx.measureText(t).width+10, h=fs+7, c=[[x+11,y-h/2],[x-11-w,y-h/2],[x-w/2,y-11-h],[x-w/2,y+11]];
+  for(var i=0;i<c.length;i++){ var r={x:c[i][0],y:c[i][1],w:w,h:h}, ok=r.x>B.x+2&&r.x+w<B.x+B.w-2&&r.y>B.y+2&&r.y+h<B.y+B.h-2; for(var j=0;ok&&j<placed.length;j++){ var p=placed[j]; if(r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+2&&r.y+r.h+2>p.y) ok=false; }
+    if(ok){ placed.push(r); ctx.fillStyle='rgba(20,16,28,.92)'; ctx.fillRect(r.x,r.y,w,h); ctx.fillStyle=col; ctx.fillRect(r.x,r.y,3,h); ctx.fillStyle='#fff6e0'; ctx.textAlign='left'; ctx.fillText(t,r.x+6,r.y+h/2+0.5); return true; } } return false; }
 G.onBoot.push(function(){ var X=G.KRdbg; if(!X||!G.PX||!PX.bigMapDraw) return; var oD=PX.bigMapDraw;
   PX.bigMapDraw=function(B){ var P=oD.apply(this,arguments); try{ labels(B,P); }catch(e){} return P; }; });
-function labels(B,P){ var L=getP(), placed=[], big=B.w>420, fs=big?11:10; ctx.save(); ctx.beginPath(); ctx.rect(B.x,B.y,B.w,B.h); ctx.clip();
-  var pts=L.map(function(q){ var p=P(q.x,q.y); return {q:q,x:Math.round(p[0]),y:Math.round(p[1]),d:Math.hypot(q.x-pl.x,q.y-pl.y)}; }).filter(function(o){ return o.x>B.x-10&&o.x<B.x+B.w+10&&o.y>B.y-10&&o.y<B.y+B.h+10; });
-  pts.sort(function(a,b){ return a.d-b.d; });
-  pts.forEach(function(o){ chip(o.x,o.y,o.q.ic,o.q.col); });
+function labels(B,P){ var L=getP(), sel=selPoi(), placed=[], fs=B.w>420?12:11; MP.chips=[]; ctx.save(); ctx.beginPath(); ctx.rect(B.x,B.y,B.w,B.h); ctx.clip();
+  var pts=[]; L.forEach(function(q){ if(!inTab(q)&&q!==sel) return; var p=P(q.x,q.y), o={q:q,x:Math.round(p[0]),y:Math.round(p[1])}; if(o.x<B.x-8||o.x>B.x+B.w+8||o.y<B.y-8||o.y>B.y+B.h+8) return; pts.push(o); MP.chips.push(o); });
+  pts.forEach(function(o){ if(o.q!==sel) chip(o.x,o.y,o.q.ic,o.q.col,false); });
   ctx.font='bold '+fs+'px system-ui,sans-serif'; ctx.textBaseline='middle';
-  pts.forEach(function(o){ var t=o.q.n, w=ctx.measureText(t).width+8, h=fs+5, cands=[[o.x+9,o.y-h/2],[o.x-9-w,o.y-h/2],[o.x-w/2,o.y-9-h],[o.x-w/2,o.y+9]];
-    for(var i=0;i<cands.length;i++){ var r={x:cands[i][0],y:cands[i][1],w:w,h:h}, ok=r.x>B.x&&r.x+w<B.x+B.w&&r.y>B.y&&r.y+h<B.y+B.h; for(var j=0;ok&&j<placed.length;j++){ var p=placed[j]; if(r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y) ok=false; }
-      if(ok){ placed.push(r); ctx.fillStyle='rgba(20,16,28,.82)'; ctx.fillRect(r.x,r.y,w,h); ctx.fillStyle=o.q.col; ctx.fillRect(r.x,r.y,2,h); ctx.fillStyle='#f3e6c8'; ctx.textAlign='left'; ctx.fillText(t,r.x+5,r.y+h/2+0.5); break; } } });
+  if(sel){ var so=pts.filter(function(o){ return o.q===sel; })[0]; if(so){ chip(so.x,so.y,sel.ic,sel.col,true); tag(so.x,so.y,sel.n,sel.col,fs,placed,B); } }
+  if(MP.tab>0){ pts.sort(function(a,b){ return Math.hypot(a.q.x-pl.x,a.q.y-pl.y)-Math.hypot(b.q.x-pl.x,b.q.y-pl.y); }); var n=0; for(var i=0;i<pts.length&&n<8;i++){ if(pts[i].q===sel) continue; if(tag(pts[i].x,pts[i].y,pts[i].q.n,pts[i].q.col,fs-1,placed,B)) n++; } }
   ctx.restore(); }
-// yan panel: "Mekân rehberi" (yakından uzağa, sayfalı) — Harita açıkken hudHooks sonunda çizilir
-G.onBoot.push(function(){ (G.topHudHooks=G.topHudHooks||[]).push(function(){ var X=G.KRdbg; if(!X||!X.PH||!X.PH.open||X.PH.app!=='harita'||!G.PX||!PX.bigMapGeom) return; ctx.save(); ctx.setTransform(RS,0,0,RS,0,0); drawList(); ctx.restore(); }); });
-function geom(){ var R={x:insL+12,y:8,w:W-insL-insR-24,h:H-16}, B=PX.bigMapGeom(R), S=B.side; var por=H>W; return {B:B,btn:{x:S.x,y:S.y+S.h-40,w:S.w,h:36},list:{x:S.x,y:S.y,w:S.w,h:S.h-46},por:por}; }
-function drawList(){ var g=geom(), b=g.btn; if(b.w<70) return;
-  ctx.fillStyle=MP.list?'#f4b03e':'#3fa7d6'; rr(ctx,b.x,b.y,b.w,b.h,8); ctx.fill(); ctx.fillStyle='#14101c'; ctx.font='bold 12px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(MP.list?'✕ Rehberi kapat':'📋 Mekân rehberi ('+getP().length+')',b.x+b.w/2,b.y+b.h/2+1);
-  if(!MP.list) return; var Lr=g.list; ctx.fillStyle='#1e1828'; ctx.fillRect(Lr.x-2,Lr.y-2,Lr.w+4,Lr.h+4); ctx.strokeStyle='#f4b03e'; ctx.lineWidth=2; ctx.strokeRect(Lr.x-2,Lr.y-2,Lr.w+4,Lr.h+4);
-  var L=getP().slice().sort(function(a,c){ return Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(c.x-pl.x,c.y-pl.y); }), rh=32, per=Math.max(1,Math.floor((Lr.h-30)/rh)), pages=Math.ceil(L.length/per); MP.page=Math.max(0,Math.min(pages-1,MP.page)); MP.rows=[];
-  L.slice(MP.page*per,MP.page*per+per).forEach(function(q,i){ var y=Lr.y+4+i*rh, r={x:Lr.x+4,y:y,w:Lr.w-8,h:rh-4,q:q}; MP.rows.push(r); ctx.fillStyle='rgba(255,255,255,.06)'; ctx.fillRect(r.x,r.y,r.w,r.h); chip(r.x+12,r.y+r.h/2,q.ic,q.col);
-    var d=Math.round(Math.hypot(q.x-pl.x,q.y-pl.y)/T*10), ds=d>=1000?(d/1000).toFixed(1)+' km':d+' m'; ctx.textAlign='left'; ctx.fillStyle='#f3e6c8'; ctx.font='bold 11.5px system-ui,sans-serif'; var t=q.n; while(ctx.measureText(t).width>r.w-80&&t.length>6) t=t.slice(0,-2); ctx.fillText(t+(t!==q.n?'…':''),r.x+24,r.y+r.h/2); ctx.textAlign='right'; ctx.fillStyle='#9fb0c4'; ctx.font='11px system-ui,sans-serif'; ctx.fillText(ds,r.x+r.w-6,r.y+r.h/2); });
-  var py=Lr.y+Lr.h-24; MP.prev={x:Lr.x+4,y:py,w:60,h:22}; MP.next={x:Lr.x+Lr.w-64,y:py,w:60,h:22}; [[MP.prev,'‹ Önceki',MP.page>0],[MP.next,'Sonraki ›',MP.page<pages-1]].forEach(function(q){ ctx.fillStyle=q[2]?'#3a3150':'#241e30'; ctx.fillRect(q[0].x,q[0].y,q[0].w,q[0].h); ctx.fillStyle=q[2]?'#f3e6c8':'#5b5470'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.fillText(q[1],q[0].x+q[0].w/2,q[0].y+12); });
-  ctx.fillStyle='#9fb0c4'; ctx.font='10px system-ui'; ctx.textAlign='center'; ctx.fillText((MP.page+1)+'/'+pages+' · dokun: rota çiz',Lr.x+Lr.w/2,py+12); }
-function mapTap(x,y){ var X=G.KRdbg; if(!X||!X.PH||!X.PH.open||X.PH.app!=='harita'||!G.PX||!PX.bigMapGeom) return false; var g=geom(); if(g.btn.w<70) return false;
-  if(inRect(x,y,g.btn)){ MP.list=!MP.list; MP.page=0; sfx&&sfx('tick'); return true; }
-  if(!MP.list) return false; if(MP.prev&&inRect(x,y,MP.prev)){ MP.page--; return true; } if(MP.next&&inRect(x,y,MP.next)){ MP.page++; return true; }
-  for(var i=0;i<(MP.rows||[]).length;i++){ var r=MP.rows[i]; if(inRect(x,y,r)){ var K=X.KR(); K.wp={x:r.q.x,y:r.q.y}; if(X.GPS) X.GPS.key=''; if(G.toast) toast('📍 Rota: '+r.q.n,2); sfx&&sfx('ok'); return true; } }
-  if(inRect(x,y,g.list)) return true; return false; }
+function btn(r,t,bg,fg){ ctx.fillStyle='#0c0a12'; ctx.fillRect(r.x,r.y+2,r.w,r.h); ctx.fillStyle=bg; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(r.x,r.y,r.w,2); ctx.fillStyle=fg||'#fff6e0'; ctx.font='bold 11.5px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; var tt=t; while(ctx.measureText(tt).width>r.w-8&&tt.length>3) tt=tt.slice(0,-2); ctx.fillText(tt,r.x+r.w/2,r.y+r.h/2+0.5); }
+function dstr(q){ var d=Math.round(Math.hypot(q.x-pl.x,q.y-pl.y)/T*10); return d>=1000?(d/1000).toFixed(1)+' km':d+' m'; }
+/* karakter.js drawMapApp bu fonksiyonu yan panel için çağırır (piksel harita açıkken) */
+G.haritaSide=function(S,tg){ var X=G.KRdbg, K=KRo(); if(!X||!K||S.w<80) return false; MP.rows=[]; MP.tabs=[]; MP.btns=[]; MP.prev=MP.next=null;
+  var y=S.y, sel=selPoi(), por=H>W;
+  // 1) hedef satırı
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='bold 13px system-ui,sans-serif'; ctx.fillStyle='#f3e6c8';
+  var head=tg?(tg.k==='wp'?(sel?'📍 '+sel.n:'📍 İşaret'):'⭐ Görev hedefi'):'Bir yer seç ya da haritaya dokun';
+  while(ctx.measureText(head).width>S.w-4&&head.length>4) head=head.slice(0,-2); ctx.fillText(head,S.x,y+8);
+  if(tg){ ctx.font='11px system-ui,sans-serif'; ctx.fillStyle='#9fb0c4'; ctx.fillText(dstr(tg)+' · '+districtAt(tg.x,tg.y),S.x,y+24); }
+  y+=tg?36:24;
+  // 2) sekmeler
+  var cols=S.w>=330?6:3, gap=4, tw=(S.w-gap*(cols-1))/cols, th=22;
+  TABS.forEach(function(t,i){ var r={x:Math.round(S.x+(i%cols)*(tw+gap)),y:Math.round(y+Math.floor(i/cols)*(th+gap)),w:Math.round(tw),h:th,i:i}; MP.tabs.push(r); var on=MP.tab===i; ctx.fillStyle=on?'#f4b03e':'#2c2540'; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.fillStyle=on?'#14101c':'#cfc3e6'; ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(t[0],r.x+r.w/2,r.y+th/2+0.5); });
+  y+=Math.ceil(TABS.length/cols)*(th+gap)+2;
+  // 3) alt düğmeler
+  var bb=[]; var hm=X.HB&&K.home&&X.HB[K.home]; if(hm) bb.push(['🏠 Evim','#2f6d8f',function(){ route({x:hm.x,y:hm.y}); }]); if(K.wp) bb.push(['✕ İşareti sil','#a8326e',function(){ K.wp=null; if(X.GPS) X.GPS.key=''; }]); bb.push(['Kapat','#3a3448',function(){ X.closePhone(); }]);
+  var bh=30, byy=S.y+S.h-bh, bw=(S.w-gap*(bb.length-1))/bb.length; bb.forEach(function(b,i){ var r={x:Math.round(S.x+i*(bw+gap)),y:byy,w:Math.round(bw),h:bh,fn:b[2]}; MP.btns.push(r); btn(r,b[0],b[1]); });
+  // 4) liste (yakından uzağa, sayfalı)
+  var Lr={x:S.x,y:y,w:S.w,h:byy-6-y}, L=getP().filter(inTab).sort(function(a,c){ return Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(c.x-pl.x,c.y-pl.y); }), rh=28, pagerH=22, per=Math.max(1,Math.floor((Lr.h-pagerH-2)/rh)), pages=Math.max(1,Math.ceil(L.length/per));
+  if(L.length<=Math.floor(Lr.h/rh)){ per=Math.max(1,Math.floor(Lr.h/rh)); pages=1; }
+  MP.page=Math.max(0,Math.min(pages-1,MP.page));
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(Lr.x,Lr.y,Lr.w,Lr.h);
+  L.slice(MP.page*per,MP.page*per+per).forEach(function(q,i){ var r={x:Lr.x+2,y:Lr.y+2+i*rh,w:Lr.w-4,h:rh-3,q:q}; MP.rows.push(r); var on=sel===q; ctx.fillStyle=on?'rgba(244,176,62,.28)':(i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.08)'); ctx.fillRect(r.x,r.y,r.w,r.h); if(on){ ctx.fillStyle='#f4b03e'; ctx.fillRect(r.x,r.y,3,r.h); }
+    chip(r.x+13,r.y+r.h/2,q.ic,q.col,false); var ds=dstr(q); ctx.font='11px system-ui,sans-serif'; var dw=ctx.measureText(ds).width; ctx.textAlign='left'; ctx.fillStyle='#fff6e0'; ctx.font='bold 12px system-ui,sans-serif'; var t=q.n, mw=r.w-dw-38; if(ctx.measureText(t).width>mw){ while(ctx.measureText(t+'…').width>mw&&t.length>4) t=t.slice(0,-1); t+='…'; } ctx.fillText(t,r.x+26,r.y+r.h/2+0.5); ctx.textAlign='right'; ctx.fillStyle='#9fb0c4'; ctx.font='11px system-ui,sans-serif'; ctx.fillText(ds,r.x+r.w-6,r.y+r.h/2+0.5); });
+  if(!L.length){ ctx.fillStyle='#9fb0c4'; ctx.font='12px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText('Bu kategoride yer yok.',Lr.x+Lr.w/2,Lr.y+24); }
+  if(pages>1){ var py=Lr.y+Lr.h-pagerH; MP.prev={x:Lr.x+2,y:py,w:70,h:pagerH-2}; MP.next={x:Lr.x+Lr.w-72,y:py,w:70,h:pagerH-2}; btn(MP.prev,'‹ Önceki',MP.page>0?'#3a3150':'#221d2e',MP.page>0?'#f3e6c8':'#5b5470'); btn(MP.next,'Sonraki ›',MP.page<pages-1?'#3a3150':'#221d2e',MP.page<pages-1?'#f3e6c8':'#5b5470'); ctx.fillStyle='#9fb0c4'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText((MP.page+1)+' / '+pages,Lr.x+Lr.w/2,py+pagerH/2); }
+  return true; };
+function mapTap(x,y){ var X=G.KRdbg; if(!X||!X.PH||!X.PH.open||X.PH.app!=='harita'||!G.PX||!PX.bigMapGeom||!PX.isOn) return false; var i;
+  for(i=0;i<MP.tabs.length;i++) if(inRect(x,y,MP.tabs[i])){ MP.tab=MP.tabs[i].i; MP.page=0; if(G.sfx) sfx('tick'); return true; }
+  for(i=0;i<MP.btns.length;i++) if(inRect(x,y,MP.btns[i])){ MP.btns[i].fn(); if(G.sfx) sfx('tick'); return true; }
+  if(MP.prev&&inRect(x,y,MP.prev)){ MP.page--; return true; } if(MP.next&&inRect(x,y,MP.next)){ MP.page++; return true; }
+  for(i=0;i<MP.rows.length;i++){ var r=MP.rows[i]; if(inRect(x,y,r)){ route(r.q); return true; } }
+  // haritada simgeye dokunma → o yeri seç
+  var best=null, bd=14; for(i=0;i<MP.chips.length;i++){ var c=MP.chips[i], d=Math.hypot(c.x-x,c.y-y); if(d<bd){ bd=d; best=c; } } if(best){ route(best.q); return true; }
+  return false; }
 G.onBoot.push(function(){ uiTaps.unshift(mapTap); });
+G.haritaDbg=MP;
 })();

@@ -107,6 +107,19 @@ G.drawMinimap=function(){ if(!on()) return _mm.apply(this,arguments); if(!G.tile
   // pusula: K (kuzey = dünya -y) yönü
   var nx=mx0+ms-9, ny=my0+9; ctx.fillStyle='#14101c'; ctx.fillRect(nx-7,ny-7,14,14); ctx.fillStyle='#f3e6c8'; ctx.fillRect(nx-6,ny-6,12,12); ctx.font='700 10px '+FAM; ctx.fillStyle='#c0392b'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('K',nx,ny+1);
   return ms; };
+// ---------- net piksel rakamlar (5x7 bit eşlem): saat ve para her boyutta okunur ----------
+var DG={'0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100'};
+var DGN={':':[0,0,1,0,1,0,0],'.':[0,0,0,0,0,0,1],',':[0,0,0,0,0,1,1],'-':[0,0,0,1,0,0,0]};
+function dgW(ch){ return DG[ch]?5:DGN[ch]?1:ch==='+'?3:ch===' '?3:0; }
+PX.digitsW=function(t,sc){ var w=0; for(var i=0;i<t.length;i++){ var cw=dgW(t[i]); if(cw) w+=(cw+1)*sc; } return Math.max(0,w-sc); };
+PX.digits=function(t,x,y,sc,col,align,sh){ var c=ctx, w=PX.digitsW(t,sc); x=Math.round(align==='right'?x-w:align==='center'?x-w/2:x); y=Math.round(y-3.5*sc);
+  for(var pass=sh===false?1:0;pass<2;pass++){ c.fillStyle=pass?col:'rgba(10,8,16,.85)'; var o=pass?0:Math.max(1,Math.floor(sc/2)), cx=x;
+    for(var i=0;i<t.length;i++){ var ch=t[i], g=DG[ch], cw=dgW(ch); if(!cw) continue;
+      if(g){ for(var r=0;r<7;r++) for(var q=0;q<5;q++) if(g.charCodeAt(r*5+q)===49) c.fillRect(cx+q*sc+o,y+r*sc+o,sc,sc); }
+      else if(DGN[ch]){ var a=DGN[ch]; for(r=0;r<7;r++) if(a[r]) c.fillRect(cx+o,y+r*sc+o,sc,sc); }
+      else if(ch==='+'){ c.fillRect(cx+sc+o,y+2*sc+o,sc,3*sc); c.fillRect(cx+o,y+3*sc+o,3*sc,sc); }
+      cx+=(cw+1)*sc; } }
+  return w; };
 // ---------- sol HUD kartı: saat + hava, semt, itibar ----------
 var WI={'Açık':'sun','Bulutlu':'cloud','Yağmurlu':'rain','Sağanak':'rain','Sisli':'fog','Karlı':'snow'};
 function wIcon(k,x,y){ var c=ctx; x=Math.round(x); y=Math.round(y); var nk=G.nightK||0;
@@ -118,8 +131,7 @@ function wIcon(k,x,y){ var c=ctx; x=Math.round(x); y=Math.round(y); var nk=G.nig
 function fitFont(t,mw,sz,w8){ ctx.font=w8+' '+sz+'px '+FAM; while(ctx.measureText(t).width>mw&&sz>10){ sz--; ctx.font=w8+' '+sz+'px '+FAM; } if(ctx.measureText(t).width>mw){ while(ctx.measureText(t+'…').width>mw&&t.length>3) t=t.slice(0,-1); t+='…'; } return t; }
 PX.statusCard=function(){ var ms=mmSize(), x=Math.round(10+insL-4), y=Math.round(MMY()+ms+8), w=Math.round(ms+8), por=isPortraitUI(), q=G.hudQuiet&&hudQuiet()&&!(G.repRecent&&repRecent()), h=q?44:(por?62:64); /* sade arayüz: itibar satırı yalnız değişince */ PX.panel(x,y,w,h,'rgba(30,22,42,.9)');
   var c=ctx; c.save(); c.textBaseline='middle'; c.textAlign='left';
-  var t=clockStr(), wl=G.weatherLabel?weatherLabel():''; c.font='700 21px '+FAM; c.fillStyle=PX.UI.cream; c.fillText(t,x+9,y+14);
-  var tw=c.measureText(t).width, ez=G.ezanNext?G.ezanNext():null; if(ez&&(ez.on||ez.dk<=15)){ var et=fitFont(ez.on?'🕌 '+ez.n+' ezanı':'🕌 '+ez.n+' '+ez.saat,w-(tw+20),12,'700'); c.fillStyle=ez.on?'#9fe6b0':'#ffe08a'; c.fillText(et,x+9+tw+8,y+14); } /* ezana 15 dk kala: hava yerine ezan vakti */ else { wIcon(WI[wl]||'sun',x+9+tw+13,y+13); var wt=fitFont(wl,w-(tw+38),12,'400'); c.fillStyle=PX.UI.gold; c.fillText(wt,x+9+tw+23,y+14); }
+  var t=clockStr(), wl=G.weatherLabel?weatherLabel():''; var tw=PX.digits(t,x+9,y+14,3,PX.UI.cream,'left'), ez=G.ezanNext?G.ezanNext():null; if(ez&&(ez.on||ez.dk<=15)){ var et=fitFont(ez.on?'🕌 '+ez.n+' ezanı':'🕌 '+ez.n+' '+ez.saat,w-(tw+20),12,'700'); c.fillStyle=ez.on?'#9fe6b0':'#ffe08a'; c.fillText(et,x+9+tw+8,y+14); } /* ezana 15 dk kala: hava yerine ezan vakti */ else { wIcon(WI[wl]||'sun',x+9+tw+13,y+13); var wt=fitFont(wl,w-(tw+38),12,'400'); c.fillStyle=PX.UI.gold; c.fillText(wt,x+9+tw+23,y+14); }
   var SL=G.stableLoc?stableLoc(0):null, dn=SL?SL.d:districtAt(pl.x,pl.y); var hl=G.hillAt?hillAt(pl.x,pl.y):null;
   c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(x+6,y+27,w-12,1);
   var dt=fitFont(dn,w-16,14,'700'); c.fillStyle='#ffffff'; c.fillText(dt,x+9,y+37);

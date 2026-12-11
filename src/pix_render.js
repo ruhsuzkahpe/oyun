@@ -69,7 +69,7 @@ function constrain(x,y,r,list){ var key=x+y, lo=-1e9, hi=1e9; for(var i=0;i<list
     var bk=bKey(b); if(x-r>=x1||y-r>=y1){ if(bk+0.01>lo) lo=bk+0.01; } else { if(bk-0.01<hi) hi=bk-0.01; } }
   if(key<lo) key=lo; if(key>hi) key=hi; return key; }
 // ---- bina sprite önbelleği ----
-var BQ=new Map(), BQmax=(G.isTouch||('ontouchstart' in window))?90:140, bBudget=0;
+var BQ=new Map(), BQmax=(G.isTouch||('ontouchstart' in window))?120:140, bBudget=0;
 /* PX.decoKey(b) → takvim süsleri (yılbaşı ışıkları, mahya, bayrak...) için ek anahtar; PX.decorate(b,mode,sp,key) sprite'ı süsler */
 var _bm=0, _bx='', fT0=0, bFirst=false;
 function bkey(b,night){ _bm=(night?1:0)|(PX.snowK>0.3?2:0); _bx=PX.decoKey?PX.decoKey(b):''; return 'm'+_bm+(b.kind==='stadium'&&G.AN&&AN.match&&AN.match.ph>=0&&AN.match.ph<=2?'c':'')+_bx; }
@@ -90,7 +90,7 @@ function item(k,t,o){ var it=items[NI]; if(!it){ it=items[NI]={}; } NI++; it.k=k
 function sortItems(){ var a=items, n=NI; // eklemeli sıralama (çoğu kare neredeyse sıralı)
   for(var i=1;i<n;i++){ var x=a[i], j=i-1; while(j>=0&&a[j].k>x.k){ a[j+1]=a[j]; j--; } a[j+1]=x; } }
 // ---- yağmur / kar parçacıkları (sanat pikseli) ----
-var drops=[], splash=[]; function weatherPx(dt){ var rain=G.weather?weather.rain:0, sn=PX.snowFall||0, area=aw*ah/1000, n=Math.floor(rain*area*3.2+sn*area*2.6); while(drops.length<n) drops.push({x:Math.random()*aw,y:Math.random()*ah,s:Math.random()}); if(drops.length>n) drops.length=n;
+var drops=[], splash=[]; function weatherPx(dt){ var rain=G.weather?weather.rain:0, sn=PX.snowFall||0, area=aw*ah/1000, n=Math.floor(rain*area*3.2+sn*area*1.0); while(drops.length<n) drops.push({x:Math.random()*aw,y:Math.random()*ah,s:Math.random()}); if(drops.length>n) drops.length=n;
   if(!n) return; ax.globalCompositeOperation='source-over'; var snowy=sn>rain, i, d;
   /* toplu çizim: her renk için tek yol (yüzlerce fillRect yerine 3 fill) */
   if(snowy){ var P0=new Path2D(), P1=new Path2D(), P2=new Path2D(); for(i=0;i<drops.length;i++){ d=drops[i]; d.y+=(12+d.s*14)*dt; d.x+=Math.sin(G.time*1.3+d.s*9)*7*dt-5*dt; var x=Math.round(d.x), y=Math.round(d.y), bs=d.s>0.72?2:1;
@@ -135,7 +135,7 @@ PX.renderWorld=function(){
   var gcy0=Math.max(0,Math.floor(wy0/CHA)), gcy1=Math.min(Math.floor((MH-1)/PX.CH),Math.floor(wy1/CHA)), gcx0=Math.max(0,Math.floor(wx0/CHA)), gcx1=Math.min(Math.floor((MW-1)/PX.CH),Math.floor(wx1/CHA));
   for(var cy=gcy0;cy<=gcy1;cy++) for(var cx=gcx0;cx<=gcx1;cx++){
     var u=Math.round(AXf(cx*CHA,cy*CHA))-Wc/2, v=Math.round(AYf(cx*CHA,cy*CHA)); if(!visA(u,v,Wc,CHA*S+1)) continue; var ch=chunk(cx,cy); if(ch) ax.drawImage(ch,u,v); else { ax.fillStyle='#55505a'; ax.beginPath(); ax.moveTo(u+Wc/2,v); ax.lineTo(u+Wc,v+CHA*S/2); ax.lineTo(u+Wc/2,v+CHA*S); ax.lineTo(u,v+CHA*S/2); ax.fill(); } }
-  ringPrefetch(gcx0,gcx1,gcy0,gcy1); pump(CH.size<4?30:(JQ.length&&!JQ[0].pf?6:3));
+  ringPrefetch(gcx0,gcx1,gcy0,gcy1); pump(CH.size<4?30:(JQ.length&&!JQ[0].pf?(isTouch?4:6):(isTouch?2:3)));
   // su parıltısı (piksel)
   var tx0=Math.max(0,Math.floor(wx0/T)), tx1=Math.min(MW-1,Math.floor(wx1/T)), ty0=Math.max(0,Math.floor(wy0/T)), ty1=Math.min(MH-1,Math.floor(wy1/T));
   ax.fillStyle='rgba(200,235,255,.55)';

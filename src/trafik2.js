@@ -34,7 +34,7 @@ function rushK(){ var n=ist(), m=n.h*60+n.mi, wk=n.wd>=1&&n.wd<=5; var k=1, nm='
   return {k:k,nm:nm}; }
 G.trafikZorluk=function(){ return (TR.rush>1.3?1.2:TR.rush>1.1?1.08:1)*(TR.nClosed?1.1:1); };
 var rushShown='';
-function rushUpd(){ var R=rushK(); TR.rush=R.k; TR.rushName=R.nm; var base=(G.fxBudget===false?20:30); G.trafficTarget=Math.round(base*Math.min(1.5,R.k));
+function rushUpd(){ var R=rushK(); TR.rush=R.k; TR.rushName=R.nm; var base=(G.fxBudget===false?20:(G.isTouch?24:30)); G.trafficTarget=Math.round(base*Math.min(1.5,R.k));
   if(R.nm&&R.k>1.3&&rushShown!==R.nm+ist().key){ rushShown=R.nm+ist().key; toast('🚦 '+R.nm+' başladı: ana caddeler kilit, ara sokakları dene. Taksi süreleri uzadı.',3.4); if(G.haber) haber(R.nm+': trafik yoğunluğu %'+Math.round(R.k*55),'Kavşaklarda kuyruk, dolmuşlar dolu. Navigasyon "alternatif yok" diyor.','Trafik',{push:false,key:'rush'+rushShown}); }
 }
 
