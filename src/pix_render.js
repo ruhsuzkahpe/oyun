@@ -128,7 +128,10 @@ var lastT=0, FRU=0, FRV=0, HB=null, hbx=null;
 PX.renderWorld=function(){
   if(!STAT){ buildStatics(); POOL=pool(30,'#c9935a'); POOLS=pool(22,'#c99a6a'); POOLC=pool(18,'#bfb39a'); POOLW=pool(14,'#9fc4ff'); }
   K=PX.calcK(); var nw=Math.ceil(W/K)+1, nh=Math.ceil(H/K)+1;
-  if(!A||aw!==nw||ah!==nh){ aw=nw; ah=nh; A=mkCanvas(aw,ah); ax=A.getContext('2d',{alpha:false}); E=mkCanvas(aw,ah); ex=E.getContext('2d'); L=mkCanvas(aw,ah); lx=L.getContext('2d'); }
+  var useGL=!!(G.GL2D&&GL2D.on());
+  if(!A||aw!==nw||ah!==nh||useGL!==PX.gpu){ aw=nw; ah=nh; if(PX.gpu&&G.GL2D){ GL2D.free(E); GL2D.free(L); GL2D.free(HB); } HB=null; PX.gpu=useGL;
+    if(useGL){ /* ekran kartı: sanat tamponu WebGL tuvali, ışık katmanları ekran kartı dokuları */ var sc=GL2D.screen(aw,ah); A=sc.canvas; ax=sc.ctx; E=GL2D.layer(aw,ah,true); ex=E.getContext('2d'); L=GL2D.layer(aw,ah,true); lx=L.getContext('2d'); }
+    else { A=mkCanvas(aw,ah); ax=A.getContext('2d',{alpha:false}); E=mkCanvas(aw,ah); ex=E.getContext('2d'); L=mkCanvas(aw,ah); lx=L.getContext('2d'); } }
   ax.imageSmoothingEnabled=false; ex.imageSmoothingEnabled=false;
   var now=performance.now(), dt=Math.min(0.1,(now-(lastT||now))/1000); lastT=now;
   fT0=performance.now(); bFirst=BQ.size<10; bBudget=bFirst?40:1;
@@ -213,6 +216,7 @@ PX.renderWorld=function(){
   weatherPx(dt);
   } finally { ctx=octx; cv=ocv; RS=ors; G._isoW=false; }
   // ---- büyüt ----
+  if(PX.gpu) GL2D.flush();
   ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false; ctx.drawImage(A,0,0,aw,ah,-Math.round(FRU*K*RS),-Math.round(FRV*K*RS),aw*K*RS,ah*K*RS); ctx.imageSmoothingEnabled=true;
   // ---- ana tuvalde (tam çözünürlük): balonlar, yüzen yazılar, ok, araç halkası ----
   if(SUBP){ cam.x=ocx; cam.y=ocy; } /* balon/ok/yazılar kaydırılmış dünyayla aynı (kesirli) kamerayı kullanır */
@@ -305,9 +309,11 @@ function lighting(wx0,wy0,wx1,wy1,night){ var h=gameHour(), a=darknessAt(h), dk=
   ax.globalAlpha=1;
   // ışık yayan pikseller (pencereler, lambalar, farlar) + hafif hale
   ax.globalCompositeOperation='source-over'; ax.globalAlpha=Math.min(1,nk*1.3); ax.drawImage(E,0,0); /* hale: 4 kaydırılmış tam kopya yerine yarım çözünürlükte tek yumuşak parlama (daha ucuz, referanstaki ışıltıya yakın) */
-  var hw=Math.max(1,aw>>1), hh=Math.max(1,ah>>1); if(!HB||HB.width!==hw||HB.height!==hh){ HB=mkCanvas(hw,hh); hbx=HB.getContext('2d'); }
+  var hw=Math.max(1,aw>>1), hh=Math.max(1,ah>>1); if(!HB||HB.width!==hw||HB.height!==hh){ if(PX.gpu){ if(HB) GL2D.free(HB); HB=GL2D.layer(hw,hh,true); } else HB=mkCanvas(hw,hh); hbx=HB.getContext('2d'); }
   hbx.globalCompositeOperation='copy'; hbx.imageSmoothingEnabled=true; hbx.drawImage(E,0,0,hw,hh); ax.imageSmoothingEnabled=true; ax.globalCompositeOperation='lighter'; ax.globalAlpha=0.8*nk; ax.drawImage(HB,0,0,aw,ah); ax.imageSmoothingEnabled=false;
   ax.globalAlpha=1; ax.globalCompositeOperation='source-over'; }
 PX.month=undefined; PX.snowK=0; PX.snowFall=0;
 })();
 
+
+(function(){ var o=PX.renderWorld; PX.renderWorld=function(){ try{ return o.apply(this,arguments); }catch(e){ if(PX.gpu&&window.GL2D&&/gl2d\.js/.test(String(e&&e.stack))){ GL2D.fail(e); } throw e; } }; })();
