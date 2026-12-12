@@ -236,7 +236,7 @@ function heliUpdate(){ var h=G.heli, on=h&&!h.dead&&!G.muted&&!G.__inInterior&&G
   var d=dist(h.x,h.y,pl.x,pl.y), k=max(0,1-d/1100); if(!heliL){ if(!SB.has('l_helikopter')) return; var ac=A.ac; heliP=ac.createStereoPanner?ac.createStereoPanner():null; if(heliP) heliP.connect(A.world); heliL=SB.loop('l_helikopter',heliP||A.world,0); if(!heliL) return; }
   heliL.g.gain.setTargetAtTime(0.6*k*k*(paused?0.3:1),now(),0.2); if(heliP) heliP.pan.setTargetAtTime(clamp((h.x-pl.x)/420,-0.8,0.8),now(),0.1); }
 var _stepI=0;
-function footstep(){ var t=now(), ty=tget(floor(pl.x/T),floor(pl.y/T)), run=!!G.ctlRunning, v=run?0.1:0.06, wet=G.weather?weather.wet:0;
+function footstep(){ if(!(G.settings&&settings.adimSesi===true)) return; /* ayak sesi varsayılan kapalı (Ayarlar'dan açılabilir) */ var t=now(), ty=tget(floor(pl.x/T),floor(pl.y/T)), run=!!G.ctlRunning, v=run?0.1:0.06, wet=G.weather?weather.wet:0;
   var fk=(ty===PARK||ty===GRASS)?'adim_kum':ty===PIER?'adim_tahta':(wet>0.45||(G.PX&&PX.snowK>0.5))?'adim_islak':'adim_tas'; if(SD(fk,run?0.26:0.17,1+rnd(-0.07,0.07))) return;
   if(ty===PARK||ty===GRASS){ nz(t,0.07,v*0.8,'bandpass',rnd(2400,3400),0.7,A.sfx); }
   else if(ty===PIER){ note('triangle',rnd(170,210),t,{a:0.002,r:0.07,v:v*0.9,f2:110,dst:A.sfx}); nz(t,0.04,v*0.5,'bandpass',650,1,A.sfx); }
