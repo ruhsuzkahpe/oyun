@@ -31,8 +31,9 @@ hudHooks.push(function(){
     var more=(i===L.vis-1&&m.items.length>L.vis&&m.scroll+L.vis<m.items.length), less=(i===0&&m.scroll>0);
     ctx.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.08)'; rr(ctx,L.x+10,ry+2,L.w-20,L.rowH-4,8); ctx.fill();
     ctx.textAlign='left'; if(more||less){ ctx.fillStyle='#9fd8ff'; ctx.font='bold 13px system-ui,sans-serif'; ctx.fillText(more?'▼ Daha fazla':'▲ Yukarı',L.x+22,ry+L.rowH/2); continue; }
+    if(it.ikon&&window.ikonCiz) ikonCiz(ctx,it.ikon,L.x+32,ry+L.rowH/2,34,it.dis?0.5:1);
     if(it.sw){ ctx.fillStyle=it.sw; ctx.beginPath(); ctx.arc(L.x+30,ry+L.rowH/2,11,0,TAU); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }
-    var tx=L.x+(it.sw?50:22); ctx.fillStyle=it.dis?'#6b7785':'#fff'; ctx.font='bold 14px system-ui,sans-serif'; ctx.fillText((isTouch?'':(i+1)+'. ')+it.t,tx,ry+L.rowH/2-(it.d?7:0));
+    var tx=L.x+(it.sw||it.ikon?54:22); ctx.fillStyle=it.dis?'#6b7785':'#fff'; ctx.font='bold 14px system-ui,sans-serif'; ctx.fillText((isTouch?'':(i+1)+'. ')+it.t,tx,ry+L.rowH/2-(it.d?7:0));
     if(it.d){ ctx.fillStyle='#93a4b8'; ctx.font='11px system-ui,sans-serif'; ctx.fillText(it.d,tx,ry+L.rowH/2+9); }
     ctx.textAlign='right'; ctx.font='bold 14px system-ui,sans-serif'; ctx.fillStyle=it.dis?'#6b7785':(it.price>money?'#ff6b6b':'#7CFC7C'); ctx.fillText(it.ptxt||(it.price?fmtMoney(it.price):''),L.x+L.w-22,ry+L.rowH/2); }
   if(mFlashT>0){ ctx.fillStyle='#ff6b6b'; ctx.font='bold 14px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(mFlashTxt,W/2,L.y+L.h-8); }

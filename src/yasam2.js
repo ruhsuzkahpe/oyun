@@ -149,7 +149,7 @@ function fishTick(dt){ if(FS.ph==='cast'&&FS.t>0.6){ FS.ph='wait'; FS.t=0; try{ 
     if(FS.prog>=1){ FS.ph='res'; FS.t=0; var kg=+(rr(f[2][0],f[2][1])).toFixed(2); FS.got={n:f[0],c:f[1],kg:kg,v:Math.round(kg*f[3])}; try{ tone(660,0.08,'square',0.05); setTimeout(function(){ tone(990,0.12,'square',0.05); },90); }catch(e){} } }
   else if(FS.ph==='miss'&&FS.t>1.8){ FS.ph='cast'; FS.t=0; FS.wait=rr(2.2,6); FS.ten=0.3; FS.prog=0; FS.miss=0; } }
 function resBtns(){ var P=fishPanel(), w=Math.min(170,(P.w-50)/2), y=P.y+P.h-48; return [{x:P.x+P.w/2-w-8,y:y,w:w,h:38},{x:P.x+P.w/2+8,y:y,w:w,h:38}]; }
-function drawFishSprite(c,x,y,s,col,n){ var junk=/lastik|bot|cüzdan/.test(n); c.save(); c.translate(x,y); var r=function(a,b,w,h,cl){ c.fillStyle=cl; c.fillRect(Math.round(a*s),Math.round(b*s),Math.ceil(w*s),Math.ceil(h*s)); };
+function drawFishSprite(c,x,y,s,col,n){ if(window.ikonCiz&&window.BALIK_IKON&&BALIK_IKON[n]&&ikonCiz(c,BALIK_IKON[n],x,y,26*s)){ if(n==='ALTIN LÜFER'){ c.save(); c.globalCompositeOperation='source-atop'; c.restore(); } return; } var junk=/lastik|bot|cüzdan/.test(n); c.save(); c.translate(x,y); var r=function(a,b,w,h,cl){ c.fillStyle=cl; c.fillRect(Math.round(a*s),Math.round(b*s),Math.ceil(w*s),Math.ceil(h*s)); };
   if(n==='Eski lastik'){ r(-8,-8,16,16,'#1b1b1b'); r(-5,-5,10,10,'#0f1420'); r(-8,-8,16,2,'#3a3a3a'); }
   else if(n==='Su dolu bot'){ r(-8,-3,16,7,'#6b4a2b'); r(-9,-5,8,2,'#6b4a2b'); r(-8,3,16,1,'#3b2a18'); r(-6,-1,4,1,'#9fd8ff'); }
   else if(n==='Kayıp cüzdan'){ r(-7,-5,14,10,'#7b3f20'); r(-7,-5,14,2,'#9a5a30'); r(2,-2,3,3,'#ffd23f'); r(-5,1,8,1,'#2ecc71'); }

@@ -245,7 +245,7 @@ G.ICP.render=function(INT,drunk){ var S=INT.S, th=themeOf(INT), P=INT.p; T=G.tim
   K=PX.calcK(); var nw=Math.ceil(W/K), nh=Math.ceil(H/K);
   var pz=(typeof S.pxZoom==='function'?S.pxZoom():S.pxZoom)||1, sx=Math.max(0.42,(nw+6)/S.w)*pz; SX=sx; SY=sx*0.45; G.ICP.SX=SX; G.ICP.SY=SY;
   if(!S._pxbg||S._pxSX!==sx){ S._pxbg=buildBG(S,th); S._pxSX=sx; } var B=S._pxbg;
-  if(!S._items){ S._items=(th.items||[]).slice(); if(th.extra) th.extra(S,S._items); }
+  if(!S._items){ S._items=(th.items||[]).slice(); if(th.extra) th.extra(S,S._items); if(G.icHDdecor) try{ icHDdecor(S,S._items); }catch(e){} }
   if(nw!==aw||nh!==ah){ aw=A.width=E.width=nw; ah=A.height=E.height=nh; }
   var tp=Math.ceil((40+(G.insT||0))/K), px=X(P.x), py=Y(P.y)-14, tch=!!(G.isTouch||G.__forceTouch), ovx=Math.round(aw*(S.pxOver!=null?S.pxOver:(tch?0.26:0))), ovy=tch?Math.round(ah*0.22):0;
   /* dokunmatikte kamera her mekânda oyuncuyu izler ve kenarlarda biraz taşar: köşedeki eşya/kapı/kale joystick ya da butonların altında kalmaz */
