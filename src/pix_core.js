@@ -173,10 +173,16 @@ var ZT=null, ZN=64; (function(){ if(typeof Image==='undefined') return; var im=n
   for(var k=0;k<a.length;k++) a[k]=pack(d[k*4],d[k*4+1],d[k*4+2]); ZT={a:a,w:c.width}; if(!(G.settings&&settings.eskiZemin)&&PX.clearChunks) PX.clearChunks(); }catch(e){} }; im.src='gorsel/zemin.png'; })();
 function zt(id,fx,fy,i,j){ var hv=hsh(i,j,77), x=fx/T, y=fy/T; if(hv<0.5) x=1-x; if(hsh(i,j,78)<0.5) y=1-y; if(id===4||id===5||id===8||id===9||id===11||id===12||id===14){ if(hv>0.75){ var tq=x; x=y; y=tq; } }
   var tx=Math.min(ZN-1,Math.max(0,(x*ZN)|0)), ty=Math.min(ZN-1,Math.max(0,(y*ZN)|0)); return ZT.a[((id>>2)*ZN+ty)*ZT.w+(id&3)*ZN+tx]; }
+/* el çizimi yol şeridi / kavşak / kıyı (gorsel/yol.png 384x256): RS x0 128×256 (kesit×boyuna, 263 birim periyot), RI x128 128×128, KB x256 y0 128×32 (su), KQ x256 y32 (rıhtım taşı) */
+var YT=null; (function(){ if(typeof Image==='undefined') return; var im=new Image(); im.onload=function(){ try{ var c=document.createElement('canvas'); c.width=im.width; c.height=im.height; var g=c.getContext('2d'); g.drawImage(im,0,0); var d=g.getImageData(0,0,c.width,c.height).data, a=new Uint32Array(c.width*c.height);
+  for(var k=0;k<a.length;k++) a[k]=pack(d[k*4],d[k*4+1],d[k*4+2]); YT={a:a,w:c.width}; if(PX.clearChunks) PX.clearChunks(); }catch(e){} }; im.src='gorsel/yol.png'; })();
+function yrs(cr,al){ var x=Math.min(127,Math.max(0,(cr/144*128)|0)), y=((((al%263)+263)%263)/263*256)|0; return YT.a[Math.min(255,y)*YT.w+x]; }
+function yri(x,y){ x=Math.min(127,Math.max(0,(x/144*128)|0)); y=Math.min(127,Math.max(0,(y/144*128)|0)); return YT.a[y*YT.w+128+x]; }
+function ykb(along,d,q){ var x=((((along%100)+100)%100)/100*128)|0, y=Math.min(31,Math.max(0,(d/(q?14:12)*32)|0)); return YT.a[(y+(q?32:0))*YT.w+256+Math.min(127,x)]; }
 PX.zeminHD=function(){ return !!ZT&&!(G.settings&&settings.eskiZemin); };
 PX.ground=function(wx,wy,snow){ var i=Math.floor(wx/T), j=Math.floor(wy/T), t=tt(i,j), fx=wx-i*T, fy=wy-j*T, h=hsh(wx>>2,wy>>2,7), c, Z=ZT&&!(G.settings&&settings.eskiZemin);
   if(t===ROAD){ c=h<0.6?ASF:(h<0.85?ASF2:ASF3); var hn=hsh(wx>>1,wy>>1,3); if(hn<0.015) c=shd(c,1.12); else if(hn>0.99) c=shd(c,0.85); if(Z) c=zt(0,fx,fy,i,j);
-    var vr=(i%9)<3, hr=(j%9)<3, inter=vr&&hr;
+    var vr=(i%9)<3, hr=(j%9)<3, inter=vr&&hr; var yr=Z&&YT&&(vr||hr); if(yr){ var i0y=i-(i%9), j0y=j-(j%9); c=inter?yri(wx-i0y*T,wy-j0y*T):vr?yrs(wx-i0y*T,wy):yrs(wy-j0y*T,wx); }
     // asfalt ayrıntısı: yama, çatlak, rögar, mazgal (karo başına deterministik)
     var pt=Z?1:hsh(i,j,41); if(pt<0.13){ var px0=hsh(i,j,42)*20, py0=hsh(i,j,43)*20, pw=12+hsh(i,j,44)*18, ph=10+hsh(i,j,45)*14; if(fx>px0&&fx<px0+pw&&fy>py0&&fy<py0+ph) c=(fx<px0+1||fx>px0+pw-1||fy<py0+1||fy>py0+ph-1)?__G38363b:mix(c,__G4d4c54,0.55); }
     var ck=Z?1:hsh(i,j,51); if(ck<0.22){ var ang=hsh(i,j,52)*3.14, ca=Math.cos(ang), sa=Math.sin(ang), lx=(fx-24)*ca+(fy-24)*sa, ly=(fy-24)*ca-(fx-24)*sa, wob=Math.sin(lx*0.35+ck*40)*2+Math.sin(lx*0.9)*0.7; if(Math.abs(lx)<17&&Math.abs(ly-wob)<0.7) c=shd(c,0.72); else if(lx>2&&lx<12&&Math.abs(ly-wob-(lx-2)*0.7)<0.6) c=shd(c,0.75); }
@@ -186,9 +192,9 @@ PX.ground=function(wx,wy,snow){ var i=Math.floor(wx/T), j=Math.floor(wy/T), t=tt
     // kaldırım dibi gölgesi
     if(tt(i,j-1)===SIDE&&fy<4||tt(i-1,j)===SIDE&&fx<4) c=shd(c,0.78);
     if(!inter){
-      if(hr&&!vr){ var j0=j-(j%9), cy=j0*T+72; if(Math.abs(wy-cy)<2&&(wx%48)<26) c=MARK; if(Math.abs(wy-(j0*T+7))<1.5||Math.abs(wy-(j0*T+137))<1.5) c=EDGE;
+      if(hr&&!vr){ var j0=j-(j%9), cy=j0*T+72; if(!yr){ if(Math.abs(wy-cy)<2&&(wx%48)<26) c=MARK; if(Math.abs(wy-(j0*T+7))<1.5||Math.abs(wy-(j0*T+137))<1.5) c=EDGE; }
         var ii=i%9; if((ii===3||ii===8)&&fx>6&&fx<42&&(wy%12)<6&&Math.abs(wy-cy)<64) c=MARK; if((ii===3&&fx<4)||(ii===8&&fx>44)) { if(Math.abs(wy-cy)<64) c=shd(MARK,0.92); } }
-      if(vr&&!hr){ var i0=i-(i%9), cx=i0*T+72; if(Math.abs(wx-cx)<2&&(wy%48)<26) c=MARK; if(Math.abs(wx-(i0*T+7))<1.5||Math.abs(wx-(i0*T+137))<1.5) c=EDGE;
+      if(vr&&!hr){ var i0=i-(i%9), cx=i0*T+72; if(!yr){ if(Math.abs(wx-cx)<2&&(wy%48)<26) c=MARK; if(Math.abs(wx-(i0*T+7))<1.5||Math.abs(wx-(i0*T+137))<1.5) c=EDGE; }
         var jj=j%9; if((jj===3||jj===8)&&fy>6&&fy<42&&(wx%12)<6&&Math.abs(wx-cx)<64) c=MARK; }
     } else { if(hsh(i,j,11)<0.3&&hsh(wx>>3,wy>>3,5)<0.05) c=ASF3; }
     if(snow){ var acr=-1; if(hr&&!vr) acr=wy-(j-(j%9))*T; else if(vr&&!hr) acr=wx-(i-(i%9))*T;
@@ -198,6 +204,7 @@ PX.ground=function(wx,wy,snow){ var i=Math.floor(wx/T), j=Math.floor(wy/T), t=tt
       else if(acr<0&&lf2<0.16) c=__Gb4bdc9;
       else c=wetc; }
     return c; }
+  if(Z&&YT&&t!==ROAD&&t!==PIER&&t!==WATER){ var qd=99, qa=0; for(var d3=0;d3<4;d3++){ if(tt(i+DX[d3],j+DY[d3])===WATER){ var dd3=d3===0?T-fx:d3===1?T-fy:d3===2?fx:fy; if(dd3<qd){ qd=dd3; qa=(d3&1)?wx:wy; } } } if(qd<14){ var qc=ykb(qa,qd,1); return snow?mix(qc,__Gf2f5f8,0.45):qc; } }
   if(t===SIDE){ // kaldırım: döşeme taşları + bordür
     var nR=tt(i,j+1)===ROAD, sR=tt(i,j-1)===ROAD, eR=tt(i+1,j)===ROAD, wR=tt(i-1,j)===ROAD;
     var cb=(nR&&fy>43)||(sR&&fy<5)||(eR&&fx>43)||(wR&&fx<5);
@@ -208,7 +215,7 @@ PX.ground=function(wx,wy,snow){ var i=Math.floor(wx/T), j=Math.floor(wy/T), t=tt
     if(snow){ var sl=vn(wx,wy,40,31)*0.7+vn(wx,wy,11,33)*0.3; if(sl<0.36) c=mix(c,__Gf2f6fa,0.8); else if(sl<0.42) c=mix(c,__Gc9d2dc,0.55); else c=shd(c,0.86); }
     return c; }
   if(t===WATER){ var ns=0; for(var d=0;d<4;d++){ var q=tt(i+DX[d],j+DY[d]); if(q!==WATER){ var dd=d===0?T-fx:d===1?T-fy:d===2?fx:fy; if(dd<10) ns=Math.max(ns,1-dd/10); } }
-    c=hsh(wx>>3,wy>>2,4)<0.5?WAT:WATD; if(hsh(wx>>2,wy>>1,6)<0.04) c=WAT2; if(Z) c=shd(zt(12,fx,fy,i,j),0.85); if(ns>0.6) c=__G9fd0e0; else if(ns>0.3) c=WAT2; return c; }
+    c=hsh(wx>>3,wy>>2,4)<0.5?WAT:WATD; if(hsh(wx>>2,wy>>1,6)<0.04) c=WAT2; if(Z) c=shd(zt(12,fx,fy,i,j),0.85); if(Z&&YT){ var kd=99, ka=0; for(var d2=0;d2<4;d2++){ var q2=tt(i+DX[d2],j+DY[d2]); if(q2!==WATER&&q2!==PIER){ var dd2=d2===0?T-fx:d2===1?T-fy:d2===2?fx:fy; if(dd2<kd){ kd=dd2; ka=(d2&1)?wx:wy; } } } if(kd<12) return shd(ykb(ka,kd,0),0.92); return c; } if(ns>0.6) c=__G9fd0e0; else if(ns>0.3) c=WAT2; return c; }
   if(t===PIER&&Z) return zt(14,fx,fy,i,j);
   if(t===PIER){ var pl2=Math.floor(wy/8); c=PIERC[Math.floor(hsh(pl2,Math.floor(wx/40),2)*3)]; if(wy%8<1.5) c=__G4a3424; if((wx%40)<2&&(wy%8)>3&&(wy%8)<5) c=__G2e2620; return c; }
   if(t===PLAZA&&Z&&!snow) return zt(4,fx,fy,i,j);

@@ -32,6 +32,10 @@ wrapBox('bench',function(){ var r=room(); return r==='spor'?'bench2':'bank_ahsap
 wrapBox('cell',function(){ return 'parmaklik'; });
 wrapBox('desk',function(o){ var r=room(); return r==='hastane'?'resepsiyon':r==='tamirci'?'tezgah_mengene':(o.mon?null:'masa_sorgu'); });
 wrapBox('locker',function(){ var r=room(); return r==='karakol'?'dosya_dolabi':'dolap_gri'; });
+(function(){ var old=IK.bar; if(!old) return; IK.bar=function(c,e,o){ var it=o.items||[], n=null;
+    if(it.some(function(x){ return x[2]==='semaver'; })) n='semaver2'; else if(!it.length&&(o.w||0)>=(o.d||0)&&/kumar|kulup/.test(room())) n='bar2';
+    if(n&&put(c,fitBox(n,o),X(o.x+(o.w||30)/2),Y(o.y+(o.d||30)))) return; old(c,e,o); }; })();
+wrapBox('tavlaT',function(){ return 'tavla_takim'; });
 wrapBox('rulet',function(){ return 'rulet2'; });
 wrapBox('bj',function(){ return 'blackjack2'; });
 wrapBox('poker',function(){ return 'poker2'; });
