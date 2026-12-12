@@ -62,7 +62,7 @@ function kindOf(p,lk){ var k=p.hdKind; if(k) return SRC[k]?k:null; var nm=p.name
     case 'sporcu': return h<0.6?'sporcu':'esofman';
     case 'ogrenci': return h<0.35?'genc':h<0.55?'esofman':'erkek';
   }
-  return h<0.12?'genc':h<0.2?'esofman':h<0.225?'dedektif':h<0.245?'asker':'erkek'; }
+  return h<0.12?'genc':h<0.2?'esofman':h<0.22?'asker':'erkek'; }
 function lookOf(p,isPl){ if(isPl){ var L=G.plLook||{}; return {skin:L.skin,hair:L.hair,top:L.shirt,bot:L.pants,style:L.style,scarf:L.scarf,scarfOn:L.scarfOn}; }
   var lk=PX.pedLook(p); return {skin:lk.skin,hair:lk.hair,top:lk.col,bot:lk.pants,style:lk.style,scarf:lk.scarf,scarfOn:false,capCol:null,_lk:lk}; }
 /* yön: ekran açısı → satır (0 ön, 1 sola, 2 sağa, 3 arka); arka satırı sola giderken aynalanır */
@@ -80,6 +80,10 @@ G.insanHD={ ok:function(){ return !off(); },
     if(kind==='futbolcu'){ L.top=p.col||L.top; L.bot=p.pants||L.bot; }
     var r=rowOf(a,raw), col=moving?(((fr|0)%4)+4)%4+1:0, sc=small(kind)?0.74:1, q=isPl?G.pl:p;
     if(kind==='imam'&&p.namaz&&SRC.imam_namaz) return pick('imam_namaz',L,r,namazCol(),1,0);
+    if(isPl&&kind==='erkek'&&G.__inInterior&&G.oturDbg){ var st=oturDbg.st(); if(st&&st.ph==='act'&&st.o&&st.o.anim){ var tt=(G.time||0), an=st.o.anim;
+      if(an==='dambil'&&SRC.erkek_spor) return pick('erkek_spor',L,2,[0,1,2,1,0,3,3,0][Math.floor(tt*2.2)%8]);
+      if(an==='sinav'&&SRC.erkek_spor) return pick('erkek_spor',L,r===1||r===-3?-1:1,[0,1,2,1][Math.floor(tt*2.6)%4]);
+      if(an==='yumruk'&&SRC.erkek_yum) return pick('erkek_yum',L,r,[1,2,3,4][Math.floor(tt*5)%4]); } }
     if(kind==='erkek'&&q){
       var pun=q.punch||0, atk=isPl?(q.atk||0):0;
       if(pun>0&&SRC.erkek_yum) return pick('erkek_yum',L,r,pun>0.08?2:3);
@@ -118,4 +122,39 @@ if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl) return;
     if(s.sT<=0&&s.L[0]&&peds.indexOf(s.L[0])>=0){ s.sT=5+Math.random()*4; var who=s.L[(Math.random()*s.L.length)|0]; if(who&&!who.say&&G.say) say(who,A[(Math.random()*A.length)|0],2.8); }
     if(s.T<=0){ s.L.forEach(function(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; }); SC.list.splice(i,1); } } });
 G.insanSahne=function(k){ SC.t=0; SC.force=k||'dugun'; };
+
+/* ---------- itfaiye: yanıp hurdaya dönen aracın başına gelir, enkazı söndürür ---------- */
+var ITF={cd:0,list:[],chk:0}, ITF_L=['Çekilin! Geri durun!','Hortumu aç, hortumu!','Kimse yaralı mı?','Bu arabayı kim bu hale getirdi ya?','Söndü, söndü. Dağılın artık.'];
+if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl||!G.vehicles) return; ITF.cd-=dt; ITF.chk-=dt;
+  if(ITF.chk<=0&&ITF.cd<=0&&!G.__inInterior){ ITF.chk=1; for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(!v.dead||v._itf||v.type==='tekne'||v.type==='jetski') continue; if(Math.hypot(v.x-pl.x,v.y-pl.y)>520) continue; v._itf=1; ITF.cd=80; ITF.list.push({v:v,t:7,L:null,T:0}); break; } }
+  for(var j=ITF.list.length-1;j>=0;j--){ var o=ITF.list[j];
+    if(!o.L){ o.t-=dt; if(o.t<=0){ o.L=[]; for(var k=0;k<2;k++){ var a=Math.random()*6.28, p=scenePed(o.v.x+Math.cos(a)*26,o.v.y+Math.sin(a)*26,{hdKind:'itfaiye',male:true,name:'İtfaiyeci'}); p.a=Math.atan2(o.v.y-p.y,o.v.x-p.x); o.L.push(p); } if(G.say) say(o.L[0],'İtfaiye! Çekilin, söndürüyoruz!',2.6); o.T=26; o.sT=3; } continue; }
+    o.T-=dt; o.sT-=dt; if(o.sT<=0){ o.sT=4+Math.random()*3; var w=o.L[(Math.random()*2)|0]; if(w&&G.say&&!w.say) say(w,ITF_L[(Math.random()*ITF_L.length)|0],2.4); }
+    if(Math.random()<dt*18&&G.addPart) addPart(o.v.x+(Math.random()-0.5)*14,o.v.y+(Math.random()-0.5)*10,(Math.random()-0.5)*20,-25-Math.random()*20,0.9,6,'rgba(220,230,240,.55)',8);
+    if(o.T<=0){ o.L.forEach(function(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; }); ITF.list.splice(j,1); } } });
+
+/* ---------- Eşiyok: oyuna ilk girişte karşılayan, oyunu anlatan gizemli adam ---------- */
+var ES_KEY='ys_esiyok_v1', ESF={n:'Eşiyok',col:'#c8b48a',pants:'#2b2b2b',skin:'#e0ac85',hair:'#3a2a1a',style:'short',tc:'#ffd23f',sun:1};
+function esiyokSoyle(){ var ad=(G.plAd&&plAd())||'', A=ad||'yabancı', E=ESF, p=null;
+  try{ var w=G.randomSidewalkPoint?randomSidewalkPoint(pl.x,pl.y,26,60):null; p=scenePed(w?w.x:pl.x+30,w?w.y:pl.y+10,{hdKind:'dedektif',male:true,name:'Eşiyok'}); p.a=Math.atan2(pl.y-p.y,pl.x-p.x); }catch(e){}
+  var hayat=[[E,"Kumarhanede rulet çevirirsin. Kasa hep kazanır derler, sen yine de bir dene bakalım."],
+    [E,"Ezan okununca camiye uğrarsın. Yusuf İmam cemaatle namaz kıldırır; kafan da kalbin de dinlenir."],
+    [E,"Gece Kulüp Martı'da takılırsın. Kapıdaki koruma önce ayakkabına bakar, sonra yüzüne. Sırası önemli."],
+    [E,"Ya da hiçbir şey yapmazsın: sahile inersin, oltayı atarsın, balık tutarsın. O da bir hayat, hem de güzel bir hayat."],
+    [E,"Demir Spor'da PT Burak sana program yazar. Kahvede okey, halı sahada maç, sokakta kestaneci... Say say bitmez."],
+    [E,"Bir de şunu bil: mahalle seni izliyor. İyilik yaparsan itibar kazanırsın, kötülük yaparsan polis yıldızları yanar."],
+    [E,"İnan bana, detaylar hoşuna gidecek. Telefonundaki haritada her yer yazıyor, gerisini sokaklar anlatır. 😉"]];
+  var L=[[E,"Pssst! "+(ad?ad+"! ":"")+"Buraya, buraya bak. Evet sen, şaşkın şaşkın etrafına bakan."],
+    [E,"Ben Eşiyok. Eşim yok, benzerim yok, sana hikâyeyi önceden anlatmak gibi bir huyum da yok. Sadece yol gösteririm."],
+    ['sen',"Sen kimsin ya? Nereden çıktın birden?"],
+    [E,"Her mahallede bir Eşiyok vardır. Herkes tanır, kimse nerede oturduğunu bilmez. Neyse, konumuz ben değilim, sensin "+A+"."],
+    [E,"Bu şehirde senin görevlerin var. Hüseyin Abi seni bekliyor; görevler ondan başlar. Yaptıkça hem şehir değişir hem sen."],
+    [E,"Ama acele yok. Görevlerin dışında burada kocaman bir yaşantın olacak.",{opts:[
+      {t:'Mesela ne yapabilirim?',next:hayat.concat([['sen',"Peki sana nasıl ulaşırım?"],[E,"Ulaşamazsın. Ben seni bulurum. Hadi bakalım, şehir senin "+A+"!"]])},
+      {t:'Tamam tamam, anladım 🙂',next:[[E,"Aceleci. Beğendim. Rulet, cami, kulüp, balık, spor... Hepsi orada duruyor."],[E,"Ben seni bulurum. Şehir senin "+A+"!"]]}]}]];
+  showDialog(L,function(){ try{ localStorage.setItem(ES_KEY,'1'); }catch(e){} if(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; setTimeout(function(){ var i=peds.indexOf(p); if(i>=0&&Math.hypot(p.x-pl.x,p.y-pl.y)>60) peds.splice(i,1); },9000); }
+    if(G.toast) toast('Eşiyok kalabalığa karıştı. Arkasına baktığında çoktan gitmişti...',3.2); }); }
+var ES={t:2.2, done:false}; try{ ES.done=!!localStorage.getItem(ES_KEY); }catch(e){}
+if(G.updHooks) updHooks.push(function(dt){ if(ES.done||!G.started||!G.pl||!G.showDialog) return; if(G.dlg||G.paused||G.__inInterior||pl.veh||G.menuUI) return; ES.t-=dt; if(ES.t>0) return; ES.done=true; esiyokSoyle(); });
+G.esiyok=function(){ esiyokSoyle(); };
 })();

@@ -3,7 +3,7 @@
 // 3) Sokakta hırsızlık: NPC'yi soyan hırsız, "İmdat!" — yardım edersen halk alkışlar, polis gelip hırsızı götürür
 // 4) Balık tutma (tam ekran piksel mini oyun) + kova + satış   5) Arsa al, bahçe kur, ek-sula-topla
 // 6) Deniz kenarındaki bank: "Kalkar mısınız?" → "Huzur."   7) Evcil hayvan sahiplen, evde bırak
-// 8) Cami imamı Yusuf Hoca   9) İhtiyar Heyeti'nin Çınar altı kahvesi (hikâyede Heyet'le tanışınca)
+// 8) Cami imamı Yusuf İmam   9) İhtiyar Heyeti'nin Çınar altı kahvesi (hikâyede Heyet'le tanışınca)
 // Kayıt: localStorage 'ys_yasam2'.
 (function(){
 var G=window, KEY='ys_yasam2';
@@ -301,11 +301,11 @@ hudHooks.push(function(){ /*menuUI: ev içinde de çalışsın*/ var P=Y.pet; if
 
 // ================= 8) CAMİ İMAMI =================
 var IMAM=null;
-G.onBoot.push(function(){ try{ var c=buildings.filter(function(b){ return b._mt||(b.name&&/Cami/.test(b.name)); })[0]; if(!c) return; var f=frontOf(c); IMAM=xp({key:'imam',name:'İmam Yusuf Hoca',col:'#f3efe6',pants:'#3a3540',skin:'#e0ac85',hair:'#f3efe6',style:'kasket',beard:1,tc:'#c8e6c9',x:f.x+18,y:f.y+6}); IMAM.hx=IMAM.x; IMAM.hy=IMAM.y; }catch(e){} });
+G.onBoot.push(function(){ try{ var c=buildings.filter(function(b){ return b._mt||(b.name&&/Cami/.test(b.name)); })[0]; if(!c) return; var f=frontOf(c); IMAM=xp({key:'imam',name:'Yusuf İmam',col:'#f3efe6',pants:'#3a3540',skin:'#e0ac85',hair:'#f3efe6',style:'kasket',beard:1,tc:'#c8e6c9',x:f.x+18,y:f.y+6}); IMAM.hx=IMAM.x; IMAM.hy=IMAM.y; }catch(e){} });
 var IM_L=['Komşusu açken tok yatan bizden değildir, evlat. Yan daireye bir tabak çorba götür.','Cuma vaazı kısa olacak, söz. Geçen sefer de söz vermiştim ama.','Gençlerin telefonu elinden bırakmadığını söylüyorlar. Ben de bıraktım mı? Bırakmadım. Ezan vakitleri uygulaması var.','Kuran kursuna yeni çocuklar geldi. Biri sordu: "Hocam cennette Wi-Fi var mı?" Ne diyeceğimi bilemedim.','Kızma, öfke ateştir. Söndürmezsen önce seni yakar.','Mahallede bir kavga olursa bana getirin. Sözle çözülmeyen kavga azdır.'];
-interactProviders.push(function(){ if(!IMAM||pl.veh||busy()||IMAM.hidden) return null; if(Math.hypot(IMAM.x-pl.x,IMAM.y-pl.y)>40) return null; return {label:'İmam Yusuf Hoca',pri:4.4,x:IMAM.x,y:IMAM.y,fn:imamMenu}; });
+interactProviders.push(function(){ if(!IMAM||pl.veh||busy()||IMAM.hidden) return null; if(Math.hypot(IMAM.x-pl.x,IMAM.y-pl.y)>40) return null; return {label:'Yusuf İmam',pri:4.4,x:IMAM.x,y:IMAM.y,fn:imamMenu}; });
 G.__imamMenu=function(){ imamMenu(); };
-function imamMenu(){ var F={n:'İmam Yusuf Hoca',col:'#f3efe6',skin:'#e0ac85',hair:'#f3efe6',style:'kasket',beard:1,tc:'#c8e6c9'};
+function imamMenu(){ var F={n:'Yusuf İmam',col:'#f3efe6',skin:'#e0ac85',hair:'#f3efe6',style:'kasket',beard:1,tc:'#c8e6c9'};
   var nx=G.ezanNext?ezanNext():null;
   showDialog([[F,'Hoş geldin evlat. '+(nx&&nx.n?'Bir sonraki vakit '+nx.n+', '+(nx.hm||'')+'.':'Ezan vakitleri caminin panosunda.')],[F,pk(IM_L),{opts:[
     {t:'Sadaka kutusuna '+fm(50)+' at',tag:'İtibar ↑',tagc:'#7CFC7C',fn:function(){ if(money<50){ toast('Cebinde 50 yok. Hoca: "Niyetin yeter."',2.4); return; } money-=50; if(G.repChange) repChange(districtAt(pl.x,pl.y),2); toast('Hoca: "Allah kabul etsin. Bir yaşlıya yemek olacak."',2.6); }},

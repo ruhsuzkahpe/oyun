@@ -42,14 +42,15 @@ DEFS.spor={id:'spor',name:'Demir Spor Salonu',icon:'🏋️',col:'#e74c3c',glow:
     S.npcs.push(S.burak);
     S.npcs.push(I.mkNpc({x:95,y:150,col:'#2c3e50',pants:'#333',style:'cap',male:true}),I.mkNpc({x:620,y:110,col:'#8e44ad',pants:'#222',style:'long',hair:'#1b1b1b'}),I.mkNpc({x:530,y:360,col:'#27ae60',pants:'#222',style:'bald',male:true}));
     S.update=function(dt){ S.npcs.forEach(function(n){ if(n!==S.burak&&!n.say&&Math.random()<dt*0.05){ n.say=lafT(n,pk(GYM_NPC)); n.sayT=2.6; } }); if(!S.burak.say&&Math.random()<dt*0.03){ S.burak.say=pk(['Hadi hadi, son iki tekrar!','Sırtını düz tut!','Nefes, nefes!','Güzel! Böyle devam!']); S.burak.sayT=2.4; } };
-    function egz(label,x,y,a,tip,mik,lines,npc,hold,sit){ S.acts.push({label:label,x:x,y:y,r:44,pri:4,fn:function(){ var I2=IN.INT; if(!I2) return;
+    function egz(label,x,y,a,tip,mik,lines,npc,hold,sit,anim){ S.acts.push({label:label,x:x,y:y,r:44,pri:4,fn:function(){ var I2=IN.INT; if(!I2) return;
       if(SP.gun===gun()&&SP.setGun>=9){ toast('Burak: "Bugünlük yeter kral. Kas dinlenirken büyür. Yarın gel."',3); return; }
-      oturStart({x:x,y:y,a:a,dur:9,sit:!!sit,hold:hold||null,lines:lines,npc:npc,doneMsg:'Set bitti',end:function(){ var r=kazan(tip,mik); var lb=tip==='guc'?'Güç':'Kondisyon'; toast(lb+' +'+r.m.toFixed(1)+' ('+seviye(SP[tip])+')'+(r.verim<1?' · yorgunluk: verim düştü':'')+(SP.pt===gun()?' · PT programı ×1.6':''),3); if(G.repChange&&Math.random()<0.2) repChange(districtAt(pl.x,pl.y),0.5); }}); }}); }
+      oturStart({x:x,y:y,a:a,dur:9,sit:!!sit,hold:hold||null,anim:anim||null,lines:lines,npc:npc,doneMsg:'Set bitti',end:function(){ var r=kazan(tip,mik); var lb=tip==='guc'?'Güç':'Kondisyon'; toast(lb+' +'+r.m.toFixed(1)+' ('+seviye(SP[tip])+')'+(r.verim<1?' · yorgunluk: verim düştü':'')+(SP.pt===gun()?' · PT programı ×1.6':''),3); if(G.repChange&&Math.random()<0.2) repChange(districtAt(pl.x,pl.y),0.5); }}); }}); }
     egz('Koşu bandı (kondisyon)',95,110,PI/2,'kond',2.2,['Hhh... hhh...','Bir kilometre daha!','Bacaklar yanıyor!','Kulaklıkta arabesk, adımlar hızlı.'],['Telefona bakma, uçarsın!','Ritmi koru!']);
     egz('Bench press (güç)',300,165,-PI/2,'guc',2.0,['Bir... iki... üç...','Hhhh! Son tekrar!','Göğüs yanıyor!'],['Spot atayım mı?','Kalçanı kaldırma!'],null,true);
-    egz('Dambıl (güç)',640,110,PI/2,'guc',1.6,['Pazı, pazı!','Hadi bir set daha.','Bu dambıl kaç kilo ya?'],['Sallamadan kaldır!','Aynada kendine aşık olma!']);
+    egz('Dambıl (güç)',640,110,PI/2,'guc',1.6,['Pazı, pazı!','Hadi bir set daha.','Bu dambıl kaç kilo ya?'],['Sallamadan kaldır!','Aynada kendine aşık olma!'],null,false,'dambil');
+    egz('Şınav (kondisyon)',470,392,0,'kond',1.5,['Bir... iki... üç...','Göğüs yere değsin!','Kollar titriyor!'],['Belini düz tut!','Kalçan havada kalmasın!'],null,false,'sinav');
     egz('Barfiks (güç + kondisyon)',660,265,-PI/2,'guc',1.4,['Yukarı... yukarı!','Kollar titriyor!','Bir tane daha!'],['Sallanma!','Çeneni bara değdir!']);
-    egz('Kum torbası (güç + kondisyon)',180,345,-PI/2,'kond',1.6,['Pat! Pat! Pat!','Sol, sağ, sol!','Kroşe!'],['Bileğini düz tut!','Ayakların dans etsin!'],'eldiven');
+    egz('Kum torbası (güç + kondisyon)',180,345,-PI/2,'kond',1.6,['Pat! Pat! Pat!','Sol, sağ, sol!','Kroşe!'],['Bileğini düz tut!','Ayakların dans etsin!'],'eldiven',false,'yumruk');
     S.acts.push({label:'PT Burak',r:46,pri:3.8,at:function(){ return S.burak; },fn:function(){ burakMenu(); }});
     S.sub=function(){ return 'Güç '+SP.guc.toFixed(1)+' · Kondisyon '+SP.kond.toFixed(1)+' · '+seviye(Math.max(SP.guc,SP.kond)); };
     return S; }};
