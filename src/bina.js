@@ -34,21 +34,26 @@ function pick(b){ var k=b.kind;
   return KONUT[s%KONUT.length]; }
 function region(nm){ var it=B2&&B2.items[nm]; return it&&it.r['192_2']; }
 function thresh(c){ var g=c.getContext('2d'), d=g.getImageData(0,0,c.width,c.height), p=d.data; for(var i=3;i<p.length;i+=4) p[i]=p[i]>110?255:0; g.putImageData(d,0,0); return c; }
-function build(nm,b){ var r=region(nm); if(!r) return null; var S=PX.S||0.5, it=B2.items[nm], wW=b.w, wH=b.h, tw=(wW+wH)*S, k=tw*2/(r[2]-2);
+var ISO={netkafe:1,plakci:1,tamirci:1,balikci:1,spor:1,kulup:1,veteriner:1,saatkulesi:1,fener:1,heykel:1,halisaha:1};
+/* önden çizilmiş (cepheli) binalar: tabanı yatay olduğu için elmas ayak izine oturtulurken biraz daraltılıp yukarı alınır
+   → çizimin duvarı, yürünebilen kaldırıma taşmaz (binanın "içinden geçiyormuş" gibi görünmez) */
+function build(nm,b){ var r=region(nm); if(!r) return null; var S=PX.S||0.5, it=B2.items[nm], wW=b.w, wH=b.h, fr=ISO[nm]?1:0.9, tw=(wW+wH)*S*fr, k=tw*2/(r[2]-2);
   var fw=wW/(wW+wH), mir=(it.f-0.5)*(fw-0.5)<0; if(Math.abs(fw-0.5)<0.01&&/apt|kosk|konak/.test(nm)) mir=!!(seedOf(b)&2);
   var W2=Math.round(r[2]*k), H2=Math.round(r[3]*k), c2=mk(W2,H2), g=c2.getContext('2d');
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; if(mir){ g.translate(W2,0); g.scale(-1,1); }
-  g.drawImage(A2,r[0],r[1],r[2],r[3],0,0,W2,H2); thresh(c2);
-  var c1=mk(Math.ceil(W2/2),Math.ceil(H2/2)), g1=c1.getContext('2d'); g1.imageSmoothingEnabled=true; g1.imageSmoothingQuality='high'; g1.drawImage(c2,0,0,c1.width,c1.height); thresh(c1);
-  var L2=1*k, bot2=r[5]*k, ox2=Math.round(L2+wH*S*2), oy2=Math.round(bot2-(wW+wH)*S);
+  g.drawImage(A2,r[0],r[1],r[2],r[3],0,0,W2,H2);
+  var c1=mk(Math.ceil(W2/2),Math.ceil(H2/2)), g1=c1.getContext('2d'); g1.imageSmoothingEnabled=true; g1.imageSmoothingQuality='high'; g1.drawImage(c2,0,0,c1.width,c1.height);
+  var L2=1*k-(1-fr)*(wW+wH)*S, d1=((wW+wH)*S/2-Math.max(wW,wH)*S/2)*2, raise=ISO[nm]?0:Math.round(d1*0.55), bot2=r[5]*k, ox2=Math.round(L2+wH*S*2), oy2=Math.round(bot2-(wW+wH)*S+raise);
   return {c:c1,e:null,c2:c2,e2:null,ox:Math.round(ox2/2),oy:Math.round(oy2/2),ox2:ox2,oy2:oy2,hd:nm,_r:r,_k:k,_m:mir}; }
 function emis(s){ if(s.e2||!E2) return; var W2=s.c2.width, H2=s.c2.height, r=s._r, e2=mk(W2,H2), ge=e2.getContext('2d'); ge.imageSmoothingEnabled=true; ge.imageSmoothingQuality='high'; if(s._m){ ge.translate(W2,0); ge.scale(-1,1); }
   ge.drawImage(E2,r[0],r[1],r[2],r[3],0,0,W2,H2); var e1=mk(s.c.width,s.c.height), h1=e1.getContext('2d'); h1.imageSmoothingEnabled=true; h1.drawImage(e2,0,0,e1.width,e1.height); s.e2=e2; s.e=e1; }
-function free(s){ [s.c,s.c2,s.e,s.e2].forEach(function(c){ if(c){ c.width=0; c.height=0; } }); }
+function free(s){ [s.c,s.c2,s.e,s.e2].forEach(function(c){ if(c){ if(c._tc){ c._tc.width=0; c._tc=null; } c.width=0; c.height=0; } }); }
 PX.binaHD=function(b,night){ if(!G.T) return null;
-  if(ok2){ var nm=b._b2||(b._b2=pick(b)||'-'); if(nm!=='-'&&nm!=='_old'){ var key=nm+'|'+b.w+'|'+b.h+'|'+(seedOf(b)&2), s=C2.get(key); if(s){ C2.delete(key); C2.set(key,s); } else { s=build(nm,b); if(s){ C2.set(key,s); if(C2.size>64){ var k0=C2.keys().next().value, o0=C2.get(k0); C2.delete(k0); setTimeout(function(){ free(o0); },3000); } } }
+  if(ok2){ var nm=b._b2||(b._b2=pick(b)||'-'); if(nm!=='-'&&nm!=='_old'){ var key=nm+'|'+b.w+'|'+b.h+'|'+(seedOf(b)&2), s=C2.get(key); if(s){ C2.delete(key); C2.set(key,s); } else { s=build(nm,b); if(s){ C2.set(key,s); if(C2.size>150){ var k0=C2.keys().next().value, o0=C2.get(k0); C2.delete(k0); setTimeout(function(){ free(o0); },3000); } } }
       if(s&&night) emis(s);
       if(s) return night?s:(s.day||(s.day={c:s.c,e:null,c2:s.c2,e2:null,ox:s.ox,oy:s.oy,ox2:s.ox2,oy2:s.oy2,hd:s.hd})); } }
   if(b.w!==2*G.T||b.h!==2*G.T||(b.kind!=='tiled'&&b.kind!=='flat')) return null; return oldHD(b,night); };
+/* ön hazırlık: oyuncunun çevresindeki binaların çizimleri boşta yavaş yavaş hazırlanır (yürürken takılma olmasın) */
+if(G.updHooks) updHooks.push(function(){ if(!ok2||!G.buildings||!G.pl) return; var n=0, t0=performance.now(); for(var i=0;i<buildings.length&&n<3&&performance.now()-t0<4;i++){ var b=buildings[i]; if(Math.abs(b.x-pl.x)>1400||Math.abs(b.y-pl.y)>1400) continue; var nm=b._b2||(b._b2=pick(b)||'-'); if(nm==='-'||nm==='_old') continue; var key=nm+'|'+b.w+'|'+b.h+'|'+(seedOf(b)&2); if(C2.has(key)) continue; var s=build(nm,b); if(s){ C2.set(key,s); n++; } } });
 G.binaHD={ ok:function(){ return ok2; }, dbg:function(){ var m={}; (G.buildings||[]).forEach(function(b){ var n=b._b2||'?'; m[n]=(m[n]||0)+1; }); return {ok:ok2,cache:C2.size,use:m}; } };
 })();
