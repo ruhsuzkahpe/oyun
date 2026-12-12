@@ -39,6 +39,7 @@ PX.drawGPSPx=function(P,ax){ if(!P||P.length<2) return; ax.save(); ax.setTransfo
 // ---------- toplanabilirler ----------
 function shadow(c,u,v,w){ c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(u-w,v,w*2,2); c.fillRect(u-w+1,v-1,w*2-2,4); }
 PX.drawPickupPx=function(p,c){ if(!p.active) return; var u=PX.ax(p.x,p.y), v=PX.ay(p.x,p.y), b=Math.round(Math.sin(G.time*3+p.x)*1.5), y=v-6+b;
+  if((p.t==='cash'||p.t==='hp')&&PX.fxOk&&PX.fxOk()){ c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(u-4,v,9,2); PX.fx(p.t==='cash'?'para':'kalp',0,p.x,p.y,4+b*0.5,0.55,1,false); return; }
   c.save(); c.setTransform(1,0,0,1,0,0); shadow(c,u,v,5);
   if(p.t==='hp'){ // ilk yardım çantası
     c.fillStyle='#1b1a22'; c.fillRect(u-6,y-5,12,10); c.fillStyle='#f4f1ea'; c.fillRect(u-5,y-4,10,8); c.fillStyle='#cfc8bb'; c.fillRect(u-5,y+2,10,2); c.fillStyle='#d6283a'; c.fillRect(u-1,y-3,2,6); c.fillRect(u-3,y-1,6,2); c.fillStyle='#1b1a22'; c.fillRect(u-2,y-7,4,2); }

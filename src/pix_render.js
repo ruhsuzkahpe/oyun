@@ -109,7 +109,8 @@ function sortItems(){ var a=items, n=NI; // eklemeli sıralama (çoğu kare nere
   for(var i=1;i<n;i++){ var x=a[i], j=i-1; while(j>=0&&a[j].k>x.k){ a[j+1]=a[j]; j--; } a[j+1]=x; } }
 // ---- yağmur / kar parçacıkları (sanat pikseli) ----
 var drops=[], splash=[]; function weatherPx(dt){ var rain=G.weather?weather.rain:0, sn=PX.snowFall||0, area=aw*ah/1000, n=Math.floor(rain*area*3.2+sn*area*1.0); while(drops.length<n) drops.push({x:Math.random()*aw,y:Math.random()*ah,s:Math.random()}); if(drops.length>n) drops.length=n;
-  if(!n) return; ax.globalCompositeOperation='source-over'; var snowy=sn>rain, i, d;
+  if(!n) return; if(PX.fxHava&&PX.fxHava()) return; /* hava efektleri fx.js'de, her şeyin üstünde çiziliyor */
+ax.globalCompositeOperation='source-over'; var snowy=sn>rain, i, d;
   /* toplu çizim: her renk için tek yol (yüzlerce fillRect yerine 3 fill) */
   if(snowy){ var P0=new Path2D(), P1=new Path2D(), P2=new Path2D(); for(i=0;i<drops.length;i++){ d=drops[i]; d.y+=(12+d.s*14)*dt; d.x+=Math.sin(G.time*1.3+d.s*9)*7*dt-5*dt; var x=Math.round(d.x), y=Math.round(d.y), bs=d.s>0.72?2:1;
       P0.rect(x+1,y+1,bs,bs); (d.s<0.3?P1:P2).rect(x,y,bs,bs);
@@ -228,6 +229,7 @@ PX.renderWorld=function(){
   // ---- ana tuvalde (tam çözünürlük): balonlar, yüzen yazılar, ok, araç halkası ----
   if(SUBP){ cam.x=ocx; cam.y=ocy; } /* balon/ok/yazılar kaydırılmış dünyayla aynı (kesirli) kamerayı kullanır */
   worldXf(cam.zoom,0,0); G._isoW=true;
+  if(PX.fxFlush){ try{ PX.fxFlush(ctx,K,RS,w2s); }catch(e){} ctx.globalAlpha=1; worldXf(cam.zoom,0,0); }
   for(i=0;i<floats.length;i++){ var f=floats[i]; ctx.globalAlpha=Math.max(0,Math.min(1,1.5-f.t)); var fp=w2s(f.x,f.y); ctx.setTransform(RS,0,0,RS,0,0); pxText(f.txt,fp[0],fp[1]-28-f.t*30,f.col); } ctx.globalAlpha=1; PX.K=K;
   if(PX.labelHooks) for(i=0;i<PX.labelHooks.length;i++){ ctx.setTransform(RS,0,0,RS,0,0); try{ PX.labelHooks[i](vis); }catch(e){} } worldXf(cam.zoom,0,0);
   if(mission&&!pl.dead){ var md=dist(pl.x,pl.y,mission.tx,mission.ty); if(md>mission.rad+90) drawGuideArrow(mission.tx,mission.ty,mission.kind==='taksi'?'#ffd23f':'#ff7a3c'); }
@@ -317,7 +319,7 @@ function drawItem(it,night){ var o=it.o, u, v, sp;
     if(it.fade){ var hc=holed(sp.c,FPX-u,FPY-v); ax.drawImage(hc,u,v); hcut(hc,u,v); if(night){ ecut(hc,u,v); lcut(hc,u,v); if(sp.e) eemit(sp.e,u,v); } return; } ax.drawImage(sp.c,u,v); if(night) lcut(sp.c,u,v); if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night);
     hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
   case 'tree': if(PX.esya){ var tn=PX.agacAd(o.o), ts=tn&&PX.esya(tn); if(ts){ drawEsya(ts,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.treeSprite(o.o); u=Math.round(AXf(o.x,o.y))-18; v=Math.round(AYf(o.x,o.y))-48; ax.drawImage(sp,u,v); ecut2(night,sp,u,v); return;
-  case 'lamp': if(PX.esya){ var ls=PX.esya('lamba_klasik'); if(ls){ drawEsya(ls,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.lampSprite(); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); eemit(sp.e,u,v); } return;
+  case 'lamp': if(PX.esya){ var ls=(PX.yilbasi&&PX.yilbasi()&&PX.etk&&((Math.round(o.x/48)+Math.round(o.y/48))%2===0)&&PX.etk('lamba_sarmasik'))||PX.esya('lamba_klasik'); if(ls){ drawEsya(ls,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.lampSprite(); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); eemit(sp.e,u,v); } return;
   case 'prop': if(PX.esyaProp){ var pn=PX.esyaProp(o.k,o.x,o.y), ps=pn&&PX.esya(pn); if(ps){ drawEsya(ps,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.propSprite(o.k); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
   case 'p': case 'pl': var q=o; if(it.t==='pl'){ q=plPed(); } var lk=PX.pedLook(q), fc=pedFacing(q.a||0), mv=it.t==='pl'?pl._moving:(q.state==='walk'||q.state==='flee'||q.state==='run'||(q.vx||q.vy)), fr=mv?(Math.floor((q.ph!==undefined?q.ph:(G.time*8+(q.id||0)*7))*1.0)%4+4)%4:0;
     if(it.t==='pl') fr=pl._moving?(Math.floor(pl.walk*0.8)%4+4)%4:0;

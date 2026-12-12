@@ -120,18 +120,18 @@ function startScene(force){ if(!G.randomSidewalkPoint||!G.makePed||!G.peds) retu
   if(kind==='dugun'){ L.push(scenePed(x,y,{hdKind:'gelin',male:false,a:Math.PI/2,name:'Gelin'})); L.push(scenePed(x+14,y+2,{hdKind:'damat',male:true,a:Math.PI/2,name:'Damat'}));
     L.push(scenePed(x+7,y+34,{male:Math.random()<0.5,a:-Math.PI/2,name:'Fotoğrafçı'})); L.push(scenePed(x-16,y+16,{male:false,age:'yasli',a:0})); }
   else { L.push(scenePed(x,y,{hdKind:'sunnet',male:true,kid:true,a:Math.PI/2,name:'Sünnet çocuğu'})); L.push(scenePed(x-14,y-2,{male:true,a:Math.PI/2})); L.push(scenePed(x+14,y-2,{male:false,a:Math.PI/2})); }
-  SC.list.push({k:kind,L:L,T:100,sT:2}); }
+  var key='sc'+Math.random(); SC.list.push({k:kind,L:L,T:100,sT:2,key:key}); if(G.sahneDugun) try{ sahneDugun(key,x,y,kind); }catch(e){} }
 if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl) return;
   if(!pl.veh&&!G.__inInterior){ SC.t-=dt; if(SC.t<=0){ SC.t=260+Math.random()*240; if(SC.list.length<1) startScene(SC.force); SC.force=null; } }
   for(var i=SC.list.length-1;i>=0;i--){ var s=SC.list[i], A=s.k==='dugun'?DUGUN:SUNNET; s.T-=dt; s.sT-=dt;
     if(s.sT<=0&&s.L[0]&&peds.indexOf(s.L[0])>=0){ s.sT=5+Math.random()*4; var who=s.L[(Math.random()*s.L.length)|0]; if(who&&!who.say&&G.say) say(who,A[(Math.random()*A.length)|0],2.8); }
-    if(s.T<=0){ s.L.forEach(function(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; }); SC.list.splice(i,1); } } });
+    if(s.T<=0){ s.L.forEach(function(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; }); if(s.key&&G.sahneProp) sahneProp.clear(s.key); SC.list.splice(i,1); } } });
 G.insanSahne=function(k){ SC.t=0; SC.force=k||'dugun'; };
 
 /* ---------- itfaiye: yanıp hurdaya dönen aracın başına gelir, enkazı söndürür ---------- */
 var ITF={cd:0,list:[],chk:0}, ITF_L=['Çekilin! Geri durun!','Hortumu aç, hortumu!','Kimse yaralı mı?','Bu arabayı kim bu hale getirdi ya?','Söndü, söndü. Dağılın artık.'];
 if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl||!G.vehicles) return; ITF.cd-=dt; ITF.chk-=dt;
-  if(ITF.chk<=0&&ITF.cd<=0&&!G.__inInterior){ ITF.chk=1; for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(!v.dead||v._itf||v.type==='tekne'||v.type==='jetski') continue; if(Math.hypot(v.x-pl.x,v.y-pl.y)>520) continue; v._itf=1; ITF.cd=80; ITF.list.push({v:v,t:7,L:null,T:0}); break; } }
+  if(ITF.chk<=0&&ITF.cd<=0&&!G.__inInterior){ ITF.chk=1; for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(!v.dead||v._itf||v.type==='tekne'||v.type==='jetski') continue; if(Math.hypot(v.x-pl.x,v.y-pl.y)>520) continue; v._itf=1; ITF.cd=80; ITF.list.push({v:v,t:7,L:null,T:0}); if(G.sahneItfaiye) try{ sahneItfaiye('itf'+Math.random(),v); }catch(e){} break; } }
   for(var j=ITF.list.length-1;j>=0;j--){ var o=ITF.list[j];
     if(!o.L){ o.t-=dt; if(o.t<=0){ o.L=[]; for(var k=0;k<2;k++){ var a=Math.random()*6.28, p=scenePed(o.v.x+Math.cos(a)*26,o.v.y+Math.sin(a)*26,{hdKind:'itfaiye',male:true,name:'İtfaiyeci'}); p.a=Math.atan2(o.v.y-p.y,o.v.x-p.x); o.L.push(p); } if(G.say) say(o.L[0],'İtfaiye! Çekilin, söndürüyoruz!',2.6); o.T=26; o.sT=3; } continue; }
     o.T-=dt; o.sT-=dt; if(o.sT<=0){ o.sT=4+Math.random()*3; var w=o.L[(Math.random()*2)|0]; if(w&&G.say&&!w.say) say(w,ITF_L[(Math.random()*ITF_L.length)|0],2.4); }

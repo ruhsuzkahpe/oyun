@@ -45,6 +45,11 @@ worldTopHooks.push(function(vis){
 });
 (window.postLightHooks=window.postLightHooks||[]).push(function(vis){ var i,p; if(!flameSpr) mkFireSprites();
   // alevler (ışık haritasından SONRA: kendi ışığını yayar, gece kararmaz)
+  if(window.PX&&PX.fxOk&&PX.fxOk()){ /* el çizimi alev / patlama kareleri */
+    for(i=0;i<vehicles.length;i++){ var fv=vehicles[i], fb=fv.burning>0, fw2=fv.dead&&(fv.wreckFire||0)>0; if((!fb&&!fw2)||!vis(fv.x-60,fv.y-60,120,120)) continue;
+      var fn=fb?3:2, fc=cos(fv.a), fs=sin(fv.a); for(var fk=0;fk<fn;fk++){ var fu=(hash2(fk,3)-0.5)*fv.L*0.55, fw=(hash2(fk,7)-0.5)*fv.Wd*0.5; PX.fx('ates',Math.floor(time*11+fk*1.7),fv.x+fc*fu-fs*fw,fv.y+fs*fu+fc*fw,3,(fb?0.85:0.55)*(0.85+0.3*hash2(fk,9)),1,false); } }
+    for(i=0;i<FX.booms.length;i++){ var fbm=FX.booms[i]; if(!vis(fbm.x-200,fbm.y-200,400,400)) continue; var nf=PX.fxN('patlama'), fi=Math.min(nf-1,Math.floor(fbm.t/1.1*nf)); PX.fx('patlama',fi,fbm.x,fbm.y,26,1,fi>4?Math.max(0,1-(fbm.t-0.8)/0.3):1,false,1); }
+    return; }
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for(i=0;i<vehicles.length;i++){ var v=vehicles[i]; var burn=v.burning>0, wreck=v.dead&&(v.wreckFire||0)>0; if((!burn&&!wreck)||!vis(v.x-60,v.y-60,120,120)) continue;
     var n=burn?8:4, sc=burn?1:0.6, c=cos(v.a), s=sin(v.a);
@@ -62,6 +67,7 @@ worldTopHooks.push(function(vis){
 });
 worldTopHooks.push(function(vis){ var i,p;
   // duman (normal karışım)
+  if(window.PX&&PX.fxOk&&PX.fxOk()){ for(i=0;i<FX.smoke.length;i++){ var fsm=FX.smoke[i]; if(!vis(fsm.x-80,fsm.y-80,160,160)) continue; var fa=clamp(min(fsm.t*3,1-(fsm.t/fsm.life)),0,1)*0.8*fsm.dark; PX.fx('duman',Math.floor(fsm.t/fsm.life*4),fsm.x,fsm.y,fsm.h*0.5,fsm.r/40,fa,false,1); } return; }
   for(i=0;i<FX.smoke.length;i++){ var sm=FX.smoke[i]; if(!vis(sm.x-80,sm.y-80,160,160)) continue; var a3=clamp(min(sm.t*3,1-(sm.t/sm.life)),0,1)*0.7*sm.dark; p=proj(sm.x,sm.y,sm.h); ctx.globalAlpha=a3; ctx.drawImage(puffSpr,p[0]-sm.r,p[1]-sm.r,sm.r*2,sm.r*2); } ctx.globalAlpha=1;
 });
 (window.extraLightHooks=window.extraLightHooks||[]).push(function(l,S,z){ var i,s,r;
