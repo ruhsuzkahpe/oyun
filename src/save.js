@@ -67,6 +67,7 @@ function settingsAdv(){ var it=[
   {t:'Saat: '+(realClockOn()?'Gerçek İstanbul saati':'Hızlı oyun saati'),d:'Gerçek: gündüz/gece ve ezan gerçek saate uyar. Hızlı: 1 sn = 1 oyun dakikası',fn:function(){ settings.gercekSaat=!realClockOn(); saveSettings(); }},
   {t:'Titreşim: '+(settings.titresim===false?'Kapalı':'Açık'),d:'Vuruş/çarpma titreşimi (Android)',fn:function(){ settings.titresim=settings.titresim===false; saveSettings(); }},
   {t:'Netlik (HD katman): '+(settings.hdKatman===false?'Kapalı':'Açık'),d:'Karakter ve araçlar 2 kat net çizilir. Telefon zorlanırsa kapat',fn:function(){ settings.hdKatman=settings.hdKatman===false?true:false; saveSettings(); }},
+  {t:'Bina/zemin çizimi: '+(settings.eskiBina?'Eski (sade)':'Yeni (el çizimi)'),d:'Yeni el çizimi bina ve zemin ya da eskiler',fn:function(){ settings.eskiBina=!settings.eskiBina; settings.eskiZemin=settings.eskiBina; saveSettings(); if(PX.clearChunks) PX.clearChunks(); }},
   {t:'Araç çizimi: '+(settings.eskiArac?'Eski (sade)':'Yeni (HD)'),d:'Yeni el çizimi araçlar ya da eski sade araçlar',fn:function(){ settings.eskiArac=!settings.eskiArac; saveSettings(); }},
   {t:'Karakter çizimi: '+(settings.eskiKarakter?'Eski (sade)':'Yeni (HD)'),d:'Yeni el çizimi karakterler ya da eski sade karakterler',fn:function(){ settings.eskiKarakter=!settings.eskiKarakter; saveSettings(); }},
   {t:'Ayak sesi: '+(settings.adimSesi===true?'Açık':'Kapalı'),d:'Yürürken ve koşarken adım sesi',fn:function(){ settings.adimSesi=settings.adimSesi===true?false:true; saveSettings(); }},

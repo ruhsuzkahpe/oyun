@@ -91,8 +91,8 @@ var BQ=new Map(), BQmax=460, bBudget=0;
 /* PX.decoKey(b) → takvim süsleri (yılbaşı ışıkları, mahya, bayrak...) için ek anahtar; PX.decorate(b,mode,sp,key) sprite'ı süsler */
 var _bm=0, _bx='', fT0=0, bFirst=false, genEMA=4;
 function bkey(b,night){ _bm=(night?1:0)|(PX.snowK>0.3?2:0); _bx=PX.decoKey?PX.decoKey(b):''; return 'm'+_bm+(b.kind==='stadium'&&G.AN&&AN.match&&AN.match.ph>=0&&AN.match.ph<=2?'c':'')+_bx; }
-function bHas(b,night){ var e=b._pxs; return !!(e&&e[bkey(b,night)]); }
-function bSprite(b,night){ var k=bkey(b,night), mode=_bm, xk=_bx, e=b._pxs||(b._pxs={}); if(e[k]){ BQ.delete(b); BQ.set(b,1); return e[k]; }
+function bHas(b,night){ if(PX.binaHD&&PX.binaHD(b,night)) return true; var e=b._pxs; return !!(e&&e[bkey(b,night)]); }
+function bSprite(b,night){ var hd=PX.binaHD&&PX.binaHD(b,night); if(hd) return hd; var k=bkey(b,night), mode=_bm, xk=_bx, e=b._pxs||(b._pxs={}); if(e[k]){ BQ.delete(b); BQ.set(b,1); return e[k]; }
   /* bütçe: kare başına en çok 1 bina (ilk karelerde 40) ve karenin ilk 10 ms'si geçtiyse bu kareye bina üretme; sprite yoksa başka modun sprite'ı ya da yer tutucu */
   var _now=performance.now(); if(bBudget<=0||(!bFirst&&(_now-fT0>(isTouch?6:10)||(isTouch&&genEMA>5))&&!(b._miss&&_now-b._miss>1200))){ if(!b._miss) b._miss=_now; return e['m'+mode]||e.m0||e.m1||e.m2||e.m3||null; } b._miss=0; bBudget--; var _gt=performance.now(); e[k]=PX.buildBuilding(b,mode); if(xk&&PX.decorate){ try{ e[k]=PX.decorate(b,mode,e[k],xk)||e[k]; }catch(er){} } genEMA=genEMA*0.8+(performance.now()-_gt)*0.2; for(var kk in e) if(kk!==k) delete e[kk]; BQ.delete(b); BQ.set(b,1);
   while(BQ.size>BQmax){ var o=BQ.keys().next().value; BQ.delete(o); if(o._pxs){ o._pxs=null; } } return e[k]; }
