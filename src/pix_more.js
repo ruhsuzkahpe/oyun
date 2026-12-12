@@ -94,7 +94,13 @@ function boatSprite(kind,dir,night){ var key=kind+dir+(night?1:0); if(BC[key]) r
   } else { var cx0=dir>0?6:10; bx(cx0,2,dz,12,b-4,5,C('#e4e6e2'),W,Wr,C('#7d8185')); for(i=cx0+2;i<cx0+11;i+=3){ P(i,b-2,dz+2,C('#3a6ea8')); E(i,b-2,dz+2,C('#ffd98a')); } bx(cx0+3,3,dz+5,4,b-6,4,C('#ddd'),C('#cfd3cf'),C('#aaa')); P(cx0+4,3,dz+12,C('#d23a3a')); for(i=0;i<4;i++) P(cx0+4,4,dz+8+i,C('#888')); }
   pb.outline(0.45); var o={c:pb.canvas(),e:em.canvas(),ox:ox,oy:oy,L:a/S,Wd:b/S}; BC[key]=o; return o; }
 function boatKind(o){ if(!o._pk){ var i=boats.indexOf(o); o._pk=(o.big||i===3||i===5)?'vapur':'tekne'; if(o._pk==='vapur'&&Math.abs(o.vx)<22) o.vx=(o.vx<0?-1:1)*24; } return o._pk; }
-PX.drawBoat=function(o,ax,ex,AXf,AYf,night){ var dir=o.vx<0?-1:1, sp=boatSprite(boatKind(o),dir,night), u=Math.round(AXf(o.x-sp.L/2,o.y-sp.Wd/2))-sp.ox, v=Math.round(AYf(o.x-sp.L/2,o.y-sp.Wd/2))-sp.oy;
+PX.drawBoat=function(o,ax,ex,AXf,AYf,night){ var dir=o.vx<0?-1:1, bk=boatKind(o), hs=PX.aracOzel&&PX.aracOzel(bk==='vapur'?'_vapur':'tekne',dir>0?0:Math.PI,false);
+  if(hs){ var bu=Math.round(AXf(o.x,o.y)), bv=Math.round(AYf(o.x,o.y))+Math.round(Math.sin(G.time*1.6+o.x*0.01)*0.6), u0=bu-hs.ox, v0=bv-hs.oy; ax.drawImage(hs.c,u0,v0);
+    if(hs.c2) PX.hdPut(hs.c2,bu*2-hs.ox2,bv*2-hs.oy2,u0,v0,hs.c.width,hs.c.height);
+    if(night){ ex.globalCompositeOperation='destination-out'; ex.drawImage(hs.c,u0,v0); ex.globalCompositeOperation='source-over'; if(hs.e) ex.drawImage(hs.e,u0,v0); }
+    if(bk==='vapur'){ var fu=bu-dir*6, fv=v0+8; for(var k=0;k<6;k++){ var t=((G.time*0.5+k/6)%1); ax.fillStyle='rgba('+(night?'90,90,100,':'200,200,205,')+(0.6*(1-t)).toFixed(2)+')'; var r2=1+Math.round(t*3); ax.fillRect(Math.round(fu-dir*t*14-t*6)-r2,Math.round(fv-t*16)-r2,r2*2,r2*2); } }
+    return; }
+  var sp=boatSprite(bk,dir,night), u=Math.round(AXf(o.x-sp.L/2,o.y-sp.Wd/2))-sp.ox, v=Math.round(AYf(o.x-sp.L/2,o.y-sp.Wd/2))-sp.oy;
   var bob=Math.round(Math.sin(G.time*1.6+o.x*0.01)*0.6); v+=bob; ax.drawImage(sp.c,u,v);
   if(night){ ex.globalCompositeOperation='destination-out'; ex.drawImage(sp.c,u,v); ex.globalCompositeOperation='source-over'; ex.drawImage(sp.e,u,v); }
   if(sp.L>80){ // baca dumanı

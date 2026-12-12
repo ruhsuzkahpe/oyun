@@ -45,11 +45,16 @@ function busted(){ var fine=min(money,floor(money*0.1)+50); money-=fine; heat=0;
 worldTopHooks.push(function(vis){
   if(heli){ var sx=heli.sx, sy=heli.sy; ctx.fillStyle=heli.seen?'rgba(255,250,200,.18)':'rgba(255,250,200,.1)'; ctx.beginPath(); ctx.arc(sx,sy,120,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(255,250,200,.35)'; ctx.lineWidth=2; ctx.stroke();
     // gölge
-    ctx.save(); ctx.translate(heli.x+60,heli.y+70); ctx.rotate(atan2(heli.vy,heli.vx)); ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0,0,26,12,0,0,TAU); ctx.fill(); ctx.fillRect(-52,-3,30,6); ctx.restore();
-    ctx.save(); ctx.translate(heli.x,heli.y); ctx.rotate(atan2(heli.vy,heli.vx)); ctx.scale(1.4,1.4);
+    if(!(window.PX&&PX.isOn&&PX.aracOzel&&PX.aracOzel('_heli',0))){ ctx.save(); ctx.translate(heli.x+60,heli.y+70); ctx.rotate(atan2(heli.vy,heli.vx)); ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0,0,26,12,0,0,TAU); ctx.fill(); ctx.fillRect(-52,-3,30,6); ctx.restore(); }
+    var hs=window.PX&&PX.isOn&&PX.aracOzel&&PX.aracOzel('_heli',atan2(heli.vy,heli.vx),(floor(time*14)%2)===1);
+    if(hs){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); var hu=Math.round(PX.ax(heli.x,heli.y)), hv=Math.round(PX.ay(heli.x,heli.y))-46+Math.round(Math.sin(time*2)*1.5);
+      ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(hu,hv+46,hs.c.width*0.32,hs.c.width*0.12,0,0,TAU); ctx.fill();
+      ctx.drawImage(hs.c,hu-hs.ox,hv-hs.oy); if(hs.c2) PX.hdPut(hs.c2,hu*2-hs.ox2,hv*2-hs.oy2,hu-hs.ox,hv-hs.oy,hs.c.width,hs.c.height);
+      var bl=(floor(time*6)%2); ctx.fillStyle=bl?'#ff3030':'#3a7bff'; ctx.fillRect(hu-1,hv-hs.oy+4,2,2); ctx.restore(); }
+    else { ctx.save(); ctx.translate(heli.x,heli.y); ctx.rotate(atan2(heli.vy,heli.vx)); ctx.scale(1.4,1.4);
     ctx.fillStyle='#1f3a6e'; ctx.fillRect(-40,-2.5,26,5); ctx.fillRect(-42,-7,5,14); ctx.fillStyle='#24407a'; ctx.beginPath(); ctx.ellipse(0,0,20,11,0,0,TAU); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillRect(-12,-11,10,22); ctx.fillStyle='#8fd3ff'; ctx.beginPath(); ctx.ellipse(11,0,8,8,0,-PI/2,PI/2); ctx.fill();
     ctx.fillStyle=(floor(time*6)%2)?'#ff3030':'#3a7bff'; ctx.beginPath(); ctx.arc(-4,0,2.2,0,TAU); ctx.fill();
-    ctx.rotate(heli.rot); ctx.strokeStyle='rgba(30,30,30,.55)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-34,0); ctx.lineTo(34,0); ctx.moveTo(0,-34); ctx.lineTo(0,34); ctx.stroke(); ctx.restore(); }
+    ctx.rotate(heli.rot); ctx.strokeStyle='rgba(30,30,30,.55)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-34,0); ctx.lineTo(34,0); ctx.moveTo(0,-34); ctx.lineTo(0,34); ctx.stroke(); ctx.restore(); } }
   for(var i=0;i<roadblocks.length;i++){ var R=roadblocks[i]; if(!vis(R.x-80,R.y-80,160,160)) continue; for(var k=0;k<3;k++){ var bx=R.x-20+k*20, by=R.y; ctx.fillStyle=k%2?'#fff':'#e74c3c'; ctx.beginPath(); ctx.moveTo(bx,by-6); ctx.lineTo(bx+5,by+5); ctx.lineTo(bx-5,by+5); ctx.fill(); } }
 });
 hudHooks.push(function(){ if(bustT>0.2){ ctx.fillStyle='rgba(0,0,0,.6)'; rr(ctx,W/2-90,H*0.62,180,26,13); ctx.fill(); ctx.fillStyle='#3a7bff'; rr(ctx,W/2-86,H*0.62+4,172*min(1,bustT/DENGE.kelepce),18,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('Kelepçeleniyorsun! Kaç!',W/2,H*0.62+13); } });

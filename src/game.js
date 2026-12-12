@@ -1421,7 +1421,7 @@ function frame(ts){
     else { window.__interp60=false;
     var nst=Math.max(1,Math.ceil(dd/0.0345)), sdt=dd/nst; FIXDT=sdt; fixAcc=0;
     for(var si=0;si<nst;si++){ try{ update(sdt); }catch(e){ ysErr(e,'update'); break; } } window.renderAlpha=0; } }
-  var _tU=performance.now(); try{ render(); if(resumeT>0) drawResume(); window._rErrN=0; }catch(e){ window._rErrN=(window._rErrN||0)+1; if(window.ISO&&window._rErrN>=3&&window.PX&&PX.isOn&&!PX.broken){ PX.broken=true; try{ toast('Görüntü hatası: sade izometrik görünüme geçildi.',3.5); }catch(_){} } if(window._rErrN===60) ysErr({message:'Çizim sürekli hata veriyor: '+(e&&e.message),stack:e&&e.stack},'render-kalıcı'); ysErr(e,'render'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }catch(_){} }
+  var _tU=performance.now(); try{ render(); if(resumeT>0) drawResume(); window._rErrN=0; }catch(e){ window._rErrN=(window._rErrN||0)+1; if(window._rErrN===60) ysErr({message:'Çizim sürekli hata veriyor: '+(e&&e.message),stack:e&&e.stack},'render-kalıcı'); ysErr(e,'render'); try{ ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }catch(_){} }
   if(window.settings&&settings.perfHUD) try{ perfHUD(); }catch(_){}
   var _tE=performance.now(), cost=_tE-t0; if(cost<200) costEMA=costEMA*0.95+cost*0.05; perfRec(_tU-t0,_tE-_tU,dt); window.fxBudget=costEMA<11&&!window.fpsLow;
   // gerçek kare aralığı (raster GPU'da olduğu için JS maliyeti yetmez); 30 Hz kilidini (iOS düşük güç) yanlış okuma
