@@ -5,7 +5,7 @@ fs.rmSync(D,{recursive:true,force:true}); fs.mkdirSync(D,{recursive:true});
 const html=fs.readFileSync(path.join(S,'index.html'),'utf8');
 const files=['index.html',...[...html.matchAll(/<script src="([^"?]+)/g)].map(m=>m[1])];
 const walk=d=>fs.existsSync(path.join(S,d))?fs.readdirSync(path.join(S,d),{recursive:true}).map(f=>path.posix.join(d,String(f).split(path.sep).join('/'))).filter(f=>fs.statSync(path.join(S,f)).isFile()):[];
-for(const f of ['manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',...walk('fonts'),...walk('ses')]) if(fs.existsSync(path.join(S,f))&&!files.includes(f)) files.push(f);
+for(const f of ['manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',...walk('fonts'),...walk('ses'),...walk('gorsel')]) if(fs.existsSync(path.join(S,f))&&!files.includes(f)) files.push(f);
 // Gerçek ezan sesi: Wikimedia Commons "Beautiful adhan.ogg" (CC0). Yayın sırasında indirilip m4a'ya çevrilir.
 // Alınamazsa oyun kendi sentez ezanına düşer; yayın asla bu yüzden bozulmaz.
 if(!files.includes('ses/ezan.m4a')){
