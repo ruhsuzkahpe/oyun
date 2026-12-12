@@ -20,22 +20,23 @@ function wrapPt(k,pick,h){ var old=IK[k]; if(!old) return; IK[k]=function(c,e,o)
     else if(/kebap|lokanta|pastane|balikci/.test(r)) n='masa_ortu'; else if(/ev|daire|villa/.test(r)) n='yemek_masasi'; else n='masa_ortu';
     if(put(c,spr(n,Math.round(X(w)*1.15)),X(o.x),Y(o.y+d/2))) return; old(c,e,o); }; })();
 (function(){ var old=IK.chairs; IK.chairs=function(c,e,o){ var s=spr(room()==='kahve'?'hasir_tabure':'sandalye1',0,room()==='kahve'?13:20); if(!s){ old(c,e,o); return; } for(var i=0;i<o.n;i++) put(c,s,X(o.x+i*(o.dx||16)),Y(o.y)); }; })();
-wrapPt('stool',function(){ return room()==='kahve'?'hasir_tabure2':'tabure_bar'; },13);
-wrapBox('sofa',function(){ var r=room(); return r==='berber'?'deri_kanepe':r==='kulup'?'kose_koltuk':/villa/.test(r)?'klasik_kanepe':'kanepe'; });
+wrapPt('stool',function(){ return room()==='kahve'?'hasir_tabure3':'bar_tabure2'; },function(){ return room()==='kahve'?13:17; });
+wrapBox('sofa',function(){ var r=room(); return r==='berber'?'deri_kanepe':r==='kulup'?'kose_koltuk':r==='kumar'?'chester':/villa/.test(r)?'klasik_kanepe':'kanepe'; });
 wrapPt('plant',function(o){ return ((Math.round(o.x)+Math.round(o.y))%2)?'monstera':'saksi_bitki'; },20);
 wrapBox('fridge',function(){ return 'icecek_dolabi'; });
 wrapPt('bigtv',function(){ return 'tv_duvar'; },20);
 wrapPt('barber',function(){ return 'berber_koltuk'; },24);
 wrapPt('pole',function(){ return 'berber_diregi'; },24);
 wrapBox('bed',function(){ var r=room(); return r==='hastane'?'hasta_yatagi':r==='siginak'?'sefil_yatak':'yatak_cift'; });
-wrapBox('bench',function(){ var r=room(); return r==='spor'?'bench_press':'bank_ahsap'; });
+wrapBox('bench',function(){ var r=room(); return r==='spor'?'bench2':'bank_ahsap'; });
 wrapBox('cell',function(){ return 'parmaklik'; });
 wrapBox('desk',function(o){ var r=room(); return r==='hastane'?'resepsiyon':r==='tamirci'?'tezgah_mengene':(o.mon?null:'masa_sorgu'); });
 wrapBox('locker',function(){ var r=room(); return r==='karakol'?'dosya_dolabi':'dolap_gri'; });
-wrapBox('rulet',function(){ return 'rulet_masa'; });
-wrapBox('bj',function(){ return 'blackjack'; });
-wrapBox('poker',function(){ return 'blackjack'; });
-wrapBox('dj',function(){ return 'dj_kabin'; });
+wrapBox('rulet',function(){ return 'rulet2'; });
+wrapBox('bj',function(){ return 'blackjack2'; });
+wrapBox('poker',function(){ return 'poker2'; });
+wrapBox('slot',function(){ return 'slot2'; });
+wrapBox('dj',function(){ return 'dj2'; });
 wrapBox('lift',function(){ return 'lift'; });
 wrapPt('tires',function(){ return 'lastik_yigin'; },22);
 wrapPt('drum',function(){ return room()==='tamirci'?'yag_bidonu':null; },22);
@@ -55,8 +56,15 @@ var DEC={ cami:[['mihrap',.5,.04,0,46],['minber',.64,.08,0,48],['avize_cami',.35
   halisaha:[['yedek_kulube',.5,.04,40,0],['cay_ocagi',.92,.08,34,0]],
   plakci:[['gazete_stand',.92,.1,0,20],['lambader',.06,.1,0,26]],
   pastane:[['icecek_dolabi',.95,.08,0,32],['saksi_bitki',.06,.9,0,20]],
-  netcafe:[['icecek_dolabi',.95,.08,0,32],['koliler',.06,.9,20,0]] };
-G.icHDdecor=function(S,L){ var r=DEC[room()]; if(!r||S._hdx) return; S._hdx=1; var W=S.w||760, H=S.h||500; r.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W,y:d[2]*H,tw:d[3],th:d[4],lift:d[5]||0,zb:/seccade|hali|kilim|yoga/.test(d[0])?-1e5:0}); }); };
+  netcafe:[['icecek_dolabi',.95,.08,0,32],['koliler',.06,.9,20,0],['pinpon',.84,.8,46,0]] };
+/* spor salonu aletleri (spor.js kayıtları build sırasında yapılır → ilk dekor anında sarılır) */
+function sporHD(){ if(!IK.sporBand||IK.sporBand.__hd) return;
+  var w1=IK.sporBand; IK.sporBand=function(c,e,o){ if(put(c,fitBox('kosu_bandi2',o),X(o.x+(o.w||30)/2),Y(o.y+(o.d||30)))) return; w1(c,e,o); }; IK.sporBand.__hd=1;
+  var w2=IK.sporBench; if(w2) IK.sporBench=function(c,e,o){ if(put(c,spr('bench2',0,30),X(o.x),Y(o.y)+4)) return; w2(c,e,o); };
+  var w3=IK.sporDambil; if(w3) IK.sporDambil=function(c,e,o){ var s=spr('dambil2',Math.round(X(o.w||60)*0.9)); if(s&&s.c.height>40) s=spr('dambil2',0,40); if(put(c,s,X(o.x+(o.w||30)/2),Y(o.y+(o.d||30)))) return; w3(c,e,o); };
+  var w4=IK.sporBarfiks; if(w4) IK.sporBarfiks=function(c,e,o){ if(put(c,spr('barfiks2',0,46),X(o.x),Y(o.y))) return; w4(c,e,o); };
+  var w5=IK.sporTorba; if(w5) IK.sporTorba=function(c,e,o){ if(put(c,spr('kum_torbasi2',0,42),X(o.x),Y(o.y))) return; w5(c,e,o); }; }
+G.icHDdecor=function(S,L){ if(room()==='spor') sporHD(); var r=DEC[room()]; if(!r||S._hdx) return; S._hdx=1; var W=S.w||760, H=S.h||500; r.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W,y:d[2]*H,tw:d[3],th:d[4],lift:d[5]||0,zb:/seccade|hali|kilim|yoga/.test(d[0])?-1e5:0}); }); };
 /* zemin/duvar dokuları (oda çizimlerinden) */
 var DM=null, DI=null; fetch('gorsel/icdoku.json').then(function(r){ return r.json(); }).then(function(m){ DM=m; var i=new Image(); i.onload=function(){ DI=i; }; i.src='gorsel/icdoku.png'; }).catch(function(){});
 G.icDokuDoldur=function(c,n,x,y,w,h,th,col){ if(!n||!DI||!DM||!DM[n]) return false; var r=DM[n], t=document.createElement('canvas'), k=th/r[3]; t.width=Math.max(2,Math.round(r[2]*k*(n[0]==='z'?1:1))); t.height=Math.max(2,Math.round(r[3]*k*(n[0]==='z'?0.62:1)));

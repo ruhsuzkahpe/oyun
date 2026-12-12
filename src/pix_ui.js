@@ -19,6 +19,21 @@ G.rr=function(c,x,y,w,h,r){ if(!PX.isOn||G._worldR||w<6||h<6) return _rr(c,x,y,w
   c.lineTo(x+s2,y+h); c.lineTo(x+s2,y+h-s); c.lineTo(x+s,y+h-s); c.lineTo(x+s,y+h-s2); c.lineTo(x,y+h-s2); c.lineTo(x,y+s2); c.lineTo(x+s,y+s2); c.lineTo(x+s,y+s); c.lineTo(x+s2,y+s); c.closePath(); };
 // çerçeveli panel: koyu dolgu + krem iç kenar + koyu dış kenar + alt gölge
 PX.panel=function(x,y,w,h,fill,edge){ var c=ctx; c.save(); c.fillStyle='rgba(0,0,0,.35)'; rr(c,x+2,y+3,w,h,8); c.fill(); c.fillStyle=UI.ink; rr(c,x-2,y-2,w+4,h+4,9); c.fill(); c.fillStyle=edge||UI.cream; rr(c,x,y,w,h,8); c.fill(); c.fillStyle=fill||UI.panel; rr(c,x+2,y+2,w-4,h-4,6); c.fill(); c.fillStyle='rgba(255,255,255,.07)'; c.fillRect(Math.round(x+6),Math.round(y+3),Math.round(w-12),2); c.restore(); };
+/* el çizimi arayüz seti (gorsel/ui.png): ahşap + pirinç köşeli çerçeve 9 dilimle; içi koyu kalır (yazılar okunur) */
+var UIM=null, UII=null; try{ fetch('gorsel/ui.json').then(function(r){ return r.json(); }).then(function(m){ var i=new Image(); i.onload=function(){ UIM=m; UII=i; }; i.src='gorsel/ui.png'; }).catch(function(){}); }catch(e){}
+PX.ui=function(n){ return UII&&UIM&&UIM[n]?{i:UII,r:UIM[n]}:null; };
+PX.uiDraw=function(c,n,x,y,w,h){ var u=PX.ui(n); if(!u) return false; var r=u.r; if(h==null) h=w*r[3]/r[2]; c.drawImage(u.i,r[0],r[1],r[2],r[3],Math.round(x),Math.round(y),Math.round(w),Math.round(h)); return true; };
+var _panel0=PX.panel;
+PX.panel=function(x,y,w,h,fill,edge){ var u=PX.ui('kare'); if(!u||w<30||h<24) return _panel0.apply(this,arguments);
+  var c=ctx, r=u.r, I=u.i, sb=21, db=Math.max(7,Math.min(13,Math.round(Math.min(w,h)/4))), sx=r[0], sy=r[1], sw=r[2], sh2=r[3]; x=Math.round(x); y=Math.round(y); w=Math.round(w); h=Math.round(h);
+  c.save(); c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(x+2,y+3,w,h); var ins=Math.round(db*0.62); c.fillStyle=fill||'#2b1e1a'; c.fillRect(x+ins,y+ins,w-ins*2,h-ins*2);
+  c.fillStyle='rgba(255,255,255,.06)'; c.fillRect(x+ins,y+ins,w-ins*2,2); c.imageSmoothingEnabled=true;
+  var mw=sw-sb*2, mh=sh2-sb*2, dw=w-db*2, dh=h-db*2;
+  c.drawImage(I,sx,sy,sb,sb,x,y,db,db); c.drawImage(I,sx+sw-sb,sy,sb,sb,x+w-db,y,db,db); c.drawImage(I,sx,sy+sh2-sb,sb,sb,x,y+h-db,db,db); c.drawImage(I,sx+sw-sb,sy+sh2-sb,sb,sb,x+w-db,y+h-db,db,db);
+  if(dw>0){ c.drawImage(I,sx+sb,sy,mw,sb,x+db,y,dw,db); c.drawImage(I,sx+sb,sy+sh2-sb,mw,sb,x+db,y+h-db,dw,db); }
+  if(dh>0){ c.drawImage(I,sx,sy+sb,sb,mh,x,y+db,db,dh); c.drawImage(I,sx+sw-sb,sy+sb,sb,mh,x+w-db,y+db,db,dh); }
+  if(edge&&edge!==UI.cream){ c.strokeStyle=edge; c.lineWidth=2; c.strokeRect(x+ins+1,y+ins+1,w-ins*2-2,h-ins*2-2); }
+  c.restore(); };
 // piksel daire (düğme): basamaklı daire
 function pxDisc(c,cx,cy,r){ var st=Math.max(2,Math.round(r/7)); c.beginPath(); var first=true; for(var a=0;a<=32;a++){ var an=a/32*Math.PI*2, x=Math.round((cx+Math.cos(an)*r)/st)*st, y=Math.round((cy+Math.sin(an)*r)/st)*st; if(first){ c.moveTo(x,y); first=false; } else { c.lineTo(x,y); } } c.closePath(); }
 PX.pxDisc=pxDisc;

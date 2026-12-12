@@ -160,8 +160,8 @@ PX.buildBuilding=function(b,mode){ // mode: 0 gündüz, 1 gece(ışıklı pencer
   return out; };
 // ---------- zemin gölgelendiricisi: dünya noktası -> renk ----------
 var GRS=[C('#6f9a4a'),C('#6a9446'),C('#77a24f'),C('#62893f')];
-var ASF=C('#57505d'), ASF2=C('#5b5461'), ASF3=C('#514a57'), MARK=C('#e9e4dc'), MARKY=C('#e7c34a'), EDGE=C('#d7c3c3');
-var SWK=[C('#bfae9f'),C('#b5a495'),C('#c7b8aa'),C('#b9a99b')], MORT=C('#9a8a7e'), CURB=C('#d9d2ca'), CURBD=C('#8f8780');
+var ASF=C('#57505d'), ASF2=C('#5b5461'), ASF3=C('#514a57'), MARK=C('#e6dcc6'), MARKY=C('#e7c34a'), EDGE=C('#d7c3c3');
+var SWK=[C('#bfae9f'),C('#b5a495'),C('#c7b8aa'),C('#b9a99b')], MORT=C('#9a8a7e'), CURB=C('#dcc8ae'), CURBD=C('#9a8670');
 var PLZ=[C('#d6c4a4'),C('#cdb998'),C('#dccbad')], WAT=C('#2f6f9a'), WAT2=C('#3a82ad'), WATD=C('#245b82'), PIERC=[C('#8a6242'),C('#7c573a'),C('#966c48')];
 function tt(i,j){ if(i<0||j<0||i>=MW||j>=MH) return WATER; return tiles[j*MW+i]; }
 PX.tt=tt;

@@ -29,8 +29,12 @@ function chair(c,x,y,col,back){ var u=X(x), v=Y(y); R(c,u-4,v-6,9,3,INK); R(c,u-
 var TH={};
 G.ICP={TH:TH, X:X, Y:Y, R:R, sh:sh, txt:txt, glow:glow, box3:box3, chair:chair, neonTxt:neonTxt, SX:SX, SY:SY, WH:WH, IK:null};
 // duvar desenleri
+/* oda başına el çizimi duvar (w) / zemin (f) dokusu — gorsel/icdoku.png */
+var ODA={kumar:{w:'d_kadife',f:'z_hali'},kulup:{w:'d_tugla',f:'z_dama'},kahve:{w:'d_lambri',f:'z_balik2'},berber:{w:'d_cizgili',f:'z_dama'},hastane:{w:'d_fayans',f:'z_fayans'},
+  karakol:{w:'d_siva',f:'z_beton2'},kebap:{w:'d_lambri',f:'z_dama'},pastane:{w:'d_cizgili',f:'z_dama'},netcafe:{w:'d_siva',f:'z_beton2'},plakci:{w:'d_lambri',f:'z_balik2'},
+  tamirci:{w:'d_beton',f:'z_beton2'},siginak:{w:'d_beton',f:'z_beton2'},balikci:{w:'d_fayans',f:'z_fayans'},spor:{w:'d_siva',f:'z_beton2'},cami:{w:'d_siva'}};
 function wallPat(c,S,th,RW){ var w=th.wall||'#2a2035', w2=th.wall2||sh(w,-0.25), p=th.pat||'panel', i, j;
-  if(G.icDokuDoldur&&icDokuDoldur(c,{wood:'d_ahsap',concrete:'d_beton',damask:'d_kagit'}[p],0,0,RW,WH,WH,th.wall)) return;
+  var od=ODA[G.__intId||'']||{}, wn=od.w||{wood:'d_lambri',concrete:'d_beton',damask:'d_cizgili',brick:'d_tugla',tile:'d_fayans',panel:'d_siva'}[p]; if(G.icDokuDoldur&&icDokuDoldur(c,wn,0,0,RW,WH,WH,/^d_(beton|kagit|ahsap|klasik)$/.test(wn||'')?th.wall:null)) return;
   R(c,0,0,RW,WH,w);
   if(p==='brick'){ for(j=0;j<WH;j+=5){ R(c,0,j,RW,1,sh(w,-0.3)); for(i=(j/5%2)*6;i<RW;i+=12) R(c,i,j,1,5,sh(w,-0.3)); for(i=(j/5%2)*6+2;i<RW;i+=24) R(c,i,j+1,5,1,sh(w,0.08)); } }
   else if(p==='tile'){ for(j=0;j<WH;j+=6) R(c,0,j,RW,1,sh(w,-0.12)); for(i=0;i<RW;i+=6) R(c,i,0,1,WH,sh(w,-0.12)); }
@@ -42,7 +46,7 @@ function wallPat(c,S,th,RW){ var w=th.wall||'#2a2035', w2=th.wall2||sh(w,-0.25),
   R(c,0,0,RW,3,sh(w,-0.5)); R(c,0,WH-1,RW,1,INK); R(c,0,WH-2,RW,1,sh(w2,-0.4)); }
 function ambAc(c){ var m=/^#([0-9a-f]{6})$/i.exec(c||''); if(!m) return c; var n=parseInt(m[1],16), f=function(v){ return Math.round(v+(255-v)*0.42); }; return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')'; }
 function floorPat(c,S,th,RW,RH){ var f=th.floor||'#2b2533', p=th.fpat||'tile', i, j, y0=WH, fh=RH-WH;
-  if(G.icDokuDoldur&&icDokuDoldur(c,{wood:'z_parke',concrete:'z_beton'}[p],0,y0,RW,fh,46,th.floor)){ for(j=0;j<6;j++) R(c,0,y0+j,RW,1,'rgba(0,0,0,'+(0.3-j*0.05)+')'); return; }
+  var od=ODA[G.__intId||'']||{}, fn=od.f||{wood:'z_balik2',concrete:'z_beton2',tile:'z_fayans',checker:'z_dama',carpet:'z_hali'}[p]; if(G.icDokuDoldur&&icDokuDoldur(c,fn,0,y0,RW,fh,/^z_(hali|cuha|beton2)$/.test(fn||'')?64:fn==='z_dama'?30:46,/^z_(beton|parke|balik|mermer)$/.test(fn||'')?th.floor:null)){ for(j=0;j<6;j++) R(c,0,y0+j,RW,1,'rgba(0,0,0,'+(0.3-j*0.05)+')'); return; }
   R(c,0,y0,RW,fh,f);
   if(p==='tile'||p==='checker'){ var s=p==='checker'?14:18; for(j=0;j*s*SY<fh;j++) for(i=0;i*s*SX*1.6<RW;i++){ var u=i*s*SX*1.6, v=y0+j*s*SY; if(p==='checker'&&(i+j)%2) R(c,u,v,s*SX*1.6,s*SY,th.floor2||sh(f,0.5)); R(c,u,v,s*SX*1.6,1,sh(f,-0.25)); R(c,u,v,1,s*SY,sh(f,-0.25)); } }
   else if(p==='wood'){ for(j=0;j<fh;j+=4){ R(c,0,y0+j,RW,1,sh(f,-0.3)); var off=(j*7)%23; for(i=off;i<RW;i+=46) R(c,i,y0+j,1,4,sh(f,-0.3)); for(i=off+9;i<RW;i+=31) R(c,i,y0+j+2,7,1,sh(f,0.07)); } }

@@ -33,7 +33,8 @@ function pickVar(L,v){ if(L.length===1) return L[0]; var c=(v.color||'').toLower
   if(!m.length) m=L.filter(function(x){ return !x.col; }); if(!m.length) m=L; return m[Math.floor(hsh(v)*m.length)%m.length]; }
 function sirenOn(v){ return (v.type==='polis'||v.type==='ambulans')&&!v.dead&&(v.mode==='chase'||v.siren||(v.driver==='player'&&G.heat>0)); }
 PX.vehSprite=function(v){ var ty=v.classic?'klasik':v.type; if(ty==='kamyonet'&&META&&META.sucu&&hsh(v)<0.25) ty='sucu';
-  var L=ready&&META&&META[ty]; if(!L||!L.length||(G.settings&&settings.eskiArac)||(v.type==='motor'&&v.driver)) return old(v);
+  if(ty==='motor'&&v.driver&&META&&META.motorcu) ty='motorcu'; /* sürücülü motor: el çizimi motorcu (8 yön) */
+  var L=ready&&META&&META[ty]; if(!L||!L.length||(G.settings&&settings.eskiArac)||(ty==='motor'&&v.driver)) return old(v);
   var m=pickVar(L,v); if(!IMG[m.s]) return old(v);
   var dead=v.dead||v.burnt||(v.hp!==undefined&&v.hp<=0), d=viewOf(v.a||0), alt=!!(m.a&&sirenOn(v)&&((G.time||0)*5|0)%2), k=m.s+'|'+((m.rc||m.rh)?v.color:'')+'|'+(dead?1:0)+'|'+d+(alt?'a':''), s=CACHE.get(k);
   if(!s){ s=build(m,d,v.color,dead,IMG[m.s],alt); var L2=META2&&META2[ty], m2=L2&&L2.filter(function(x){ return x.s===m.s; })[0]; if(m2&&IMG2[m2.s]){ var h=build(m2,d,v.color,dead,IMG2[m2.s],alt); s.c2=h.c; s.e2=h.e; s.ox2=h.ox; s.oy2=h.oy; } CACHE.set(k,s); if(CACHE.size>400) CACHE.delete(CACHE.keys().next().value); } return s; };
