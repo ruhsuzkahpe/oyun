@@ -689,6 +689,7 @@ function updatePlayer(dt,ctl){
     var thr=-ctl.my, st=ctl.mx;
     if(abs(ctl.mx)<0.12) st=0; if(abs(ctl.my)<0.12) thr=0;
     // Kolay sürüş (dokunmatik varsayılan): araç joystick yönüne döner, gaz = itme miktarı
+    if(drvMode()==='oklar'&&wheelMode()){ /* oklar: basılı tutunca direksiyon yumuşakça kilide gider, hızlıyken daha az kırılır; bırakınca toplanır */ var fsp=abs(v2.vx*cos(v2.a)+v2.vy*sin(v2.a)), lim=WHEEL_LOCK*clamp(1.05-fsp/900,0.55,1), tg=wheel.held?(wheel.dir||0)*lim:0; wheel.rot+=(tg-wheel.rot)*min(1,dt*(wheel.held?6.5:9)); }
     if(wheelMode()){ /* direksiyon: tam kilit ~86° (eskisi 137°), merkezde hassas tepki */ var wr=drvMode()==='egim'?tilt.g*1.35:wheel.rot/WHEEL_LOCK; wr=clamp(wr,-1,1); st=(abs(wr)<0.02?0:Math.sign(wr)*Math.pow(abs(wr),0.9)); /* tam kilit artık ~57° çevirmede */
       if(held.gas) thr=1; else if(held.brake) thr=-1; else if(!keys['w']&&!keys['s']&&!keys['arrowup']&&!keys['arrowdown']) thr=0; }
     else if(stick&&!(window.settings&&settings.surusMod==='klasik')){ var smag=sqrt(ctl.mx*ctl.mx+ctl.my*ctl.my);
@@ -928,8 +929,8 @@ var keys={}, isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 var stick=null, held={attack:false,enter:false,run:false,gas:false,brake:false}, ids={}, enterEdge=false, btn={};
 // direksiyon: araçta sol tarafta döndürülen simit + sağda gaz/fren pedalları (dokunmatik varsayılan)
 var wheel={id:null,rot:0,ang0:0,rot0:0,cx:0,cy:0,R:60}, tilt={on:false,g:0}, WHEEL_LOCK=2.2; /* direksiyon parmakla birebir döner; tam kilit ~126° (sağ-sol toplam ~250°) */
-function drvMode(){ var m=window.settings&&settings.surusMod; return m||'direksiyon'; }
-function wheelMode(){ var m=drvMode(); return !!pl.veh&&(isTouch||window.__forceTouch)&&(m==='direksiyon'||m==='egim'); }
+function drvMode(){ var m=window.settings&&settings.surusMod; return m||'oklar'; }
+function wheelMode(){ var m=drvMode(); return !!pl.veh&&(isTouch||window.__forceTouch)&&(m==='direksiyon'||m==='egim'||m==='oklar'); }
 function layoutButtons(){
   var r=clamp(min(W,H)*0.095,30,52)*(window.ctlScale||1);
   var ib=(window.insB||0)*0.7, ax=W-insR-r*1.3-14, ay=H-r*1.3-12-ib;
@@ -959,6 +960,7 @@ function onTouchStart(e){
     ['attack','enter','run'].forEach(function(n){ var b=btn[n]; if(dist(x,y,b.x,b.y)<b.r*1.3) hit=n; });
     if(!hit&&btn.gas){ if(inRect(x,y,btn.gas)) hit='gas'; else if(inRect(x,y,btn.brake)) hit='brake'; }
     if(hit){ held[hit]=true; ids[t.identifier]=hit; if(hit==='enter') enterEdge=true; }
+    else if(wheelMode()&&drvMode()==='oklar'&&wheel.id===null&&x<W*0.5&&y>H*0.24){ wheel.id=t.identifier; wheel.held=true; wheel.dir=x<wheel.cx?-1:1; }
     else if(wheelMode()&&drvMode()==='direksiyon'&&wheel.id===null&&x<W*0.5&&y>H*0.24){ wheel.id=t.identifier; wheel.ang0=atan2(y-wheel.cy,x-wheel.cx); wheel.rot0=wheel.rot; wheel.held=true; wheel.lx=x; }
     else if(!stick&&!wheelMode()&&x<W*0.55&&y>H*0.24){ stick={id:t.identifier,ox:x,oy:y,cx:x,cy:y}; }
   }
@@ -966,6 +968,7 @@ function onTouchStart(e){
 function onTouchMove(e){
   if(!started) return; e.preventDefault();
   for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(stick&&t.identifier===stick.id){ var tp=tpos(t); stick.cx=tp.x; stick.cy=tp.y; }
+    if(wheel.id===t.identifier&&drvMode()==='oklar'){ var to=tpos(t); wheel.dir=to.x<wheel.cx?-1:1; continue; }
     if(wheel.id===t.identifier){ var tq=tpos(t), a=atan2(tq.y-wheel.cy,tq.x-wheel.cx), d=angDiff(wheel.ang0,a); wheel.ang0=a; /* simit parmağı birebir takip eder (gerçek direksiyon gibi) */
       // merkeze çok yakın dokunuşta açı gürültülü: yatay sürükleme ile de çevrilebilir
       var rr0=dist(tq.x,tq.y,wheel.cx,wheel.cy); if(rr0<wheel.R*0.35){ d=(tq.x-(wheel.lx===undefined?tq.x:wheel.lx))/wheel.R*2.2; } wheel.lx=tq.x; wheel.rot=clamp(wheel.rot+d,-WHEEL_LOCK,WHEEL_LOCK); } } /* merkeze yakın: yatay sürükleme çevirir */

@@ -4,17 +4,20 @@
 // Erkek gövdesinde ek animasyonlar: koşma, yumruk, düşme, oturma. İmam vakit namazında kıyam-rükû-secde yapar.
 // Sayfalar yüklenemezse ya da eski karakter seçiliyse eski (koddan çizilen) karakterler kullanılır.
 (function(){ var G=window, PX=G.PX; if(!PX) return;
-var M=null, SRC={}, ready=false;
+var M=null, SRC={}, ready=false, M2=null, SRC2={};
 function img(src){ return new Promise(function(res){ var i=new Image(); i.onload=function(){ res(i); }; i.onerror=function(){ res(null); }; i.src=src; }); }
 function px(i){ var c=document.createElement('canvas'); c.width=i.width; c.height=i.height; var g=c.getContext('2d'); g.drawImage(i,0,0); return g.getImageData(0,0,c.width,c.height); }
 fetch('gorsel/kar.json').then(function(r){ return r.json(); }).then(function(m){ M=m;
   return Promise.all(Object.keys(m).map(function(k){ return Promise.all([img('gorsel/kar_'+k+'.png'),img('gorsel/kar_'+k+'_s.png')]).then(function(a){ if(a[0]&&a[1]) SRC[k]={a:px(a[0]),s:px(a[1]),fw:m[k].fw||22,fh:m[k].fh||33}; }); })); })
   .then(function(){ ready=!!(SRC.erkek&&SRC.kiz); }).catch(function(){ ready=false; });
+/* 2 kat çözünürlük (HD katman) */
+fetch('gorsel/kar2.json').then(function(r){ return r.json(); }).then(function(m){ M2=m;
+  return Promise.all(Object.keys(m).map(function(k){ return Promise.all([img('gorsel/kar2_'+k+'.png'),img('gorsel/kar2_'+k+'_s.png')]).then(function(a){ if(a[0]&&a[1]) SRC2[k]={a:px(a[0]),s:px(a[1]),fw:m[k].fw,fh:m[k].fh}; }); })); }).catch(function(){});
 function rgb(h){ if(!h||h[0]!=='#') return null; if(h.length===4) h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3]; var n=parseInt(h.slice(1,7),16); return [n>>16&255,n>>8&255,n&255]; }
 var RECOLOR={erkek:1,kiz:1,genc:1,amca:1,teyze:1,futbolcu:1,erkek_kos:1,erkek_yum:1,erkek_dus:1,erkek_otur:1}, OVL={erkek:1,kiz:1,genc:1,erkek_kos:1,erkek_yum:1,erkek_dus:1,erkek_otur:1};
 var CACHE=new Map();
 /* bir görünüm için boyanmış sayfa (tek tuval) */
-function build(kind,L){ var S=SRC[kind], m=M[kind], W=S.a.width, H=S.a.height, FW=S.fw, FH=S.fh, src=S.a.data, cls=S.s.data, ref=m.ref||{};
+function build(kind,L,hi){ var S=hi?SRC2[kind]:SRC[kind], m=hi?M2[kind]:M[kind], Q=(m&&m.sc)||1, W=S.a.width, H=S.a.height, FW=S.fw, FH=S.fh, src=S.a.data, cls=S.s.data, ref=m.ref||{};
   var c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'), out=g.createImageData(W,H), d=out.data; d.set(src);
   if(RECOLOR[kind]&&L){
     var T={1:rgb(L.skin),2:rgb(L.style==='bald'?L.skin:(L.style==='scarf'&&L.scarf?L.scarf:L.hair)),3:rgb(L.top),4:rgb(L.bot),7:rgb(L.hat),8:rgb(L.scarf)}, R={1:ref.skin,2:ref.hair,3:ref.shirt,4:ref.pants,7:ref.hat,8:ref.scarf};
@@ -23,13 +26,13 @@ function build(kind,L){ var S=SRC[kind], m=M[kind], W=S.a.width, H=S.a.height, F
     /* şapka / kasket / boyun atkısı: başın üstüne birkaç piksel */
     var hat=OVL[kind]&&(L.style==='cap'||L.style==='kasket')?rgb(L.style==='cap'?(L.capCol||'#c0392b'):'#5a4a3a'):null, nk=OVL[kind]&&L.scarfOn?rgb(L.scarf||'#c0392b'):null;
     if((hat||nk)&&m.fr) for(var r=0;r<4;r++) for(var cc=0;cc<5;cc++){ var F=m.fr[r*5+cc], ox=cc*FW, oy=r*FH, y, x, j; if(!F) continue;
-      if(hat){ for(y=F.ht;y<F.ht+3;y++) for(x=F.hx0;x<=F.hx1;x++){ j=((oy+y)*W+ox+x)*4; if(!d[j+3]) continue; var sh=y===F.ht?1.15:y===F.ht+2?0.8:1; d[j]=hat[0]*sh; d[j+1]=hat[1]*sh; d[j+2]=hat[2]*sh; }
-        var by=F.ht+3, bx0=F.hx0-(r===1?2:r===0?1:0), bx1=F.hx1+(r===2?2:r===0?1:0); if(L.style==='cap'&&r!==3) for(x=bx0;x<=bx1;x++){ if(x<0||x>=FW) continue; j=((oy+by)*W+ox+x)*4; if(r===0&&x>F.hx0&&x<F.hx1) continue; d[j]=hat[0]*0.7; d[j+1]=hat[1]*0.7; d[j+2]=hat[2]*0.7; d[j+3]=255; } }
-      if(nk){ for(y=F.neck;y<F.neck+2;y++) for(x=0;x<FW;x++){ j=((oy+y)*W+ox+x)*4; if(!d[j+3]||Math.round(cls[j]/30)!==3) continue; d[j]=nk[0]; d[j+1]=nk[1]; d[j+2]=nk[2]; } } } }
+      if(hat){ for(y=F.ht;y<F.ht+3*Q;y++) for(x=F.hx0;x<=F.hx1;x++){ j=((oy+y)*W+ox+x)*4; if(!d[j+3]) continue; var sh=y<F.ht+Q?1.15:y>=F.ht+2*Q?0.8:1; d[j]=hat[0]*sh; d[j+1]=hat[1]*sh; d[j+2]=hat[2]*sh; }
+        var bx0=F.hx0-(r===1?2*Q:r===0?Q:0), bx1=F.hx1+(r===2?2*Q:r===0?Q:0); if(L.style==='cap'&&r!==3) for(var by=F.ht+3*Q;by<F.ht+4*Q;by++) for(x=bx0;x<=bx1;x++){ if(x<0||x>=FW) continue; j=((oy+by)*W+ox+x)*4; if(r===0&&x>F.hx0+Q&&x<F.hx1-Q) continue; d[j]=hat[0]*0.7; d[j+1]=hat[1]*0.7; d[j+2]=hat[2]*0.7; d[j+3]=255; } }
+      if(nk){ for(y=F.neck;y<F.neck+2*Q;y++) for(x=0;x<FW;x++){ j=((oy+y)*W+ox+x)*4; if(!d[j+3]||Math.round(cls[j]/30)!==3) continue; d[j]=nk[0]; d[j+1]=nk[1]; d[j+2]=nk[2]; } } } }
   g.putImageData(out,0,0); return {c:c,mc:null}; }
 function mirror(e){ if(e.mc) return e.mc; var c=document.createElement('canvas'); c.width=e.c.width; c.height=e.c.height; var g=c.getContext('2d'); g.translate(c.width,0); g.scale(-1,1); g.drawImage(e.c,0,0); return e.mc=c; }
-function sheet(kind,L){ var key=RECOLOR[kind]?kind+'|'+L.top+'|'+L.bot+'|'+L.hair+'|'+L.skin+'|'+L.style+'|'+(L.scarfOn?L.scarf:'')+'|'+(L.style==='scarf'?L.scarf:'')+'|'+(L.capCol||''):kind, e=CACHE.get(key);
-  if(!e){ e=build(kind,L); CACHE.set(key,e); if(CACHE.size>220) CACHE.delete(CACHE.keys().next().value); } return e; }
+function sheet(kind,L,hi){ var key=(hi?'2|':'')+(RECOLOR[kind]?kind+'|'+L.top+'|'+L.bot+'|'+L.hair+'|'+L.skin+'|'+L.style+'|'+(L.scarfOn?L.scarf:'')+'|'+(L.style==='scarf'?L.scarf:'')+'|'+(L.capCol||''):kind), e=CACHE.get(key);
+  if(!e){ e=build(kind,L,hi); CACHE.set(key,e); if(CACHE.size>220) CACHE.delete(CACHE.keys().next().value); } return e; }
 
 /* ---------- kim hangi sayfayı giyer ---------- */
 var GREY=/^#(d9d9d9|9a9a9a|ddd|dddddd|cfcfcf|f3efe6|ffffff|c8c8c8|e0e0e0|bdbdbd|aaaaaa|ccc|cccccc)$/i;
@@ -69,8 +72,10 @@ function lookOf(p,isPl){ if(isPl){ var L=G.plLook||{}; return {skin:L.skin,hair:
 function rowOf(a,raw){ var sa=(!raw&&G.isoAng)?isoAng(a):a, c=Math.cos(sa), s=Math.sin(sa); if(s<-0.3) return c<0?-3:3; if(c<-0.42) return 1; if(c>0.42) return 2; return 0; }
 var NAMAZ=[[0,6],[1,3],[0,2],[2,3],[3,2],[2,3],[3,4]], NT=23;
 function namazCol(){ var t=((G.time||0)%NT), i; for(i=0;i<NAMAZ.length;i++){ if(t<NAMAZ[i][1]) return NAMAZ[i][0]; t-=NAMAZ[i][1]; } return 0; }
-function pick(kind,L,r,col,scale,oy){ var S=SRC[kind]; if(!S) return null; var e=sheet(kind,L), mir=r<0; r=Math.abs(r); var FW=S.fw, FH=S.fh, sc=scale||1;
-  return {c:mir?mirror(e):e.c, sx:(mir?4-col:col)*FW, sy:r*FH, w:FW, h:FH, dw:Math.round(FW*sc), dh:Math.round(FH*sc), oy:oy||0}; }
+function pick(kind,L,r,col,scale,oy){ var S=SRC[kind]; if(!S) return null; var e=sheet(kind,L), mir=r<0; r=Math.abs(r); var FW=S.fw, FH=S.fh, sc=scale||1, cc=mir?4-col:col;
+  var o={c:mir?mirror(e):e.c, sx:cc*FW, sy:r*FH, w:FW, h:FH, dw:Math.round(FW*sc), dh:Math.round(FH*sc), oy:oy||0};
+  var S2=SRC2[kind]; if(S2&&(!G.PX.hdOn||PX.hdOn())){ var e2=sheet(kind,L,true); o.c2=mir?mirror(e2):e2.c; o.sx2=cc*S2.fw; o.sy2=r*S2.fh; o.w2=S2.fw; o.h2=S2.fh; o.dw2=Math.round(S2.fw*sc); o.dh2=Math.round(S2.fh*sc); }
+  return o; }
 function off(){ return !ready||(G.settings&&settings.eskiKarakter); }
 function small(k){ return k==='cocukkiz'||k==='sunnet'; }
 G.insanHD={ ok:function(){ return !off(); },
@@ -93,7 +98,7 @@ G.insanHD={ ok:function(){ return !off(); },
       if(run&&SRC.erkek_kos) return pick('erkek_kos',L,r,col||1);
       if(sit&&SRC.erkek_otur) return pick('erkek_otur',L,r,3,1,1);
     }
-    if(sit){ var o=pick(kind,L,r,0,sc,0); o.h-=9; o.dh=Math.round(o.h*sc); o.oy=-2; return o; }
+    if(sit){ var o=pick(kind,L,r,0,sc,0); o.h-=9; o.dh=Math.round(o.h*sc); o.oy=-2; if(o.c2){ o.h2-=18; o.dh2=Math.round(o.h2*sc); } return o; }
     return pick(kind,L,r,col,sc,0); },
   /* yerde yatan: erkek gövdesinde düşme animasyonu, diğerlerinde ön karenin yatırılmışı */
   dead:function(p){ if(off()) return null; var L=lookOf(p,false), kind=kindOf(p,L._lk); if(!kind||!SRC[kind]) return null;

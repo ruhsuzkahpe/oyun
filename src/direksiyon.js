@@ -6,9 +6,9 @@ updHooks.push(function(dt){ var k=(pl.veh?1:0)+'|'+drvMode()+'|'+W+'x'+H; if(k!=
 function onOri(e){ var o=(screen.orientation&&screen.orientation.angle)||window.orientation||0, b=e.beta||0, g=e.gamma||0;
   var v=(o===90?b:o===-90||o===270?-b:g); tilt.g=clamp(v/28,-1,1); }
 window.enableTilt=function(){ try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){ DeviceOrientationEvent.requestPermission().then(function(r){ if(r==='granted') window.addEventListener('deviceorientation',onOri); else toast('Eğim izni verilmedi; direksiyona dönüldü.',3); }).catch(function(){}); } else window.addEventListener('deviceorientation',onOri); }catch(e){} };
-window.onBoot.push(function(){ if(!settings.surusV2){ settings.surusV2=1; if(!settings.surusMod||settings.surusMod==='kolay') settings.surusMod='direksiyon'; saveSettings(); } if(settings.surusMod==='egim') window.addEventListener('deviceorientation',onOri); });
-window.DRV_NAMES={direksiyon:'Direksiyon + pedal',kolay:'Kolay (joystick yönüne)',klasik:'Klasik (joystick gaz/yön)',egim:'Eğim (telefonu yatır) + pedal'};
-window.cycleDrvMode=function(){ var o=['direksiyon','kolay','klasik','egim'], i=o.indexOf(drvMode()); settings.surusMod=o[(i+1)%o.length]; if(settings.surusMod==='egim') enableTilt(); saveSettings(); layoutButtons(); };
+window.onBoot.push(function(){ if(!settings.surusV3){ settings.surusV3=1; settings.surusV2=1; if(!settings.surusMod||settings.surusMod==='direksiyon'||settings.surusMod==='kolay') settings.surusMod='oklar'; saveSettings(); } if(!settings.surusV2){ settings.surusV2=1; if(!settings.surusMod||settings.surusMod==='kolay') settings.surusMod='direksiyon'; saveSettings(); } if(settings.surusMod==='egim') window.addEventListener('deviceorientation',onOri); });
+window.DRV_NAMES={oklar:'Oklar ◀ ▶ + pedal (önerilen)',direksiyon:'Direksiyon + pedal',kolay:'Kolay (joystick yönüne)',klasik:'Klasik (joystick gaz/yön)',egim:'Eğim (telefonu yatır) + pedal'};
+window.cycleDrvMode=function(){ var o=['oklar','direksiyon','kolay','klasik','egim'], i=o.indexOf(drvMode()); settings.surusMod=o[(i+1)%o.length]; if(settings.surusMod==='egim') enableTilt(); saveSettings(); layoutButtons(); };
 // --- çizim ---
 function pedal(b,on,label,col){ var x=b.x,y=b.y,w=b.w,h=b.h, sq=on?0.94:1; ctx.save(); ctx.translate(x+w/2,y+h); ctx.scale(sq,sq); ctx.translate(-w/2,-h);
   ctx.globalAlpha=on?0.95:0.72; ctx.fillStyle='rgba(0,0,0,.35)'; rr(ctx,3,5,w,h,10); ctx.fill();
@@ -17,7 +17,10 @@ function pedal(b,on,label,col){ var x=b.x,y=b.y,w=b.w,h=b.h, sq=on?0.94:1; ctx.s
   ctx.fillStyle='rgba(255,255,255,.10)'; for(var yy=12;yy<h-10;yy+=9) rr(ctx,10,yy,w-20,4,2), ctx.fill();
   ctx.globalAlpha=1; ctx.fillStyle=col; rr(ctx,5,h-22,w-10,17,6); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold '+floor(min(13,w*0.24))+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label,w/2,h-13.5);
   ctx.restore(); }
+function arrowBtn(x,y,r,dir,on){ ctx.save(); ctx.globalAlpha=on?0.95:0.6; ctx.fillStyle='rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(x+3,y+5,r,0,TAU); ctx.fill(); ctx.fillStyle=on?'#ffd23f':'#1d2329'; ctx.strokeStyle=on?'#3b1d00':'rgba(255,255,255,.35)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=on?'#3b1d00':'#ffffff'; ctx.beginPath(); ctx.moveTo(x+dir*r*0.5,y); ctx.lineTo(x-dir*r*0.3,y-r*0.45); ctx.lineTo(x-dir*r*0.3,y+r*0.45); ctx.closePath(); ctx.fill(); ctx.restore(); }
 window.drawWheelCtl=function(){ var R=wheel.R, cx=wheel.cx, cy=wheel.cy, rot=drvMode()==='egim'?tilt.g*WHEEL_LOCK:wheel.rot;
+  if(drvMode()==='oklar'){ var ar=R*0.62; arrowBtn(cx-R*0.72,cy,ar,-1,wheel.held&&wheel.dir<0); arrowBtn(cx+R*0.72,cy,ar,1,wheel.held&&wheel.dir>0); if(btn.gas){ pedal(btn.brake,held.brake,'FREN','#c0392b'); pedal(btn.gas,held.gas,'GAZ','#27ae60'); } return; }
   ctx.save(); ctx.globalAlpha=wheel.held?0.92:0.62; ctx.translate(cx,cy);
   ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(4,6,R,0,TAU); ctx.fill();
   ctx.rotate(rot);
@@ -34,3 +37,5 @@ window.drawWheelCtl=function(){ var R=wheel.R, cx=wheel.cx, cy=wheel.cy, rot=drv
 };
 })();
 
+// ilk binişte kısa ipucu (oklar modu)
+updHooks.push(function(){ if(!pl.veh||settings.oklarIpucu||!(window.isTouch||window.__forceTouch)||drvMode()!=='oklar') return; settings.oklarIpucu=1; saveSettings(); if(window.toast) toast('Sol başparmak ◀ ▶ ile dön, sağda GAZ / FREN. Başka sürüş modu: Ayarlar › Sürüş',4.2); });
