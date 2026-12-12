@@ -928,7 +928,7 @@ for(var bq=0;bq<7;bq++) boats.push({x:rnd(0,WW),y:(122.3+rnd(0,3))*T,vx:(Math.ra
 var keys={}, isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 var stick=null, held={attack:false,enter:false,run:false,gas:false,brake:false}, ids={}, enterEdge=false, btn={};
 // direksiyon: araçta sol tarafta döndürülen simit + sağda gaz/fren pedalları (dokunmatik varsayılan)
-var wheel={id:null,rot:0,ang0:0,rot0:0,cx:0,cy:0,R:60}, tilt={on:false,g:0}, WHEEL_LOCK=2.2; /* direksiyon parmakla birebir döner; tam kilit ~126° (sağ-sol toplam ~250°) */
+var wheel={id:null,rot:0,ang0:0,rot0:0,cx:0,cy:0,R:60}, tilt={on:false,g:0}, WHEEL_LOCK=Math.PI*1.5; /* direksiyon parmakla birebir döner; tam kilit 270° (sağ-sol toplam 540°, gerçek araç gibi 1,5 tur) */
 function drvMode(){ var m=window.settings&&settings.surusMod; return m||'direksiyon'; }
 function wheelMode(){ var m=drvMode(); return !!pl.veh&&(isTouch||window.__forceTouch)&&(m==='direksiyon'||m==='egim'||m==='oklar'); }
 function layoutButtons(){
@@ -971,7 +971,7 @@ function onTouchMove(e){
     if(wheel.id===t.identifier&&drvMode()==='oklar'){ var to=tpos(t); wheel.dir=to.x<wheel.cx?-1:1; continue; }
     if(wheel.id===t.identifier){ var tq=tpos(t), a=atan2(tq.y-wheel.cy,tq.x-wheel.cx), d=angDiff(wheel.ang0,a); wheel.ang0=a; /* simit parmağı birebir takip eder (gerçek direksiyon gibi) */
       // merkeze çok yakın dokunuşta açı gürültülü: yatay sürükleme ile de çevrilebilir
-      var rr0=dist(tq.x,tq.y,wheel.cx,wheel.cy); if(rr0<wheel.R*0.35){ d=(tq.x-(wheel.lx===undefined?tq.x:wheel.lx))/wheel.R*2.2; } wheel.lx=tq.x; wheel.rot=clamp(wheel.rot+d,-WHEEL_LOCK,WHEEL_LOCK); } } /* merkeze yakın: yatay sürükleme çevirir */
+      var rr0=dist(tq.x,tq.y,wheel.cx,wheel.cy); if(rr0<wheel.R*0.35){ d=(tq.x-(wheel.lx===undefined?tq.x:wheel.lx))/wheel.R*WHEEL_LOCK; } wheel.lx=tq.x; wheel.rot=clamp(wheel.rot+d,-WHEEL_LOCK,WHEEL_LOCK); } } /* merkeze yakın: yatay sürükleme çevirir */
 }
 function onTouchEnd(e){
   if(!started) return; e.preventDefault();
