@@ -74,7 +74,7 @@ function genMap(){
     var sp=specials[bi+','+bj];
     if(sp==='park'){
       setRect(ox,oy,4,4,PARK);
-      for(var k=0;k<9;k++) trees.push({x:(ox+0.3+rng()*3.4)*T,y:(oy+0.3+rng()*3.4)*T,r:14+rng()*10,c:rng()<.5?'#2f7a3a':'#3b8f45'});
+      for(var k=0;k<9;k++){ var tO={x:(ox+0.3+rng()*3.4)*T,y:(oy+0.3+rng()*3.4)*T,r:14+rng()*10,c:rng()<.5?'#2f7a3a':'#3b8f45'}; if(k<5) trees.push(tO); } /* sade: parkta 5 ağaç (rng sırası korunur) */
       decor.push({t:'path',x:ox*T,y:(oy+1.5)*T,w:4*T,h:T});
       decor.push({t:'path',x:(ox+1.5)*T,y:oy*T,w:T,h:4*T});
       decor.push({t:'bench',x:(ox+0.5)*T,y:(oy+1.3)*T});decor.push({t:'bench',x:(ox+3.0)*T,y:(oy+2.4)*T});

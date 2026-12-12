@@ -67,7 +67,7 @@ function buildStatics(){ STAT=[]; var i;
   for(i=0;i<lamps.length;i++){ var l=lamps[i]; STAT.push({x:l.x,y:l.y,t:'lamp',o:l}); }
   // sokak eşyaları: kaldırımlarda, bina cephesine yakın, deterministik
   var KINDS=['bank','cop','yangin','kulube','bufe','otomat','posta','saksi','saksi','babalik','kasa','scooter','cop','bank','cayocak'];
-  for(var j=0;j<MH;j++) for(i=0;i<MW;i++){ if(tiles[j*MW+i]!==SIDE) continue; var h=hsh(i,j,77); if(h>0.11) continue;
+  for(var j=0;j<MH;j++) for(i=0;i<MW;i++){ if(tiles[j*MW+i]!==SIDE) continue; var h=hsh(i,j,77); if(h>0.07) continue; /* sade: daha az sokak eşyası */
     var x=(i+0.5)*T, y=(j+0.5)*T, near=false; // binaya doğru it
     for(var d=0;d<4;d++){ if(PX.tt(i+DX[d],j+DY[d])===BLDG){ x+=DX[d]*13; y+=DY[d]*13; near=true; break; } }
     if(!near) continue; var ok=true; for(var q=0;q<lamps.length&&ok;q++){ var L=lamps[q]; if(Math.abs(L.x-x)<22&&Math.abs(L.y-y)<22) ok=false; } if(!ok) continue;

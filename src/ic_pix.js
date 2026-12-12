@@ -30,6 +30,7 @@ var TH={};
 G.ICP={TH:TH, X:X, Y:Y, R:R, sh:sh, txt:txt, glow:glow, box3:box3, chair:chair, neonTxt:neonTxt, SX:SX, SY:SY, WH:WH, IK:null};
 // duvar desenleri
 function wallPat(c,S,th,RW){ var w=th.wall||'#2a2035', w2=th.wall2||sh(w,-0.25), p=th.pat||'panel', i, j;
+  if(G.icDokuDoldur&&icDokuDoldur(c,{wood:'d_ahsap',concrete:'d_beton',damask:'d_kagit'}[p],0,0,RW,WH,WH,th.wall)) return;
   R(c,0,0,RW,WH,w);
   if(p==='brick'){ for(j=0;j<WH;j+=5){ R(c,0,j,RW,1,sh(w,-0.3)); for(i=(j/5%2)*6;i<RW;i+=12) R(c,i,j,1,5,sh(w,-0.3)); for(i=(j/5%2)*6+2;i<RW;i+=24) R(c,i,j+1,5,1,sh(w,0.08)); } }
   else if(p==='tile'){ for(j=0;j<WH;j+=6) R(c,0,j,RW,1,sh(w,-0.12)); for(i=0;i<RW;i+=6) R(c,i,0,1,WH,sh(w,-0.12)); }
@@ -39,7 +40,9 @@ function wallPat(c,S,th,RW){ var w=th.wall||'#2a2035', w2=th.wall2||sh(w,-0.25),
   // alt lambri
   var lh=th.wains===0?0:(th.wains||20); if(lh){ R(c,0,WH-lh,RW,lh,w2); R(c,0,WH-lh,RW,1,sh(w2,0.3)); R(c,0,WH-lh+1,RW,1,INK); if(th.wainsPanel!==false) for(i=4;i<RW;i+=18){ R(c,i,WH-lh+4,13,lh-8,sh(w2,-0.12)); R(c,i,WH-lh+4,13,1,sh(w2,-0.35)); } }
   R(c,0,0,RW,3,sh(w,-0.5)); R(c,0,WH-1,RW,1,INK); R(c,0,WH-2,RW,1,sh(w2,-0.4)); }
+function ambAc(c){ var m=/^#([0-9a-f]{6})$/i.exec(c||''); if(!m) return c; var n=parseInt(m[1],16), f=function(v){ return Math.round(v+(255-v)*0.42); }; return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')'; }
 function floorPat(c,S,th,RW,RH){ var f=th.floor||'#2b2533', p=th.fpat||'tile', i, j, y0=WH, fh=RH-WH;
+  if(G.icDokuDoldur&&icDokuDoldur(c,{wood:'z_parke',concrete:'z_beton'}[p],0,y0,RW,fh,46,th.floor)){ for(j=0;j<6;j++) R(c,0,y0+j,RW,1,'rgba(0,0,0,'+(0.3-j*0.05)+')'); return; }
   R(c,0,y0,RW,fh,f);
   if(p==='tile'||p==='checker'){ var s=p==='checker'?14:18; for(j=0;j*s*SY<fh;j++) for(i=0;i*s*SX*1.6<RW;i++){ var u=i*s*SX*1.6, v=y0+j*s*SY; if(p==='checker'&&(i+j)%2) R(c,u,v,s*SX*1.6,s*SY,th.floor2||sh(f,0.5)); R(c,u,v,s*SX*1.6,1,sh(f,-0.25)); R(c,u,v,1,s*SY,sh(f,-0.25)); } }
   else if(p==='wood'){ for(j=0;j<fh;j+=4){ R(c,0,y0+j,RW,1,sh(f,-0.3)); var off=(j*7)%23; for(i=off;i<RW;i+=46) R(c,i,y0+j,1,4,sh(f,-0.3)); for(i=off+9;i<RW;i+=31) R(c,i,y0+j+2,7,1,sh(f,0.07)); } }
@@ -268,7 +271,7 @@ G.ICP.render=function(INT,drunk){ var S=INT.S, th=themeOf(INT), P=INT.p; T=G.tim
   if(th.fg) th.fg(ax,ex,S,T);
   // ışık: ortam karartma (multiply) + emisif ekleme
   ax.setTransform(1,0,0,1,0,0); ex.setTransform(1,0,0,1,0,0);
-  var amb=th.amb||'#8a80a0'; if(th.ambFn) amb=th.ambFn(S,T); ax.globalCompositeOperation='multiply'; ax.fillStyle=amb; ax.fillRect(0,0,aw,ah);
+  var amb=th.amb||'#8a80a0'; if(th.ambFn) amb=th.ambFn(S,T); amb=ambAc(amb); /* iç mekânlar daha aydınlık */ ax.globalCompositeOperation='multiply'; ax.fillStyle=amb; ax.fillRect(0,0,aw,ah);
   if(th.beams) th.beams(ax,S,T,camX,camY);
   ax.globalCompositeOperation='lighter'; ax.drawImage(E,0,0); ax.globalCompositeOperation='source-over';
   // vinyet

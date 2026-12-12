@@ -57,5 +57,11 @@ var DEC={ cami:[['mihrap',.5,.04,0,46],['minber',.64,.08,0,48],['avize_cami',.35
   pastane:[['icecek_dolabi',.95,.08,0,32],['saksi_bitki',.06,.9,0,20]],
   netcafe:[['icecek_dolabi',.95,.08,0,32],['koliler',.06,.9,20,0]] };
 G.icHDdecor=function(S,L){ var r=DEC[room()]; if(!r||S._hdx) return; S._hdx=1; var W=S.w||760, H=S.h||500; r.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W,y:d[2]*H,tw:d[3],th:d[4],lift:d[5]||0,zb:/seccade|hali|kilim|yoga/.test(d[0])?-1e5:0}); }); };
+/* zemin/duvar dokuları (oda çizimlerinden) */
+var DM=null, DI=null; fetch('gorsel/icdoku.json').then(function(r){ return r.json(); }).then(function(m){ DM=m; var i=new Image(); i.onload=function(){ DI=i; }; i.src='gorsel/icdoku.png'; }).catch(function(){});
+G.icDokuDoldur=function(c,n,x,y,w,h,th,col){ if(!n||!DI||!DM||!DM[n]) return false; var r=DM[n], t=document.createElement('canvas'), k=th/r[3]; t.width=Math.max(2,Math.round(r[2]*k*(n[0]==='z'?1:1))); t.height=Math.max(2,Math.round(r[3]*k*(n[0]==='z'?0.62:1)));
+  var g=t.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(DI,r[0],r[1],r[2],r[3],0,0,t.width,t.height);
+  if(col){ g.globalCompositeOperation='multiply'; g.globalAlpha=0.25; g.fillStyle=col; g.fillRect(0,0,t.width,t.height); g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
+  c.save(); c.fillStyle=c.createPattern(t,'repeat'); c.translate(x,y); c.fillRect(0,0,w,h); c.restore(); return true; };
 G.icHD={ ok:function(){ return ok; } };
 })();
