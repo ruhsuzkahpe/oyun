@@ -27,14 +27,14 @@ var KONUT=['pembe_apt2','krem_apt2','mavi_apt2','dukkanli_apt','pembe_apt2','kre
 function seedOf(b){ var s=((b.seed|0)*2654435761+Math.round(b.x*7+b.y*13))>>>0; return s; }
 function pick(b){ var k=b.kind;
   if(k==='mosque') return 'cami2'; if(k==='police') return 'karakol2'; if(k==='hospital') return 'hastane2'; if(k==='stadium') return 'stadyum'; if(k==='insaat') return 'santiye';
-  if(k==='containers') return 'depo'; if(k==='bazaar') return 'hamam2'; if(k==='fountain') return (seedOf(b)&1)?'saatkulesi':'heykel';
+  if(k==='containers') return 'depo'; if(k==='bazaar') return 'carsi'; if(k==='fountain') return (seedOf(b)&1)?'saatkulesi':'heykel';
   if(k!=='tiled'&&k!=='flat') return null;
   var n=b.name||''; if(n&&!/Apt\./.test(n)){ for(var i=0;i<KW.length;i++) if(KW[i][0].test(n)) return KW[i][1]; var sh=['manav2','kahve2','firin','berber2','banka','kebap2','bakkal']; return sh[seedOf(b)%sh.length]; }
   var s=seedOf(b); if(b.w===2*G.T&&b.h===2*G.T){ if(s%11===0) return 'veteriner'; if(s%4===0) return '_old'; }
   return KONUT[s%KONUT.length]; }
 function region(nm){ var it=B2&&B2.items[nm]; return it&&it.r['192_2']; }
 function thresh(c){ var g=c.getContext('2d'), d=g.getImageData(0,0,c.width,c.height), p=d.data; for(var i=3;i<p.length;i+=4) p[i]=p[i]>110?255:0; g.putImageData(d,0,0); return c; }
-var ISO={netkafe:1,plakci:1,tamirci:1,balikci:1,spor:1,kulup:1,veteriner:1,saatkulesi:1,fener:1,heykel:1,halisaha:1,pembe_apt2:1,krem_apt2:1,mavi_apt2:1,manav2:1,berber2:1,kebap2:1,kahve2:1,hastane2:1,karakol2:1,cami2:1,hamam2:1};
+var ISO={netkafe:1,plakci:1,tamirci:1,balikci:1,spor:1,kulup:1,veteriner:1,saatkulesi:1,fener:1,heykel:1,halisaha:1,pembe_apt2:1,krem_apt2:1,mavi_apt2:1,manav2:1,berber2:1,kebap2:1,kahve2:1,hastane2:1,karakol2:1,cami2:1,hamam2:1,carsi:1};
 /* önden çizilmiş (cepheli) binalar: tabanı yatay olduğu için elmas ayak izine oturtulurken biraz daraltılıp yukarı alınır
    → çizimin duvarı, yürünebilen kaldırıma taşmaz (binanın "içinden geçiyormuş" gibi görünmez) */
 function build(nm,b){ var r=region(nm); if(!r) return null; var S=PX.S||0.5, it=B2.items[nm], wW=b.w, wH=b.h, fr=ISO[nm]?1:0.9, tw=(wW+wH)*S*fr, k=tw*2/(r[2]-2);

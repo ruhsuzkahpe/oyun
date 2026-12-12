@@ -15,6 +15,7 @@ window.onBoot.push(function(){
   for(i=0;i<9;i++){ var a=i/9*TAU+r()*0.4, d2=i===0?0:30+r()*26; AN.cn.lobes.push({x:i===0?0:cos(a)*d2,y:i===0?0:sin(a)*d2,r:i===0?54:34+r()*12,h:112+r()*24}); }
   for(i=0;i<70;i++){ var a2=r()*TAU, d3=r()*78; AN.cn.spots.push({x:cos(a2)*d3,y:sin(a2)*d3,r:3+r()*6,k:r()}); }
   [[-62,-40],[58,-46],[-66,42],[64,40],[0,70]].forEach(function(q,k){ AN.cn.tables.push({x:cx+q[0],y:cy+q[1],n:2+(k%2),sit:k!==4}); });
+  if(window.sahneProp) sahneProp.add('cinar_buyuk',cx,cy+70,{src:'esya',key:'cinar'}); /* piksel görünümde el çizimi Asırlık Çınar + çay bahçesi */
 });
 // ---------------- STADYUM ----------------
 var SEG=44;
@@ -103,7 +104,7 @@ function drawBazaar(b){ if(!domeSpr) mkDome(); var h=b.h3, i, j;
   if(cy>y1) gate(mx-14,y1,mx+14,y1); if(cy<y0) gate(mx-14,y0,mx+14,y0); if(cx<x0) gate(x0,my-14,x0,my+14); if(cx>x1) gate(x1,my-14,x1,my+14);
 }
 // ---------------- ASIRLIK ÇINAR ----------------
-groundHooks.push(function(vis){ var N=AN.cn; if(!N||!vis(N.x-160,N.y-160,320,320)) return; var i,j;
+groundHooks.push(function(vis){ var N=AN.cn; if(!N||!vis(N.x-160,N.y-160,320,320)) return; if(window.PX&&PX.isOn&&PX.esya&&PX.esya('cinar_buyuk')) return; var i,j;
   ctx.fillStyle='rgba(12,26,12,.32)'; ctx.beginPath(); ctx.ellipse(N.x+26,N.y+20,98,86,0,0,TAU); ctx.fill();
   ctx.fillStyle='rgba(190,170,130,.35)'; ctx.beginPath(); ctx.ellipse(N.x,N.y,92,86,0,0,TAU); ctx.fill(); // çakıl zemin
   // semaver kulübesi

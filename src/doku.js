@@ -191,6 +191,7 @@ function mkWave(){ waveCv=mkCanvas(160,160); var g=waveCv.getContext('2d'), r=mu
 var PARKF=[];
 (function(){ for(var k in specials){ if(specials[k]!=='park'||k==='12,5') continue; var a=k.split(','), bi=+a[0], bj=+a[1], ox=bi*BP+4, oy=bj*BP+4;
   PARKF.push({kind:hash2(bi*3+1,bj*5+2)<0.5?'oyun':'spor',x:ox*T+6,y:(oy+2.5)*T+6,w:1.5*T-12,h:1.5*T-12,bi:bi,bj:bj}); } })();
+window.PARKF=PARKF;
 window.onBoot.push(function(){ var n=0; PARKF.forEach(function(f){ for(var i=trees.length-1;i>=0;i--){ var t=trees[i]; if(t.x>f.x-14&&t.x<f.x+f.w+14&&t.y>f.y-14&&t.y<f.y+f.h+14){ trees.splice(i,1); n++; } } });
   if(window.chunkCache&&chunkCache.clear) chunkCache.clear(); });
 function parkFeat(g,f){ var x=f.x,y=f.y,w=f.w,h=f.h,i;

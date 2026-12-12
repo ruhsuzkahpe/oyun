@@ -36,6 +36,24 @@ wrapBox('locker',function(){ var r=room(); return r==='karakol'?'dosya_dolabi':'
     if(it.some(function(x){ return x[2]==='semaver'; })) n='semaver2'; else if(!it.length&&(o.w||0)>=(o.d||0)&&/kumar|kulup/.test(room())) n='bar2';
     if(n&&put(c,fitBox(n,o),X(o.x+(o.w||30)/2),Y(o.y+(o.d||30)))) return; old(c,e,o); }; })();
 wrapBox('tavlaT',function(){ return 'tavla_takim'; });
+/* yeni4: küçük iç eşyalar */
+wrapBox('gramofon',function(){ return 'gramofon2'; });
+wrapBox('maptable',function(){ return 'harita_masa'; });
+wrapBox('speaker',function(){ return 'hoparlor2'; });
+wrapBox('tank',function(){ return 'akvaryum'; });
+wrapBox('rope',function(){ return 'kadife_ip'; });
+(function(){ var old=IK.kasa; if(old) IK.kasa=function(c,e,o){ old(c,e,o); put(c,spr('yazar_kasa',0,20),X(o.x+(o.w||30)*0.7),Y(o.y+(o.d||20)*0.5)); }; })();
+(function(){ var old=IK.pcdesk; if(!old) return; IK.pcdesk=function(c,e,o){ var n=o.n||1, w=o.w||60, s=spr('pc_masa',Math.round(X(w/n)*0.98)); if(!s){ old(c,e,o); return; } if(s.c.height>60) s=spr('pc_masa',0,60); for(var i=0;i<n;i++) put(c,s,X(o.x+w*(i+0.5)/n),Y(o.y+(o.d||30))); }; })();
+(function(){ var old=IK.bins; if(!old) return; IK.bins=function(c,e,o){ var w=o.w||40, n=Math.max(1,Math.round(w/40)), s=spr('cop_kova2',0,18); if(!s){ old(c,e,o); return; } for(var i=0;i<n;i++) put(c,s,X(o.x+w*(i+0.5)/n),Y(o.y+(o.d||20)*0.7)); }; })();
+G.icDuvar=function(c,d,x,y,w,h){ var k=d.k, s=null, cx=x+(w||0)/2, cy=y+(h||0)/2;
+  if(k==='clock'){ s=spr('saat_duvar',0,13); cx=x; cy=y; }
+  else if(k==='frame'){ s=spr('tablo2',w+8); if(s&&s.c.height>h+12) s=spr('tablo2',0,h+12); }
+  else if(k==='window'){ s=spr('pencere2',0,h+8); if(s&&s.c.width>w+16) s=spr('pencere2',w+16); }
+  else if(k==='shelf'){ s=spr('raf_sise',w+4); if(s){ c.drawImage(s.c,Math.round(cx-s.c.width/2),Math.round(y+h-s.c.height+3)); return true; } }
+  else if(k==='_pend'){ s=spr(/kumar|cami|villa/.test(room())?'avize2':'sarkit_lamba',0,Math.max(16,(d.len||14)+10)); if(s){ c.drawImage(s.c,Math.round(x-s.c.width/2),0); return true; } }
+  else if(k==='_fluo'){ s=spr('floresan',Math.max(16,w)); if(s){ c.drawImage(s.c,Math.round(x-s.c.width/2),1); return true; } }
+  if(!s) return false; c.drawImage(s.c,Math.round(cx-s.c.width/2),Math.round(cy-s.c.height/2)); return true; };
+G.icSpr=function(n,tw,th){ return spr(n,tw,th); };
 wrapBox('rulet',function(){ return 'rulet2'; });
 wrapBox('bj',function(){ return 'blackjack2'; });
 wrapBox('poker',function(){ return 'poker2'; });
@@ -68,7 +86,8 @@ function sporHD(){ if(!IK.sporBand||IK.sporBand.__hd) return;
   var w3=IK.sporDambil; if(w3) IK.sporDambil=function(c,e,o){ var s=spr('dambil2',Math.round(X(o.w||60)*0.9)); if(s&&s.c.height>40) s=spr('dambil2',0,40); if(put(c,s,X(o.x+(o.w||30)/2),Y(o.y+(o.d||30)))) return; w3(c,e,o); };
   var w4=IK.sporBarfiks; if(w4) IK.sporBarfiks=function(c,e,o){ if(put(c,spr('barfiks2',0,46),X(o.x),Y(o.y))) return; w4(c,e,o); };
   var w5=IK.sporTorba; if(w5) IK.sporTorba=function(c,e,o){ if(put(c,spr('kum_torbasi2',0,42),X(o.x),Y(o.y))) return; w5(c,e,o); }; }
-G.icHDdecor=function(S,L){ if(room()==='spor') sporHD(); var r=DEC[room()]; if(!r||S._hdx) return; S._hdx=1; var W=S.w||760, H=S.h||500; r.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W,y:d[2]*H,tw:d[3],th:d[4],lift:d[5]||0,zb:/seccade|hali|kilim|yoga/.test(d[0])?-1e5:0}); }); };
+var DEC2={kumar:[['buz_kova',.35,.55,0,16],['kokteyl',.62,.5,18,0]],kulup:[['kokteyl',.8,.3,18,0],['buz_kova',.85,.32,0,16]],karakol:[['kursu',.12,.35,0,30]]};
+G.icHDdecor=function(S,L){ var r2=DEC2[room()]; if(r2&&!S._hdx2){ S._hdx2=1; var W2=S.w||760, H2=S.h||500; r2.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W2,y:d[2]*H2,tw:d[3],th:d[4],lift:0,zb:0}); }); } if(room()==='spor') sporHD(); var r=DEC[room()]; if(!r||S._hdx) return; S._hdx=1; var W=S.w||760, H=S.h||500; r.forEach(function(d){ L.push({k:'hd',n:d[0],x:d[1]*W,y:d[2]*H,tw:d[3],th:d[4],lift:d[5]||0,zb:/seccade|hali|kilim|yoga/.test(d[0])?-1e5:0}); }); };
 /* zemin/duvar dokuları (oda çizimlerinden) */
 var DM=null, DI=null; fetch('gorsel/icdoku.json').then(function(r){ return r.json(); }).then(function(m){ DM=m; var i=new Image(); i.onload=function(){ DI=i; }; i.src='gorsel/icdoku.png'; }).catch(function(){});
 G.icDokuDoldur=function(c,n,x,y,w,h,th,col){ if(!n||!DI||!DM||!DM[n]) return false; var r=DM[n], t=document.createElement('canvas'), k=th/r[3]; t.width=Math.max(2,Math.round(r[2]*k*(n[0]==='z'?1:1))); t.height=Math.max(2,Math.round(r[3]*k*(n[0]==='z'?0.62:1)));

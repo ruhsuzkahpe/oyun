@@ -487,8 +487,8 @@ uiTaps.unshift(function(x,y){
   else { var cs=CONTACTS.filter(contactUnlocked), rh2=min(52,(L.h-60)/max(1,cs.length)); var j=floor((y-(L.y+48))/rh2); if(j>=0&&j<cs.length&&x>L.x+L.w-130) callContact(cs[j]); return true; }
   return true; });
 window.addEventListener('keydown',function(e){ if(!started||dlg||menuUI) return; if(e.key==='j'||e.key==='J'||e.key==='l'||e.key==='L'){ if(storyLogOpen) closeStoryLog(); else if(!civilOpen&&!storyFerry) openStoryLog(); } else if(storyLogOpen&&e.key==='Escape') closeStoryLog(); });
-function drawLogBtn(){ if(!started) return; var r=logBtnRect(); ctx.fillStyle=storyLogOpen?'rgba(255,210,63,.9)':'rgba(18,24,38,.72)'; rr(ctx,r.x,r.y,r.w,r.h,10); ctx.fill();
-  ctx.fillStyle=storyLogOpen?'#3b1d00':'#ffd23f'; ctx.font='bold 10px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('GÖREV',r.x+r.w/2,r.y+r.h/2+1);
+function drawLogBtn(){ if(!started) return; var r=logBtnRect(); if(!(window.PX&&PX.ikonBtn&&PX.ikonBtn('ik_gorev',r,storyLogOpen))){ ctx.fillStyle=storyLogOpen?'rgba(255,210,63,.9)':'rgba(18,24,38,.72)'; rr(ctx,r.x,r.y,r.w,r.h,10); ctx.fill();
+  ctx.fillStyle=storyLogOpen?'#3b1d00':'#ffd23f'; ctx.font='bold 10px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('GÖREV',r.x+r.w/2,r.y+r.h/2+1); }
   if(storyGiver()&&!curM()&&floor(time*2)%2){ ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(r.x+r.w-2,r.y+3,4.5,0,TAU); ctx.fill(); } }
 function wrapDraw(t,x,y,maxw,lh,font,col,maxL){ var Ls=civWrap(t,maxw,font); ctx.font=font; ctx.fillStyle=col; for(var i=0;i<Ls.length&&i<(maxL||9);i++) ctx.fillText(Ls[i],x,y+i*lh); return y+min(Ls.length,maxL||9)*lh; }
 function sideRows(L){ var list=(window.SQ||[]); return {list:list,rh:min(26,(L.h-60)/max(1,list.length))}; }

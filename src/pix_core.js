@@ -2,7 +2,7 @@
 // Tüm sanat kodla, piksel piksel üretilir (özgün; referanslardan kopya yok). 1 dünya birimi = S sanat pikseli (2:1 izometrik).
 (function(){
 var G=window;
-var PX=G.PX={S:0.5, HZ:0.55, K:2, ver:1};
+var PX=G.PX={S:0.5, HZ:0.55, K:2, ver:1, itemHooks:[]};
 var S=PX.S;
 // ---------- renk ----------
 var _Cm={}; function C(hex){ if(typeof hex==='number') return hex; var v=_Cm[hex]; if(v!==undefined) return v; var h=hex.replace('#',''); if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; var r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16); return _Cm[hex]=((255<<24)|(b<<16)|(g<<8)|r)>>>0; }

@@ -75,7 +75,7 @@ function skillMenu(){ var S=[['surus','Sürüş','Daha iyi yol tutuşu ve hız']
 function setBtnRect(){ var r=civBtnRect(); return {x:r.x-40,y:r.y,w:32,h:28}; }
 uiTaps.splice(1,0,function(x,y){ if(!started||menuUI||civilOpen||window.dlg) return false; if(inRect(x,y,setBtnRect())){ settingsMenu(); return true; } return false; });
 window.addEventListener('keydown',function(e){ if(started&&!menuUI&&!window.dlg&&(e.key==='Escape'||e.key==='p')) settingsMenu(); });
-hudHooks.push(function(){ if(!started||civilOpen||window.menuUI||window.dlg) return; var r=setBtnRect(); ctx.fillStyle='rgba(18,24,38,.72)'; rr(ctx,r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.fillStyle='#fff'; for(var i=0;i<3;i++) ctx.fillRect(r.x+9,r.y+8+i*5.5,14,2.4); if(prog.pts>0){ ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(r.x+r.w-2,r.y+3,5,0,TAU); ctx.fill(); }
+hudHooks.push(function(){ if(!started||civilOpen||window.menuUI||window.dlg) return; var r=setBtnRect(); if(!(window.PX&&PX.ikonBtn&&PX.ikonBtn('ik_menu',r))){ ctx.fillStyle='rgba(18,24,38,.72)'; rr(ctx,r.x,r.y,r.w,r.h,10); ctx.fill(); ctx.fillStyle='#fff'; for(var i=0;i<3;i++) ctx.fillRect(r.x+9,r.y+8+i*5.5,14,2.4); } if(prog.pts>0){ ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(r.x+r.w-2,r.y+3,5,0,TAU); ctx.fill(); }
   // seviye çubuğu
   var mx=W-insR-14-clamp(W*0.15,90,140)-108, y=54; ctx.fillStyle='rgba(8,14,22,.6)'; rr(ctx,mx-6,y-17,72,24,8); ctx.fill(); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(mx,y,60,4); ctx.fillStyle='#9fd8ff'; ctx.fillRect(mx,y,60*prog.xp/xpNeed(prog.lvl),4); ctx.font='bold 10px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#cfe8ff'; ctx.fillText('Sv '+prog.lvl,mx,y-8); });
 // menü: devam/yeni

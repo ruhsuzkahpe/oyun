@@ -11,12 +11,16 @@ PX.etk=function(n){ if(!ok){ load(); return null; } var s=C[n]; if(s!==undefined
   s={c:cut(I1,a),c2:cut(I2,b),ox:a[4],oy:a[5],ox2:b[4],oy2:b[5],e:null,e2:null}; if(m.e&&E1&&E2){ s.e=cut(E1,a); s.e2=cut(E2,b); } C[n]=s; return s; };
 /* ---------- geçici nesneler ---------- */
 var P=[];
-function add(n,x,y,o){ o=o||{}; var p={n:n,x:x,y:y,key:o.key||null,ttl:o.ttl||0,mir:!!o.mir}; p.it={draw:drawP,p:p,x:x,y:y}; P.push(p); return p; }
+function add(n,x,y,o){ o=o||{}; var p={n:n,x:x,y:y,key:o.key||null,ttl:o.ttl||0,mir:!!o.mir,src:o.src||null}; p.it={draw:drawP,p:p,x:x,y:y}; P.push(p); return p; }
 function clear(key){ for(var i=P.length-1;i>=0;i--) if(P[i].key===key) P.splice(i,1); }
 function has(key){ for(var i=0;i<P.length;i++) if(P[i].key===key) return true; return false; }
 G.sahneProp={add:add,clear:clear,has:has,list:P};
-function drawP(ax,ex,u,v,night,o){ var s=PX.etk(o.p.n); if(s&&PX.drawEsya) PX.drawEsya(s,u,v,night); }
-if(PX.itemHooks) PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ for(var i=0;i<P.length;i++){ var p=P[i]; if(p.x<wx0-120||p.x>wx1+120||p.y<wy0-120||p.y>wy1+120) continue; push(p.x,p.y,2,p.it); } });
+/* ---------- park oyun alanları (doku.js PARKF): el çizimi kaydırak, salıncak, tahterevalli, kum havuzu, yaylı at, kauçuk zemin ---------- */
+if(G.onBoot) onBoot.push(function(){ var F=G.PARKF||[]; F.forEach(function(f,i){ if(f.kind!=='oyun') return; var x=f.x, y=f.y, w=f.w, h=f.h, o={key:'park',src:'esya'};
+  add(i%2?'kaucuk_yesil':'kaucuk_kirmizi',x+w*0.5,y+h*0.55,o); add('kaydirak',x+w*0.22,y+h*0.3,o); add('salincak',x+w*0.78,y+h*0.32,o);
+  add(i%3?'tahterevalli':'tirmanma',x+w*0.3,y+h*0.86,o); add(i%2?'kum_havuzu':'yayli_at',x+w*0.8,y+h*0.85,o); }); });
+function drawP(ax,ex,u,v,night,o){ var s=o.p.src==='esya'?(PX.esya&&PX.esya(o.p.n)):PX.etk(o.p.n); if(s&&PX.drawEsya) PX.drawEsya(s,u,v,night); }
+PX.itemHooks=PX.itemHooks||[]; PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ for(var i=0;i<P.length;i++){ var p=P[i]; if(p.x<wx0-120||p.x>wx1+120||p.y<wy0-120||p.y>wy1+120) continue; push(p.x,p.y,2,p.it); } });
 if(G.updHooks) updHooks.push(function(dt){ for(var i=P.length-1;i>=0;i--){ var p=P[i]; if(p.ttl>0){ p.ttl-=dt; if(p.ttl<=0) P.splice(i,1); } } });
 function hr(){ return G.gameHour?gameHour():12; }
 /* ---------- düğün / sünnet sahnesi (insan.js çağırır) ---------- */
