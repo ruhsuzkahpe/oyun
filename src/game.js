@@ -929,7 +929,7 @@ var keys={}, isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 var stick=null, held={attack:false,enter:false,run:false,gas:false,brake:false}, ids={}, enterEdge=false, btn={};
 // direksiyon: araçta sol tarafta döndürülen simit + sağda gaz/fren pedalları (dokunmatik varsayılan)
 var wheel={id:null,rot:0,ang0:0,rot0:0,cx:0,cy:0,R:60}, tilt={on:false,g:0}, WHEEL_LOCK=2.2; /* direksiyon parmakla birebir döner; tam kilit ~126° (sağ-sol toplam ~250°) */
-function drvMode(){ var m=window.settings&&settings.surusMod; return m||'oklar'; }
+function drvMode(){ var m=window.settings&&settings.surusMod; return m||'direksiyon'; }
 function wheelMode(){ var m=drvMode(); return !!pl.veh&&(isTouch||window.__forceTouch)&&(m==='direksiyon'||m==='egim'||m==='oklar'); }
 function layoutButtons(){
   var r=clamp(min(W,H)*0.095,30,52)*(window.ctlScale||1);
