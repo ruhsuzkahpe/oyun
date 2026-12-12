@@ -301,6 +301,10 @@ PX.hdOn=function(){ return HXon; };
 function ecut(img,u,v,w,h){ if(w===undefined){ w=img.width; h=img.height; } if(!egHit(u,v,w,h)) return; ex.globalCompositeOperation='destination-out'; if(w===img.width&&h===img.height) ex.drawImage(img,u,v); else ex.drawImage(img,u,v,w,h); }
 function eemit(img,u,v){ ex.globalCompositeOperation='source-over'; ex.drawImage(img,u,v); egMark(u,v,img.width,img.height); }
 PX.egMark=function(u,v,w,h){ egMark(u,v,w,h); };
+function drawEsya(s,u0,v0,night){ var u=u0-s.ox, v=v0-s.oy; ax.drawImage(s.c,u,v); hcut(s.c,u,v);
+  if(HXon&&s.c2){ var x2=u0*2-s.ox2, y2=v0*2-s.oy2; if(HEany){ he.globalCompositeOperation='destination-out'; he.drawImage(s.c2,x2,y2); he.globalCompositeOperation='source-over'; } hdraw(s.c2,0,0,s.c2.width,s.c2.height,x2,y2,s.c2.width,s.c2.height,u,v,s.c.width,s.c.height); if(night&&s.e2&&he){ he.drawImage(s.e2,x2,y2); HEany=true; } }
+  if(night){ ecut(s.c,u,v); if(s.e) eemit(s.e,u,v); } }
+PX.drawEsya=function(s,u0,v0,night){ drawEsya(s,u0,v0,night); };
 function drawItem(it,night){ var o=it.o, u, v, sp;
   switch(it.t){
   case 'b': var b=o; if(false){ worldXf(cam.zoom,0,0); try{ G.drawBuilding3DIso(b); }catch(e){} ax.setTransform(1,0,0,1,0,0); if(night){ ex.globalCompositeOperation='destination-out'; ex.fillStyle='#000'; } return; }
@@ -312,9 +316,9 @@ function drawItem(it,night){ var o=it.o, u, v, sp;
       if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night); return; }
     if(it.fade){ var hc=holed(sp.c,FPX-u,FPY-v); ax.drawImage(hc,u,v); hcut(hc,u,v); if(night){ ecut(hc,u,v); lcut(hc,u,v); if(sp.e) eemit(sp.e,u,v); } return; } ax.drawImage(sp.c,u,v); if(night) lcut(sp.c,u,v); if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night);
     hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
-  case 'tree': sp=PX.treeSprite(o.o); u=Math.round(AXf(o.x,o.y))-18; v=Math.round(AYf(o.x,o.y))-48; ax.drawImage(sp,u,v); ecut2(night,sp,u,v); return;
-  case 'lamp': sp=PX.lampSprite(); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); eemit(sp.e,u,v); } return;
-  case 'prop': sp=PX.propSprite(o.k); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
+  case 'tree': if(PX.esya){ var tn=PX.agacAd(o.o), ts=tn&&PX.esya(tn); if(ts){ drawEsya(ts,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.treeSprite(o.o); u=Math.round(AXf(o.x,o.y))-18; v=Math.round(AYf(o.x,o.y))-48; ax.drawImage(sp,u,v); ecut2(night,sp,u,v); return;
+  case 'lamp': if(PX.esya){ var ls=PX.esya('lamba_klasik'); if(ls){ drawEsya(ls,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.lampSprite(); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); eemit(sp.e,u,v); } return;
+  case 'prop': if(PX.esyaProp){ var pn=PX.esyaProp(o.k,o.x,o.y), ps=pn&&PX.esya(pn); if(ps){ drawEsya(ps,Math.round(AXf(o.x,o.y)),Math.round(AYf(o.x,o.y)),night); return; } } sp=PX.propSprite(o.k); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
   case 'p': case 'pl': var q=o; if(it.t==='pl'){ q=plPed(); } var lk=PX.pedLook(q), fc=pedFacing(q.a||0), mv=it.t==='pl'?pl._moving:(q.state==='walk'||q.state==='flee'||q.state==='run'||(q.vx||q.vy)), fr=mv?(Math.floor((q.ph!==undefined?q.ph:(G.time*8+(q.id||0)*7))*1.0)%4+4)%4:0;
     if(it.t==='pl') fr=pl._moving?(Math.floor(pl.walk*0.8)%4+4)%4:0;
     var sitH=(it.t==='pl'?!!G.__plSit:!!q.sit)&&!mv, hd=G.insanHD?insanHD.frame(q,it.t==='pl',q.a||0,mv,fr,false,sitH):null; /* hazır çizilmiş karakter (insan.js) */
