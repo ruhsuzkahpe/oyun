@@ -142,23 +142,25 @@ if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl||!G.vehicles) re
 var ES_KEY='ys_esiyok_v1', ESF={n:'Eşiyok',col:'#c8b48a',pants:'#2b2b2b',skin:'#e0ac85',hair:'#3a2a1a',style:'short',tc:'#ffd23f',sun:1};
 function esiyokSoyle(){ var ad=(G.plAd&&plAd())||'', A=ad||'yabancı', E=ESF, p=null;
   try{ var w=G.randomSidewalkPoint?randomSidewalkPoint(pl.x,pl.y,26,60):null; p=scenePed(w?w.x:pl.x+30,w?w.y:pl.y+10,{hdKind:'dedektif',male:true,name:'Eşiyok'}); p.a=Math.atan2(pl.y-p.y,pl.x-p.x); }catch(e){}
-  var hayat=[[E,"Kumarhanede rulet çevirirsin. Kasa hep kazanır derler, sen yine de bir dene bakalım."],
-    [E,"Ezan okununca camiye uğrarsın. Yusuf İmam cemaatle namaz kıldırır; kafan da kalbin de dinlenir."],
-    [E,"Gece Kulüp Martı'da takılırsın. Kapıdaki koruma önce ayakkabına bakar, sonra yüzüne. Sırası önemli."],
-    [E,"Ya da hiçbir şey yapmazsın: sahile inersin, oltayı atarsın, balık tutarsın. O da bir hayat, hem de güzel bir hayat."],
-    [E,"Demir Spor'da PT Burak sana program yazar. Kahvede okey, halı sahada maç, sokakta kestaneci... Say say bitmez."],
-    [E,"Bir de şunu bil: mahalle seni izliyor. İyilik yaparsan itibar kazanırsın, kötülük yaparsan polis yıldızları yanar."],
-    [E,"İnan bana, detaylar hoşuna gidecek. Telefonundaki haritada her yer yazıyor, gerisini sokaklar anlatır. 😉"]];
-  var L=[[E,"Pssst! "+(ad?ad+"! ":"")+"Buraya, buraya bak. Evet sen, şaşkın şaşkın etrafına bakan."],
-    [E,"Ben Eşiyok. Eşim yok, benzerim yok, sana hikâyeyi önceden anlatmak gibi bir huyum da yok. Sadece yol gösteririm."],
-    ['sen',"Sen kimsin ya? Nereden çıktın birden?"],
-    [E,"Her mahallede bir Eşiyok vardır. Herkes tanır, kimse nerede oturduğunu bilmez. Neyse, konumuz ben değilim, sensin "+A+"."],
-    [E,"Bu şehirde senin görevlerin var. Hüseyin Abi seni bekliyor; görevler ondan başlar. Yaptıkça hem şehir değişir hem sen."],
-    [E,"Ama acele yok. Görevlerin dışında burada kocaman bir yaşantın olacak.",{opts:[
-      {t:'Mesela ne yapabilirim?',next:hayat.concat([['sen',"Peki sana nasıl ulaşırım?"],[E,"Ulaşamazsın. Ben seni bulurum. Hadi bakalım, şehir senin "+A+"!"]])},
-      {t:'Tamam tamam, anladım 🙂',next:[[E,"Aceleci. Beğendim. Rulet, cami, kulüp, balık, spor... Hepsi orada duruyor."],[E,"Ben seni bulurum. Şehir senin "+A+"!"]]}]}]];
+  var hayat=[[E,"Kumarhanede rulet döner. Kim kazanır, kim kaybeder... Kasanın kime ait olduğunu bilsen şaşırırsın."],
+    [E,"Ezan okununca camiye git. Yusuf İmam cemaatle namaz kıldırır. Saflarda kimin yanında durduğuna dikkat et."],
+    [E,"Gece Kulüp Martı'da takıl. Müzik yüksek, ışıklar loş. İnsanlar orada gündüz söylemediklerini söyler."],
+    [E,"Sahile in, olta at. Balık tutan adam her şeyi görür ama kimse ondan şüphelenmez. Bunu aklında tut."],
+    [E,"Demir Spor'da PT Burak'la çalış. Bu şehirde güçlü olmak işine yarayacak, ne zaman olduğunu sonra anlarsın."],
+    [E,"Mahalle seni izliyor. İyilik yaparsan kapılar açılır, kötülük yaparsan polis yıldızları yanar. Ama bil ki bazı kapılar sadece karanlıkta açılır."]];
+  var L=[[E,"Ahmet... pardon, "+(ad||"yabancı")+". Kusura bakma, dosyandaki eski isim gözüme takıldı."],
+    ['sen',"Ne dosyası? Sen kimsin?"],
+    [E,"Bana Eşiyok derler. Gerçek adımı bilen üç kişi vardı. İkisi emekli oldu."],
+    [E,"Yeditepe'ye hoş geldin. Burası haritada küçük bir şehir gibi görünür ama her sokağın altında başka bir sokak vardır."],
+    ['sen',"Benden ne istiyorsun?"],
+    [E,"Şimdilik hiçbir şey. Hüseyin Abi seni bekliyor; görevlerin ondan başlar. Onu dinle. Ama her söylediğine inanma."],
+    [E,"Görevlerin bir hikâye anlatacak. Hikâyenin sonunda kimin iyi, kimin kötü olduğuna sen karar vereceksin. Ya da sana öyle olduğunu düşündürecekler.",{opts:[
+      {t:'Görevler dışında ne yapabilirim?',next:hayat.concat([['sen',"Peki sana nasıl ulaşacağım?"],[E,"Ulaşamazsın. Biz seni buluruz."]])},
+      {t:'Biz mi? Kimsiniz siz?',next:[[E,"Sorulara cevap vermek benim işim değil. Sormak senin işin. Doğru soruları sorarsan cevaplar kendiliğinden gelir."],[E,"Rulet, cami, kulüp, balık, spor... Şehir sana ne isterse onu sunar. Sen sadece gözlerini açık tut."],[E,"Bir dahaki sefere sen beni aramayacaksın. Biz seni buluruz."]]}]}],
+    [E,"Telefonunu cebinde tut. Bazen bilinmeyen bir numara arar. Açıp açmamak sana kalmış."],
+    [E,"Hoşça kal, "+(ad||"yabancı")+". Bu konuşma hiç yaşanmadı."]];
   showDialog(L,function(){ try{ localStorage.setItem(ES_KEY,'1'); }catch(e){} if(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; setTimeout(function(){ var i=peds.indexOf(p); if(i>=0&&Math.hypot(p.x-pl.x,p.y-pl.y)>60) peds.splice(i,1); },9000); }
-    if(G.toast) toast('Eşiyok kalabalığa karıştı. Arkasına baktığında çoktan gitmişti...',3.2); }); }
+    if(G.toast) toast('Döndüğünde Eşiyok yoktu. Yerde yarısı yanmış bir dosya kâğıdı duruyordu: "Gözlem altında."',3.6); }); }
 var ES={t:2.2, done:false}; try{ ES.done=!!localStorage.getItem(ES_KEY); }catch(e){}
 if(G.updHooks) updHooks.push(function(dt){ if(ES.done||!G.started||!G.pl||!G.showDialog) return; if(G.dlg||G.paused||G.__inInterior||pl.veh||G.menuUI) return; ES.t-=dt; if(ES.t>0) return; ES.done=true; esiyokSoyle(); });
 G.esiyok=function(){ esiyokSoyle(); };
