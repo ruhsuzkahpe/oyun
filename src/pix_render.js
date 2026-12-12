@@ -100,7 +100,7 @@ function bSprite(b,night){ var hd=PX.binaHD&&PX.binaHD(b,night); if(hd) return h
 var items=[], NI=0;
 // gece: özel çizimler arkadaki ışığı (pencere vb.) kessin diye fillRect/drawImage emisif katmandan da düşülür
 var CUT=null, CUTA=null, CUTE=null; function cutCtx(ax,ex){ if(CUT&&CUTA===ax&&CUTE===ex) return CUT; CUTA=ax; CUTE=ex; if(typeof Proxy==='undefined') return ax;
-  function cut(f){ ex.save(); try{ ex.setTransform(ax.getTransform()); }catch(e){} ex.globalCompositeOperation='destination-out'; ex.globalAlpha=1; f(ex); ex.restore(); if(HXon&&HGany){ hx.save(); try{ var m=ax.getTransform(); hx.setTransform(m.a*2,m.b*2,m.c*2,m.d*2,m.e*2,m.f*2); }catch(e){} hx.globalCompositeOperation='destination-out'; hx.globalAlpha=1; f(hx); hx.restore(); } }
+  function cut(f){ ex.save(); try{ ex.setTransform(ax.getTransform()); }catch(e){} ex.globalCompositeOperation='destination-out'; ex.globalAlpha=1; f(ex); ex.restore(); if(HXon&&HGany){ hx.save(); try{ var m=ax.getTransform(); hx.setTransform(m.a*2,m.b*2,m.c*2,m.d*2,m.e*2,m.f*2); }catch(e){} hx.globalCompositeOperation='destination-out'; hx.globalAlpha=1; f(hx); hx.restore(); if(HEany){ he.save(); try{ var m2=ax.getTransform(); he.setTransform(m2.a*2,m2.b*2,m2.c*2,m2.d*2,m2.e*2,m2.f*2); }catch(e){} he.globalCompositeOperation='destination-out'; f(he); he.restore(); } } }
   var FR=function(x,y,w,h){ ax.fillRect(x,y,w,h); if(String(ax.fillStyle).indexOf('rgba')<0) cut(function(c){ c.fillStyle='#000'; c.fillRect(x,y,w,h); }); };
   var DI=function(){ var a=arguments; ax.drawImage.apply(ax,a); cut(function(c){ c.drawImage.apply(c,a); }); };
   CUT=new Proxy(ax,{get:function(t,k){ if(k==='fillRect') return FR; if(k==='drawImage') return DI; var v=t[k]; return typeof v==='function'?v.bind(t):v; },set:function(t,k,v){ t[k]=v; return true; }}); return CUT; }
@@ -194,7 +194,7 @@ PX.renderWorld=function(){
   if(PX.itemHooks) for(var ih=0;ih<PX.itemHooks.length;ih++){ try{ PX.itemHooks[ih](function(x,y,r,o){ if(!o.big&&!scr(x,y,90,120)) return; if(o.x===undefined||o._hp){ o.x=x; o.y=y; o._hp=1; } item(constrain(x,y,r||4,visB),'fn',o); },wx0,wy0,wx1,wy1,vis); }catch(e){} }
   sortItems();
   ex.setTransform(1,0,0,1,0,0); ex.globalCompositeOperation='source-over'; ex.clearRect(0,0,aw,ah); egClear();
-  HXon=!!(G.insanHD&&insanHD.ok()&&!(G.settings&&settings.hdKatman===false)); if(HXon){ if(!HX||HX.width!==aw*2||HX.height!==ah*2){ HX=mkCanvas(aw*2,ah*2); hx=HX.getContext('2d'); HXT=mkCanvas(aw*2,ah*2); hxt=HXT.getContext('2d'); } hx.setTransform(1,0,0,1,0,0); hx.globalCompositeOperation='source-over'; hx.globalAlpha=1; hx.imageSmoothingEnabled=false; hx.clearRect(0,0,HX.width,HX.height); hgClear(); }
+  HXon=!!(G.insanHD&&insanHD.ok()&&!(G.settings&&settings.hdKatman===false)); if(HXon){ if(!HX||HX.width!==aw*2||HX.height!==ah*2){ HX=mkCanvas(aw*2,ah*2); hx=HX.getContext('2d'); HXT=mkCanvas(aw*2,ah*2); hxt=HXT.getContext('2d'); } hx.setTransform(1,0,0,1,0,0); hx.globalCompositeOperation='source-over'; hx.globalAlpha=1; hx.imageSmoothingEnabled=false; hx.clearRect(0,0,HX.width,HX.height); hgClear(); HEany=false; if(night){ if(!HE||HE.width!==aw*2||HE.height!==ah*2){ HE=mkCanvas(aw*2,ah*2); he=HE.getContext('2d'); } he.setTransform(1,0,0,1,0,0); he.globalCompositeOperation='source-over'; he.clearRect(0,0,HE.width,HE.height); } }
   /* oyuncunun önünde kalan binayı saydamlaştır (izometrik örtme) */
   var ipl=-1; for(i=0;i<NI;i++){ var it0=items[i]; it0.fade=0; if(it0.t==='pl'||(it0.t==='v'&&it0.o===pl.veh)){ ipl=i; } }
   if(ipl>=0){ var fpx=Math.round(AXf(pl.x,pl.y)), fpy=Math.round(AYf(pl.x,pl.y))-10; FPX=fpx; FPY=fpy; for(i=ipl+1;i<NI;i++){ var ib=items[i]; if(ib.t!=='b') continue; var bsp=bSprite(ib.o,night); if(!bsp) continue; var bu=Math.round(AXf(ib.o.x,ib.o.y))-bsp.ox, bv=Math.round(AYf(ib.o.x,ib.o.y))-bsp.oy; if(fpx<bu||fpy<bv||fpx>=bu+bsp.c.width||fpy>=bv+bsp.c.height) continue; if(occAt(bsp,fpx-bu,fpy-bv)) ib.fade=1; } }
@@ -222,7 +222,7 @@ PX.renderWorld=function(){
   if(HXon&&HGany){ var src=HX, tn=PX._tint; if(tn&&(tn[0]<254||tn[1]<254||tn[2]<254)||PX._lh){ hxt.setTransform(1,0,0,1,0,0); hxt.globalAlpha=1; hxt.imageSmoothingEnabled=false; hxt.globalCompositeOperation='copy'; hxt.drawImage(HX,0,0);
       if(tn&&(tn[0]<254||tn[1]<254||tn[2]<254)){ hxt.globalCompositeOperation='multiply'; hxt.fillStyle='rgb('+(tn[0]|0)+','+(tn[1]|0)+','+(tn[2]|0)+')'; hxt.fillRect(0,0,HXT.width,HXT.height); }
       if(PX._lh&&!PX.gpu){ try{ hxt.globalCompositeOperation='lighter'; hxt.drawImage(L,0,0,aw,ah,0,0,aw*2,ah*2); }catch(e){} }
-      hxt.globalCompositeOperation='destination-in'; hxt.drawImage(HX,0,0); hxt.globalCompositeOperation='source-over'; src=HXT; }
+      if(HEany&&HE){ hxt.globalCompositeOperation='lighter'; hxt.drawImage(HE,0,0); } hxt.globalCompositeOperation='destination-in'; hxt.drawImage(HX,0,0); hxt.globalCompositeOperation='source-over'; src=HXT; }
     ctx.drawImage(src,0,0,aw*2,ah*2,-Math.round(FRU*K*RS),-Math.round(FRV*K*RS),aw*K*RS,ah*K*RS); }
   ctx.imageSmoothingEnabled=true;
   // ---- ana tuvalde (tam çözünürlük): balonlar, yüzen yazılar, ok, araç halkası ----
@@ -262,6 +262,8 @@ function holeMask(){ if(HOLE) return HOLE; var rx=24, ry=30, w=rx*2+1, h=ry*2+1,
 function holed(c,hx,hy){ var m=holeMask(); if(!HC||HC.width<c.width||HC.height<c.height){ HC=mkCanvas(Math.max(c.width,HC?HC.width:0),Math.max(c.height,HC?HC.height:0)); HCX=HC.getContext('2d'); }
   HCX.globalCompositeOperation='copy'; HCX.drawImage(c,0,0); HCX.globalCompositeOperation='destination-out'; HCX.drawImage(m.c,Math.round(hx-m.rx),Math.round(hy-m.ry)); HCX.globalCompositeOperation='source-over';
   if(HC.width!==c.width||HC.height!==c.height){ HCX.clearRect(c.width,0,HC.width-c.width,HC.height); HCX.clearRect(0,c.height,HC.width,HC.height-c.height); } return HC; }
+var H2P={}; function holed2(c,hx2,hy2,slot){ var m=holeMask(), k=slot||'c', o=H2P[k]; if(!o||o.width<c.width||o.height<c.height){ o=H2P[k]=mkCanvas(Math.max(c.width,o?o.width:0),Math.max(c.height,o?o.height:0)); o._g=o.getContext('2d'); }
+  var g=o._g; g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,o.width,o.height); g.drawImage(c,0,0); g.globalCompositeOperation='destination-out'; g.imageSmoothingEnabled=false; g.drawImage(m.c,Math.round(hx2-m.rx*2),Math.round(hy2-m.ry*2),m.c.width*2,m.c.height*2); g.globalCompositeOperation='source-over'; return o; }
 /* gece ışık havuzları ayrı katmanda: binalar çizilirken arkalarında kalan havuz kısmı kesilir (çatıya ışık boyanmasın) */
 var LG=new Uint8Array(1), lgw=0, lgh=0;
 function lgMark(u,v,w,h){ var x0=Math.max(0,u>>4), x1=Math.min(lgw-1,(u+w)>>4), y0=Math.max(0,v>>4), y1=Math.min(lgh-1,(v+h)>>4); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++) LG[y*lgw+x]=1; }
@@ -286,11 +288,12 @@ function egHit(u,v,w,h){ var x0=Math.max(0,u>>4), x1=Math.min(egw-1,(u+w)>>4), y
 /* gece ışık katmanı: önde kalan sprite arkadaki ışığı keser — yalnız o bölgede ışık varsa (çağrı sayısını yarıya indirir) */
 function ecutS(img,sx,sy,w,h,u,v,dw,dh){ dw=dw||w; dh=dh||h; if(!egHit(u,v,dw,dh)) return; ex.globalCompositeOperation='destination-out'; ex.drawImage(img,sx,sy,w,h,u,v,dw,dh); }
 /* ---- HD katman: karakter ve araçlar 2 kat çözünürlükte ayrı tuvale çizilir; önlerine geçen her şey bu katmandan silinir ---- */
+var HE=null, he=null, HEany=false, HC2=null, HCX2=null; /* HE: HD gece ışığı (bina pencereleri) */
 var HX=null, hx=null, HXT=null, hxt=null, HXon=false, HG=null, hgw=0, hgh=0, HGany=false;
 function hgClear(){ var w=(aw>>4)+2, h=(ah>>4)+2; if(!HG||hgw!==w||hgh!==h){ hgw=w; hgh=h; HG=new Uint8Array(w*h); } else HG.fill(0); HGany=false; }
 function hmark(u,v,w,h){ if(!HG) return; HGany=true; var x0=Math.max(0,u>>4), x1=Math.min(hgw-1,(u+w)>>4), y0=Math.max(0,v>>4), y1=Math.min(hgh-1,(v+h)>>4); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++) HG[y*hgw+x]=1; }
 function hgHit(u,v,w,h){ if(!HXon||!HGany) return false; var x0=Math.max(0,u>>4), x1=Math.min(hgw-1,(u+w)>>4), y0=Math.max(0,v>>4), y1=Math.min(hgh-1,(v+h)>>4); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++) if(HG[y*hgw+x]) return true; return false; }
-function hcut(img,u,v,w,h){ if(!HXon) return; if(w===undefined){ w=img.width; h=img.height; } if(!hgHit(u,v,w,h)) return; hx.globalCompositeOperation='destination-out'; hx.globalAlpha=1; hx.drawImage(img,0,0,img.width,img.height,u*2,v*2,w*2,h*2); hx.globalCompositeOperation='source-over'; }
+function hcut(img,u,v,w,h){ if(!HXon) return; if(w===undefined){ w=img.width; h=img.height; } if(!hgHit(u,v,w,h)) return; hx.globalCompositeOperation='destination-out'; hx.globalAlpha=1; hx.drawImage(img,0,0,img.width,img.height,u*2,v*2,w*2,h*2); hx.globalCompositeOperation='source-over'; if(HEany){ he.globalCompositeOperation='destination-out'; he.drawImage(img,0,0,img.width,img.height,u*2,v*2,w*2,h*2); he.globalCompositeOperation='source-over'; } }
 function ecut2(night,img,u,v,w,h){ hcut(img,u,v,w,h); if(night) ecut(img,u,v,w,h); }
 function hdraw(c,sx,sy,sw,sh,x2,y2,w2,h2,u,v,w,h){ hx.globalAlpha=ax.globalAlpha; hx.drawImage(c,sx,sy,sw,sh,x2,y2,w2,h2); hx.globalAlpha=1; hmark(u,v,w,h); }
 PX.hdPut=function(img,x2,y2,u,v,w,h){ if(!HXon||!img) return false; hdraw(img,0,0,img.width,img.height,x2,y2,img.width,img.height,u,v,w,h); return true; };
@@ -301,7 +304,13 @@ PX.egMark=function(u,v,w,h){ egMark(u,v,w,h); };
 function drawItem(it,night){ var o=it.o, u, v, sp;
   switch(it.t){
   case 'b': var b=o; if(false){ worldXf(cam.zoom,0,0); try{ G.drawBuilding3DIso(b); }catch(e){} ax.setTransform(1,0,0,1,0,0); if(night){ ex.globalCompositeOperation='destination-out'; ex.fillStyle='#000'; } return; }
-    sp=bSprite(b,night); if(!sp){ bPlace(b,night); return; } u=Math.round(AXf(b.x,b.y))-sp.ox; v=Math.round(AYf(b.x,b.y))-sp.oy; if(it.fade){ var hc=holed(sp.c,FPX-u,FPY-v); ax.drawImage(hc,u,v); hcut(hc,u,v); if(night){ ecut(hc,u,v); lcut(hc,u,v); if(sp.e) eemit(sp.e,u,v); } return; } ax.drawImage(sp.c,u,v); if(night) lcut(sp.c,u,v); if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night);
+    sp=bSprite(b,night); if(!sp){ bPlace(b,night); return; } u=Math.round(AXf(b.x,b.y))-sp.ox; v=Math.round(AYf(b.x,b.y))-sp.oy;
+    if(sp.c2&&HXon){ var bu0=Math.round(AXf(b.x,b.y)), bv0=Math.round(AYf(b.x,b.y)), x2=bu0*2-sp.ox2, y2=bv0*2-sp.oy2, hc1=it.fade?holed(sp.c,FPX-u,FPY-v):sp.c, hc2=it.fade?holed2(sp.c2,FPX*2-x2,FPY*2-y2):sp.c2;
+      ax.drawImage(hc1,u,v); hcut(hc1,u,v); if(HEany){ he.globalCompositeOperation='destination-out'; he.drawImage(hc2,x2,y2); he.globalCompositeOperation='source-over'; }
+      hdraw(hc2,0,0,hc2.width,hc2.height,x2,y2,hc2.width,hc2.height,u,v,sp.c.width,sp.c.height);
+      if(night){ ecut(hc1,u,v); lcut(hc1,u,v); if(sp.e2){ var ee=it.fade?holed2(sp.e2,FPX*2-x2,FPY*2-y2,'e'):sp.e2; he.drawImage(ee,x2,y2); HEany=true; } if(sp.e) eemit(sp.e,u,v); }
+      if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night); return; }
+    if(it.fade){ var hc=holed(sp.c,FPX-u,FPY-v); ax.drawImage(hc,u,v); hcut(hc,u,v); if(night){ ecut(hc,u,v); lcut(hc,u,v); if(sp.e) eemit(sp.e,u,v); } return; } ax.drawImage(sp.c,u,v); if(night) lcut(sp.c,u,v); if(b.kind==='mosque'&&b._mt&&G.ezanAktif&&ezanAktif()) ezanWaves(b,u,v,night);
     hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
   case 'tree': sp=PX.treeSprite(o.o); u=Math.round(AXf(o.x,o.y))-18; v=Math.round(AYf(o.x,o.y))-48; ax.drawImage(sp,u,v); ecut2(night,sp,u,v); return;
   case 'lamp': sp=PX.lampSprite(); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); hcut(sp.c,u,v); if(night){ ecut(sp.c,u,v); eemit(sp.e,u,v); } return;
