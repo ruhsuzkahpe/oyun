@@ -100,7 +100,8 @@ var HRATE={araba:1,taksi:1.08,spor:1.18,suv:0.92,kamyonet:0.86,dolmus:0.9,otobus
 var HORNS={araba:{f:[392,494],h:0.24,lp:1800,v:0.05},taksi:{f:[415,523],h:0.09,rep:2,gap:0.15,lp:2000,v:0.05},spor:{f:[466,587],h:0.2,lp:2800,v:0.05},
   suv:{f:[349,440],h:0.3,lp:1500,v:0.055},kamyonet:{f:[330,415],h:0.32,lp:1300,v:0.055},dolmus:{f:[311,392],h:0.14,rep:2,gap:0.2,lp:1500,v:0.055},
   otobus:{f:[147,185,220],h:0.6,lp:900,w:'sawtooth',v:0.06},motor:{f:[620],h:0.12,lp:3200,v:0.04},polis:{yelp:true,v:0.05},ambulans:{f:[659,784],h:0.22,lp:2400,v:0.05}};
-function hornSnd(v,t){ var type=v?v.type:'araba', H=HORNS[type]||HORNS.araba, own=v&&v===pl.veh, o=own?{d:A.sfx,v:1}:wOut(v?v.x:undefined,v?v.y:undefined,750,1); if(!o) return;
+var _npcHorn=-9; /* başkalarının kornası: en fazla ~2.5 sn'de bir (sürekli korna gürültüsü olmasın) */
+function hornSnd(v,t){ var type=v?v.type:'araba', H=HORNS[type]||HORNS.araba, own=v&&v===pl.veh; if(!own){ if(now()-_npcHorn<2.5) return; _npcHorn=now(); } var o=own?{d:A.sfx,v:1}:wOut(v?v.x:undefined,v?v.y:undefined,750,1); if(!o) return;
   if(G.SB&&SB.has('korna')){ var hr=(HRATE[type]||1)*(own?1:1+rnd(-0.03,0.03)), hd=clamp((H.h||0.2)*1.7+0.1,0.16,1.1); for(var q=0;q<(H.rep||1);q++) S('korna',o,own?0.5:0.6,hr,q*((H.gap||0.15)+hd*0.6),{off:0.02,dur:hd}); return; }
   if(H.yelp){ note('square',700,t,{a:0.01,h:0.18,r:0.08,v:H.v*o.v,f2:1500,ft:0.2,dst:mkFilt('lowpass',2500,1,o.d)}); return; }
   var lp=mkFilt('lowpass',H.lp,1.5,o.d); if(!own) lp.connect(A.echoIn);
@@ -236,7 +237,7 @@ function heliUpdate(){ var h=G.heli, on=h&&!h.dead&&!G.muted&&!G.__inInterior&&G
   heliL.g.gain.setTargetAtTime(0.6*k*k*(paused?0.3:1),now(),0.2); if(heliP) heliP.pan.setTargetAtTime(clamp((h.x-pl.x)/420,-0.8,0.8),now(),0.1); }
 var _stepI=0;
 function footstep(){ var t=now(), ty=tget(floor(pl.x/T),floor(pl.y/T)), run=!!G.ctlRunning, v=run?0.1:0.06, wet=G.weather?weather.wet:0;
-  var fk=(ty===PARK||ty===GRASS)?'adim_kum':ty===PIER?'adim_tahta':(wet>0.45||(G.PX&&PX.snowK>0.5))?'adim_islak':'adim_tas'; if(SD(fk,run?0.4:0.28,1+rnd(-0.07,0.07))) return;
+  var fk=(ty===PARK||ty===GRASS)?'adim_kum':ty===PIER?'adim_tahta':(wet>0.45||(G.PX&&PX.snowK>0.5))?'adim_islak':'adim_tas'; if(SD(fk,run?0.26:0.17,1+rnd(-0.07,0.07))) return;
   if(ty===PARK||ty===GRASS){ nz(t,0.07,v*0.8,'bandpass',rnd(2400,3400),0.7,A.sfx); }
   else if(ty===PIER){ note('triangle',rnd(170,210),t,{a:0.002,r:0.07,v:v*0.9,f2:110,dst:A.sfx}); nz(t,0.04,v*0.5,'bandpass',650,1,A.sfx); }
   else { nz(t,0.03,v,'bandpass',rnd(1700,2500),1.2,A.sfx); note('sine',rnd(140,175),t,{a:0.002,r:0.045,v:v*0.7,f2:80,dst:A.sfx}); }
@@ -246,7 +247,7 @@ function footstep(){ var t=now(), ty=tget(floor(pl.x/T),floor(pl.y/T)), run=!!G.
 var amb={hum:null,wave:null,rain:null,mur:null,wind:null,kus:null,cri:null}, ambTick=0, envS={water:0,park:0,peds:0,cars:0,tx:-9,ty:-9,mosque:null}, ezan=null, ezanDone={};
 var EZAN_H=[5.75,12.9,15.9,18.35,19.85];
 /* ortam döngüleri: gerçek kayıtlar (trafik, dalga, yağmur, kalabalık, rüzgâr, kuş, cırcır). Kayıt henüz yüklenmediyse gürültü yedeği, yüklenince değişir */
-var AMBK={hum:'l_trafik',wave:'l_dalga',rain:'l_yagmur',mur:'l_kalabalik',wind:'l_ruzgar',kus:'l_kus',cri:'l_cirkirk'}, AMBM={hum:1.6,wave:1.3,rain:1.0,mur:0.9,wind:1.3,kus:1,cri:1};
+var AMBK={hum:'l_trafik',wave:'l_dalga',rain:'l_yagmur',mur:'l_kalabalik',wind:'l_ruzgar',kus:'l_kus',cri:'l_cirkirk'}, AMBM={hum:1.0,wave:1.0,rain:0.9,mur:0.5,wind:1.0,kus:0.6,cri:0.6}; /* ortam sesleri arka planda kalsın: oyuncunun dikkatini dağıtmasın */
 var AMBS={hum:[1,'lowpass',260,0.7],wave:[1,'lowpass',520,0.7],rain:[0,'highpass',900,0.5],mur:[0,'bandpass',480,0.9],wind:[0,'bandpass',420,2.5]};
 function mkAmb(n){ var k=AMBK[n]; if(G.SB&&SB.has(k)){ var fl=mkFilt('lowpass',16000,0.5,A.amb), L=SB.loop(k,fl,0); if(L){ L.f=fl; L.smp=true; return L; } } var q=AMBS[n]; if(!q) return null; var L2=loopSrc(q[0]?BB:NB,q[1],q[2],q[3],A.amb); L2.syn=true; return L2; }
 function stopAmb(L){ if(!L) return; if(L.smp) SB.stop(L,0.3); else stopLoop(L); }
@@ -271,12 +272,12 @@ function ambUpdate(dt){
   var wind=W2.type==='saganak'?0.06:W2.type==='yagmur'?0.02:W2.type==='bulutlu'?0.012:0.004; if(amb.wind.smp) aG('wind',wind*8*(0.6+0.4*sin(time*0.37))*pz,0.8); else { aG('wind',wind*(0.6+0.4*sin(time*0.37))*pz,0.8); amb.wind.f.frequency.setTargetAtTime(300+250*(0.5+0.5*sin(time*0.23)),t,0.5); }
   aG('kus',(day&&rain<0.2&&h<19.5?(0.15+0.85*envS.park)*0.35:0)*(inCar?0.4:1)*pz,1.2); aG('cri',(!day&&rain<0.2?(0.2+0.8*envS.park)*0.3:0)*(inCar?0.3:1)*pz,1.2);
   if(paused||G.__inInterior) return; var R=Math.random(), px=pl.x+rnd(-320,320), py=pl.y+rnd(-240,240);
-  if(day&&rain<0.2&&h<19.5&&R<(amb.kus&&amb.kus.smp?0.02+0.08*envS.park:0.04+0.3*envS.park)) chirp(px,py,inCar?0.5:1);
+  if(day&&rain<0.2&&h<19.5&&R<(amb.kus&&amb.kus.smp?0.006+0.03*envS.park:0.04+0.3*envS.park)) chirp(px,py,inCar?0.5:1);
   else if(!day&&rain<0.2&&envS.park>0&&R<0.35*envS.park+0.03) cricket(px,py,1);
-  if(envS.water>0.05&&h>6&&h<20&&Math.random()<0.06*envS.water+0.01) gullSnd(px,py,1);
-  if(envS.water>0.25&&Math.random()<0.004) shipHorn(pl.x+rnd(-900,900),pl.y+700);
-  if(!day&&Math.random()<0.012) barkSnd(pl.x+rnd(-900,900),pl.y+rnd(-700,700),0.6);
-  if(day&&envS.cars<3&&Math.random()<0.015){ var hv={type:pick(['araba','taksi','dolmus','kamyonet','araba','motor']),x:pl.x+rnd(-600,600),y:pl.y+rnd(-500,500)}; hornSnd(hv,t); }
+  if(envS.water>0.05&&h>6&&h<20&&Math.random()<0.012*envS.water+0.002) gullSnd(px,py,1);
+  if(envS.water>0.25&&Math.random()<0.0015) shipHorn(pl.x+rnd(-900,900),pl.y+700);
+  if(!day&&Math.random()<0.004) barkSnd(pl.x+rnd(-900,900),pl.y+rnd(-700,700),0.6);
+  if(day&&envS.cars<3&&Math.random()<0.004){ var hv={type:pick(['araba','taksi','dolmus','kamyonet','araba','motor']),x:pl.x+rnd(-600,600),y:pl.y+rnd(-500,500)}; hornSnd(hv,t); }
 }
 function ezanUpdate(on){
   if(!G.gameHour) return; var h=gameHour(), dc=G.dayCount||1, EH=(G.realClockOn&&realClockOn()&&G.ezanSaatleri&&ezanSaatleri())||EZAN_H;

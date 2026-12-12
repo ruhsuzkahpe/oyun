@@ -310,7 +310,7 @@ var moneySaveT=0;
 /* DENGE: polis ve tanık baskısı (2026-12 yumuşatma). Küçük olaylar (ihbar, itişme, kaldırım) daha az aranma yazar;
    ağır suçlar (gasp, öldürme, soygun) yine en az 1 yıldız getirir. Kaybolma: görünmeyince daha çabuk düşer, daha az devriye gelir. */
 var DENGE={kucuk:0.5, gorus:380, sakinBekle:3, sakinHiz:0.28, devriye:[0,1,1,2,2,3], ilkUyari:7, devriyeAra:3.2, heli:5, barikat:4, kelepce:2.8};
-function crime(amount){ if(pl.dead) return; if(amount>0&&amount<1) amount*=DENGE.kucuk; var before=floor(heat); if(heat<1&&heat+amount>=1) window.__heatT0=time; /* aranma yeni başladı: polis önce uyarır, hemen saldırmaz */ heat=min(5.99,heat+amount); unseen=0; if(floor(heat)>before) { toast('Aranma seviyesi: '+'★'.repeat(floor(heat)),2); } }
+function crime(amount,cap){ if(pl.dead) return; if(amount>0&&amount<1) amount*=DENGE.kucuk; if(amount>0) window.__crimeT=time; var before=floor(heat), h0=heat; if(heat<1&&heat+amount>=1) window.__heatT0=time; /* aranma yeni başladı: polis önce uyarır, hemen saldırmaz */ heat=min(5.99,heat+amount); if(cap!=null) heat=min(heat,max(h0,cap)); /* küçük suçlar (fiske, ihbar) aranmayı en fazla 1 yıldıza çıkarır */ unseen=0; if(floor(heat)>before) { toast('Aranma seviyesi: '+'★'.repeat(floor(heat)),2); } }
 function policeNear(r,needLos){
   for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(v.type==='polis'&&!v.dead&&v.driver!=='player'){ var d=dist(v.x,v.y,pl.x,pl.y); if(d<r&&(!needLos||d<150||los(v.x,v.y,pl.x,pl.y))) return true; } }
   for(i=0;i<peds.length;i++){ var p=peds[i]; if(p.cop&&p.state!=='dead'){ var d2=dist(p.x,p.y,pl.x,pl.y); if(d2<r&&(!needLos||d2<150||los(p.x,p.y,pl.x,pl.y))) return true; } }
@@ -549,7 +549,7 @@ function hurtPed(p,dmg,sx,sy,byPlayer){
     for(var i=0;i<6;i++) addPart(p.x,p.y,rnd(-60,60),rnd(-60,60),.5,3,'#b3202a',-3);
   } else {
     p.state='flee'; p.fear=rnd(4,7); p.tx=sx; p.ty=sy; sfx('hit'); var kd=max(1,dist(p.x,p.y,sx,sy)); p.kx=(p.x-sx)/kd*min(220,dmg*9); p.ky=(p.y-sy)/kd*min(220,dmg*9); if(window.npcEvent) npcEvent('hurt',p.x,p.y,1,byPlayer&&!selfDef,p);
-    if(byPlayer&&!p.thief&&!selfDef) crime(p.cop?1.0:0.4);
+    if(byPlayer&&!p.thief&&!selfDef) crime(p.cop?1.0:0.4,p.cop?null:1.6);
   }
 }
 function freeR(x,y){ return !tsolid(floor((x+4)/T),floor(y/T))&&!tsolid(floor((x-4)/T),floor(y/T))&&!tsolid(floor(x/T),floor((y+4)/T))&&!tsolid(floor(x/T),floor((y-4)/T)); }
@@ -566,6 +566,7 @@ function updatePedCore(p,dt){
   p.ph+=dt*8;
   if(p.cop){
     var d=dist(p.x,p.y,pl.x,pl.y);
+    if(p.resp&&heat<1&&window.copRespond&&copRespond(p,dt)) return; /* sana saldırana müdahale */
     if(pl.dead||heat<1){ // dağıl
       p.sp=40; p.t-=dt; if(p.t<=0){p.dir=floor(rnd(0,4))*PI/2;p.t=rnd(1,3);} pedMove(p,cos(p.dir)*p.sp*dt,sin(p.dir)*p.sp*dt); p.a=p.dir; return;
     }
@@ -1367,7 +1368,7 @@ function update(dt){
     else if(v.driver===null){ v.inp.thr=0;v.inp.str=0;v.inp.hb=1; }
     if(v.driver!==null||(v.vx*v.vx+v.vy*v.vy)>0.25) stepVehicle(v,dt); else { v.vx=0;v.vy=0; }
     // NPC arabası korna
-    if(v.driver==='npc'&&v.blocked>1.2&&Math.random()<dt*0.5){ v.hornT=0.3; if(dist(v.x,v.y,pl.x,pl.y)<500) sfx('horn'); }
+    if(v.driver==='npc'&&v.blocked>2&&Math.random()<dt*0.12){ v.hornT=0.3; if(dist(v.x,v.y,pl.x,pl.y)<500) sfx('horn'); }
   }
   vehVeh(dt); vehHits(dt);
   for(i=0;i<peds.length;i++) updatePed(peds[i],dt);

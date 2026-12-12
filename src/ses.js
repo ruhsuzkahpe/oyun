@@ -47,10 +47,10 @@ G.onBoot&&onBoot.push(function(){
 });
 })();
 /* hayvan sesleri: kedi miyavlar, köpek havlar/hırlar (balon çıktığında, konuma göre) */
-(function(){ var G=window, T0=0;
+(function(){ var G=window, T0=0, LAST=0; /* hayvan sesi: en fazla 6 sn'de bir, yalnız yakındakiler */
 G.updHooks&&updHooks.push(function(){ var now=performance.now(); if(now-T0<250||!G.SB||!SB.ok||G.muted||!G.animals||G.__inInterior) return; T0=now; var R=G.__radio, A=R&&R.A; if(!A) return;
   for(var i=0;i<animals.length;i++){ var a=animals[i]; if(!a.say||a.say===a._ss) { if(!a.say) a._ss=null; continue; } a._ss=a.say; if(a.kind!=='dog'&&a.kind!=='cat') continue;
-    var d=Math.hypot(a.x-pl.x,a.y-pl.y); if(d>700) continue; var k=a.kind==='cat'?(/P[ıi]ss|Mrrav/i.test(a.say)?'kedi_hirla':'kedi'):(/GRR|Grr/.test(a.say)&&!/hav/i.test(a.say)?'kopek_hirla':'kopek');
-    var v=Math.pow(1-d/700,2)*(k==='kedi'?0.55:0.6), dst=A.world; if(A.ac.createStereoPanner){ var p=A.ac.createStereoPanner(); p.pan.value=Math.max(-0.8,Math.min(0.8,(a.x-pl.x)/420)); p.connect(A.world); dst=p; }
+    var d=Math.hypot(a.x-pl.x,a.y-pl.y); if(d>380||now-LAST<6000||Math.random()<0.4) continue; LAST=now; var k=a.kind==='cat'?(/P[ıi]ss|Mrrav/i.test(a.say)?'kedi_hirla':'kedi'):(/GRR|Grr/.test(a.say)&&!/hav/i.test(a.say)?'kopek_hirla':'kopek');
+    var v=Math.pow(1-d/380,2)*(k==='kedi'?0.45:0.5), dst=A.world; if(A.ac.createStereoPanner){ var p=A.ac.createStereoPanner(); p.pan.value=Math.max(-0.8,Math.min(0.8,(a.x-pl.x)/420)); p.connect(A.world); dst=p; }
     SB.play(k,dst,v,(a.small?1.15:1)+(Math.random()-0.5)*0.12); } });
 })();

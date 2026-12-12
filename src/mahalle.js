@@ -45,7 +45,7 @@ var BAL_LINES=['Oğlum yavaş sür, çocuk var burada!','Kimin oğlusun sen? Ann
 updHooks.push(function(dt){ if(!G.started) return; var L=balkonlar(); for(var i=0;i<L.length;i++){ var B=L[i]; if(B.cd>0){ B.cd-=dt; continue; } var d=dist(B.x,B.y,pl.x,pl.y); if(d>220) continue;
   var spd=pl.veh?Math.hypot(pl.veh.vx,pl.veh.vy):0, h=hr(); if(h<7||h>=23) continue;
   if(pl.veh&&spd>260&&d<160){ B.say='Oğlum yavaş sür! Plakanı aldım!'; B.sayT=3; B.cd=60; if(Math.random()<0.15){ heat=Math.min(5,(heat||0)+0.25); toast(B.n+' plakanı polise ihbar etti!',2.4); } }
-  else if((G.heat||0)>=1&&d<150){ B.say='Alo, polis mi? Burada şüpheli biri var!'; B.sayT=3; B.cd=90; heat=Math.min(5,heat+0.15); toast(B.n+' balkondan polisi aradı!',2.2); }
+  else if((G.heat||0)>=1&&d<150){ B.say='Alo, polis mi? Burada şüpheli biri var!'; B.sayT=3; B.cd=90; heat=Math.min(Math.max(heat,1.6),heat+0.15); toast(B.n+' balkondan polisi aradı!',2.2); }
   else if(Math.random()<dt*0.12){ B.say=pick(BAL_LINES); B.sayT=3.2; B.cd=30; } } });
 updHooks.push(function(dt){ BAL.forEach(function(B){ if(B.sayT>0){ B.sayT-=dt; if(B.sayT<=0) B.say=null; } }); });
 if(G.PX&&PX.itemHooks) PX.itemHooks.push(function(push,x0,y0,x1,y1){ var h=hr(); if(h<7||h>=23||!BAL.length) return; for(var i=0;i<BAL.length;i++){ var B=BAL[i]; if(B.x<x0-30||B.x>x1+30||B.y<y0-30||B.y>y1+30) continue; if(!B._o) B._o={draw:drawBal(B)}; push(B.x,B.y+1,3,B._o); } });

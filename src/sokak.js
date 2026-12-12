@@ -69,13 +69,14 @@ function pickAttack(){
   var h=gameHour(), d=districtAt(pl.x,pl.y), now=dayCount*1440+clockMin;
   for(var i=0;i<revengeQ.length;i++) if(now>=revengeQ[i].at){ var q=revengeQ.splice(i,1)[0]; return spawnAtt('intikam',q); }
   if(window.GANGS&&window.turf&&window.gangRel){ var g=turf[d]; if(g&&g!=='crew'&&GANGS[g]&&gangRel[g]<-20&&Math.random()<.5&&window.spawnGangMember){ var pt=randomSidewalkPoint(pl.x,pl.y,240,380); var m=spawnGangMember(g,pt.x,pt.y,Math.random()<.3,true); if(m){ m.aggro=40; say(m,'Bu sokak '+GANGS[g].n+' sokağı! Burada ne arıyorsun?!',3.5); return m; } } }
-  if((h>=22||h<4)&&Math.random()<.45) return spawnAtt('sarhos');
-  if(h>=8&&h<21&&money>40&&Math.random()<.35) return spawnAtt('kapkac');
+  var dz=window.tehlikeAt?tehlikeAt(pl.x,pl.y):0.5; /* tehlike bölgeye göre: güvenli mahallede neredeyse yok, tehlikeli bölgede sık */
+  if((h>=22||h<4)&&Math.random()<.45*Math.min(1.4,dz*1.6)) return spawnAtt('sarhos');
+  if(h>=8&&h<21&&money>40&&Math.random()<.35*Math.min(1.4,dz*1.6)) return spawnAtt('kapkac');
   return null;
 }
 updHooks.push(function(dt){
   attackers=attackers.filter(function(p){ return peds.indexOf(p)>=0&&p.state!=='dead'&&p.att; });
-  if(!pl.veh&&!pl.dead&&!attackers.length&&!(window.menuUI)){ attT-=dt; if(attT<=0){ attT=rnd(240,420); pickAttack(); } }
+  if(!pl.veh&&!pl.dead&&!attackers.length&&!(window.menuUI)){ attT-=dt; if(attT<=0){ var dz2=window.tehlikeAt?tehlikeAt(pl.x,pl.y):0.5; attT=rnd(240,420)*(dz2>=0.55?0.55:dz2<0.25?1.6:1); pickAttack(); } }
   for(var i=0;i<attackers.length;i++){ var p=attackers[i], d=dist(p.x,p.y,pl.x,pl.y); p.attT-=dt;
     if(p.attT<=0||d>900){ p.att=null; p.thief=false; continue; }
     if(p.att==='sarhos'){ p.x+=Math.sin(p.ph*0.7)*dt*14; }

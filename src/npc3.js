@@ -90,7 +90,7 @@ function updateAnimal(a,dt,idx){
   if(a.calm>0) a.calm-=dt;
   if(a.state!=='chase'&&!(a.calm>0)){
     if(a.kind==='dog'&&pl.veh&&pl.veh.type==='motor'&&dp<260){ a.state='chase'; a.ct=0; a.still=0; }
-    if(a.kind==='dog'&&!pl.veh&&ctlRunning&&dp<120&&(gameHour()>=21||gameHour()<6)){ a.state='chase'; a.ct=0; a.still=0; }
+    if(a.kind==='dog'&&!pl.veh&&ctlRunning&&dp<120&&(gameHour()>=21||gameHour()<6)&&(!window.tehlikeAt||tehlikeAt(a.x,a.y)>=0.5)){ a.state='chase'; a.ct=0; a.still=0; }
   }
   if(a.state==='chase'){ a.ct=(a.ct||0)+dt; var ca=atan2(pl.y-a.y,pl.x-a.x); a.a=ca; if(dp>18) animalMove(a,cos(ca)*230*dt,sin(ca)*230*dt); if(Math.random()<dt*1.5){ a.say=pick(['Hav hav!','HAV!','Grrr hav!']); a.sayT=0.9; }
     /* koşmayı bırakıp durursan köpek sakinleşir; en fazla ~8 sn kovalar, sonra bir süre bulaşmaz */

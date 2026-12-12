@@ -19,7 +19,7 @@ function updatePed(p,dt){
       if(p.actT<=0){ p.state='walk'; p.path=null; }
       return;
     case 'call':
-      p.actT-=dt; if(p.actT<=0){ p.state='walk'; p.path=null; if(!pl.dead){ crime(heat<1?0.7:0.3); toast(p.name+' polisi aradı! ☎',2.2); } } return;
+      p.actT-=dt; if(p.actT<=0){ p.state='walk'; p.path=null; if(!pl.dead){ if(!window.__callOK||__callOK()){ crime(heat<1?0.7:0.3,heat<1?1.6:null); toast(p.name+' polisi aradı! ☎',2.2); } else say(p,pick(['Polis yolda, bekle sen!','Aradım bile!','Plakanı... yüzünü aldım!']),2); } } return;
     case 'fight':
       p.actT-=dt; var tx=pl.x,ty=pl.y, d=dist(p.x,p.y,tx,ty);
       if(pl.veh||pl.dead||p.actT<=0){ p.state='walk'; p.path=null; if(pl.veh) say(p,'Kaç bakalım, kaç!',2); return; }
