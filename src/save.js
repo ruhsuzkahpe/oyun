@@ -40,28 +40,37 @@ function loadSettings(){ try{ var s=JSON.parse(localStorage.getItem(SET_KEY)||'n
 function saveSettings(){ try{ localStorage.setItem(SET_KEY,JSON.stringify(settings)); }catch(e){} }
 function applySettings(){ window.muted=!settings.ses; window.ctlScale=settings.ctl; if(settings.kalite==='dusuk'){ rsMax=1; rsCur=1; } else if(settings.kalite==='yuksek'){ rsMax=min(window.devicePixelRatio||1,2); rsCur=rsMax; } else { rsMax=min(window.devicePixelRatio||1,1.5); rsCur=min(rsCur,rsMax); } if(started) resize(); else layoutButtons&&0; if(window.radioApplyMute) radioApplyMute(); }
 window.onBoot.push(loadSettings);
+/* sade ayarlar: sık kullanılanlar üstte; ince ayarlar 'Gelişmiş', ilerleme ekranları 'Oyun' alt menüsünde (hiçbir ayar kaldırılmadı) */
 function settingsMenu(){ var it=[
   {t:'Ses: '+(settings.ses?'Açık':'Kapalı'),fn:function(){ settings.ses=!settings.ses; applySettings(); saveSettings(); }},
   {t:'Sürüş: '+((window.DRV_NAMES||{})[settings.surusMod||'direksiyon']||settings.surusMod),d:'Dokunmatik sürüş: direksiyon / kolay / klasik / eğim',fn:function(){ if(window.cycleDrvMode) cycleDrvMode(); else { settings.surusMod=settings.surusMod==='klasik'?'kolay':'klasik'; saveSettings(); } }},
-  {t:'Saat: '+(realClockOn()?'Gerçek İstanbul saati':'Hızlı oyun saati'),d:'Gerçek: gündüz/gece ve ezan gerçek saate uyar. Hızlı: 1 sn = 1 oyun dakikası',fn:function(){ settings.gercekSaat=!realClockOn(); saveSettings(); }},
-  {t:'Görünüm: '+(settings.gorunum==='iso'?'İzometrik (sade)':'Piksel izometrik'),d:'Oyun her zaman 2.5D. Piksel sanat (önerilen) ↔ sade izometrik',fn:function(){ var g=settings.gorunum; settings.gorunum=(g==='iso')?'piksel':'iso'; window.isoAutoOff=false; if(window.PX){ PX.broken=false; } window.ISO=window.isoOn?isoOn():true; saveSettings(); }},
-  {t:'Kare hızı: '+(settings.fpsCap===30?'30 FPS (pil dostu)':settings.fpsCap===60?'60 FPS':'Otomatik ('+(capFps()===30?'şu an 30':'şu an 60')+')'),d:'Otomatik: telefon rahatsa 60, zorlanırsa 30 FPS',fn:function(){ settings.fpsCap=settings.fpsCap===undefined||settings.fpsCap===null?60:settings.fpsCap===60?30:null; saveSettings(); }},
-  {t:'Muhtar\'ın Listesi',d:'Bugünün 3 küçük işi',closeAfter:true,fn:function(){ if(window.muhtarMenu) setTimeout(muhtarMenu,0); }},
-  {t:'Titreşim: '+(settings.titresim===false?'Kapalı':'Açık'),d:'Vuruş/çarpma titreşimi (Android)',fn:function(){ settings.titresim=settings.titresim===false; saveSettings(); }},
   {t:'Kontrol boyutu: '+({0.85:'Küçük',1:'Normal',1.2:'Büyük'}[settings.ctl]||'Normal'),fn:function(){ settings.ctl=settings.ctl===1?1.2:settings.ctl===1.2?0.85:1; applySettings(); saveSettings(); }},
-  {t:'Grafik: '+({oto:'Otomatik',dusuk:'Düşük (hızlı)',yuksek:'Yüksek'}[settings.kalite]),d:'Düşük: eski telefonlar için',fn:function(){ settings.kalite=settings.kalite==='oto'?'dusuk':settings.kalite==='dusuk'?'yuksek':'oto'; applySettings(); saveSettings(); }},
   {t:'İsmin: '+((window.plAd&&plAd())||'—'),d:'Mahallede sana bu isimle seslenirler',closeAfter:true,fn:function(){ if(window.isimDegistir) isimDegistir(); }},
-  {t:'Ayak sesi: '+(settings.adimSesi===true?'Açık':'Kapalı'),d:'Yürürken ve koşarken adım sesi',fn:function(){ settings.adimSesi=settings.adimSesi===true?false:true; saveSettings(); }},
-  {t:'Argo laflar: '+(settings.argo===false?'Kapalı':'Açık'),d:'Sokakta esprili, yer yer argolu konuşmalar (çocuklar ve imam argo konuşmaz)',fn:function(){ settings.argo=settings.argo===false?true:false; saveSettings(); }},
-  {t:'Ekran kartı: '+(settings.gpu===false?'Kapalı':(settings.gpu===true||window.isTouch?'Açık (otomatik)':'Kapalı (otomatik)')),d:(window.GL2D&&GL2D.failed&&GL2D.failed()?'Bu cihazda ekran kartı çalışmadı, normal çizim kullanılıyor':'Telefonda otomatik açılır; sorun olursa kapat'),fn:function(){ var onNow=settings.gpu===true||(settings.gpu!==false&&window.isTouch); settings.gpu=onNow?false:(window.isTouch?null:true); saveSettings(); if(window.PX) PX.kBoost=0; }},
-  {t:'Performans göstergesi: '+(settings.perfHUD?'Açık':'Kapalı'),d:'FPS ve kare süresi (ms) üstte küçük yazıyla görünür; kasma olursa ekran görüntüsü at',fn:function(){ settings.perfHUD=!settings.perfHUD; saveSettings(); }},
-  {t:'Başarımlar',d:'Gizli olanlar dahil',closeAfter:true,fn:function(){ if(window.achMenu) setTimeout(achMenu,0); }},
-  {t:'Yetenekler',d:'Seviye '+prog.lvl+' · '+prog.pts+' puan · XP '+prog.xp+'/'+xpNeed(prog.lvl),closeAfter:true,fn:function(){ setTimeout(skillMenu,0); }},
-  {t:'Durum',d:(window.story&&window.MISSIONS?'Hikaye '+story.stage+'/'+MISSIONS.length+' · ':'')+'Mülk '+Object.keys(owned.props).length+' · Bölge '+Object.keys(turf).filter(function(k){return turf[k]==='crew';}).length,dis:true},
-  {t:'Oyunu kaydet',fn:function(){ m_flash(saveGame()?'Kaydedildi!':'Kaydedilemedi'); }},
-  {t:'Yeni oyun (kaydı sil)',d:'Dikkat: ilerleme silinir',fn:function(){ if(menuUI&&menuUI._confirm){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); } else { menuUI._confirm=true; m_flash('Emin misin? Tekrar dokun.'); return false; } }}];
+  {t:'🎮 Oyun ›',d:'Görevler listesi, yetenekler, başarımlar, kayıt',closeAfter:true,fn:function(){ setTimeout(settingsOyun,0); }},
+  {t:'⚙️ Gelişmiş ›',d:'Grafik, kare hızı, saat, titreşim, ayak sesi, argo...',closeAfter:true,fn:function(){ setTimeout(settingsAdv,0); }}];
   if(window.radioMenuItem) it.splice(1,0,radioMenuItem()); if(window.muzikMenuItem) it.splice(2,0,muzikMenuItem());
   openMenu({title:'Ayarlar',sub:'Yeditepe Sokakları',items:it,col:'#9fd8ff',rebuild:settingsMenu}); }
+function settingsOyun(){ var it=[
+  {t:'‹ Geri',closeAfter:true,fn:function(){ setTimeout(settingsMenu,0); }},
+  {t:'Muhtar\'ın Listesi',d:'Bugünün 3 küçük işi',closeAfter:true,fn:function(){ if(window.muhtarMenu) setTimeout(muhtarMenu,0); }},
+  {t:'Yetenekler',d:'Seviye '+prog.lvl+' · '+prog.pts+' puan · XP '+prog.xp+'/'+xpNeed(prog.lvl),closeAfter:true,fn:function(){ setTimeout(skillMenu,0); }},
+  {t:'Başarımlar',d:'Gizli olanlar dahil',closeAfter:true,fn:function(){ if(window.achMenu) setTimeout(achMenu,0); }},
+  {t:'Durum',d:(window.story&&window.MISSIONS?'Hikaye '+story.stage+'/'+MISSIONS.length+' · ':'')+'Mülk '+Object.keys(owned.props).length+' · Bölge '+Object.keys(turf).filter(function(k){return turf[k]==='crew';}).length,dis:true},
+  {t:'Oyunu kaydet',fn:function(){ m_flash(saveGame()?'Kaydedildi!':'Kaydedilemedi'); }}];
+  openMenu({title:'Oyun',sub:'İlerleme ve kayıt',items:it,col:'#9fd8ff',rebuild:settingsOyun}); }
+function settingsAdv(){ var it=[
+  {t:'‹ Geri',closeAfter:true,fn:function(){ setTimeout(settingsMenu,0); }},
+  {t:'Grafik: '+({oto:'Otomatik',dusuk:'Düşük (hızlı)',yuksek:'Yüksek'}[settings.kalite]),d:'Düşük: eski telefonlar için',fn:function(){ settings.kalite=settings.kalite==='oto'?'dusuk':settings.kalite==='dusuk'?'yuksek':'oto'; applySettings(); saveSettings(); }},
+  {t:'Kare hızı: '+(settings.fpsCap===30?'30 FPS (pil dostu)':settings.fpsCap===60?'60 FPS':'Otomatik ('+(capFps()===30?'şu an 30':'şu an 60')+')'),d:'Otomatik: telefon rahatsa 60, zorlanırsa 30 FPS',fn:function(){ settings.fpsCap=settings.fpsCap===undefined||settings.fpsCap===null?60:settings.fpsCap===60?30:null; saveSettings(); }},
+  {t:'Ekran kartı: '+(settings.gpu===false?'Kapalı':(settings.gpu===true||window.isTouch?'Açık (otomatik)':'Kapalı (otomatik)')),d:(window.GL2D&&GL2D.failed&&GL2D.failed()?'Bu cihazda ekran kartı çalışmadı, normal çizim kullanılıyor':'Telefonda otomatik açılır; sorun olursa kapat'),fn:function(){ var onNow=settings.gpu===true||(settings.gpu!==false&&window.isTouch); settings.gpu=onNow?false:(window.isTouch?null:true); saveSettings(); if(window.PX) PX.kBoost=0; }},
+  {t:'Görünüm: '+(settings.gorunum==='iso'?'İzometrik (sade)':'Piksel izometrik'),d:'Oyun her zaman 2.5D. Piksel sanat (önerilen) ↔ sade izometrik',fn:function(){ var g=settings.gorunum; settings.gorunum=(g==='iso')?'piksel':'iso'; window.isoAutoOff=false; if(window.PX){ PX.broken=false; } window.ISO=window.isoOn?isoOn():true; saveSettings(); }},
+  {t:'Saat: '+(realClockOn()?'Gerçek İstanbul saati':'Hızlı oyun saati'),d:'Gerçek: gündüz/gece ve ezan gerçek saate uyar. Hızlı: 1 sn = 1 oyun dakikası',fn:function(){ settings.gercekSaat=!realClockOn(); saveSettings(); }},
+  {t:'Titreşim: '+(settings.titresim===false?'Kapalı':'Açık'),d:'Vuruş/çarpma titreşimi (Android)',fn:function(){ settings.titresim=settings.titresim===false; saveSettings(); }},
+  {t:'Ayak sesi: '+(settings.adimSesi===true?'Açık':'Kapalı'),d:'Yürürken ve koşarken adım sesi',fn:function(){ settings.adimSesi=settings.adimSesi===true?false:true; saveSettings(); }},
+  {t:'Argo laflar: '+(settings.argo===false?'Kapalı':'Açık'),d:'Sokakta esprili, yer yer argolu konuşmalar (çocuklar ve imam argo konuşmaz)',fn:function(){ settings.argo=settings.argo===false?true:false; saveSettings(); }},
+  {t:'Performans göstergesi: '+(settings.perfHUD?'Açık':'Kapalı'),d:'FPS ve kare süresi (ms) üstte küçük yazıyla görünür; kasma olursa ekran görüntüsü at',fn:function(){ settings.perfHUD=!settings.perfHUD; saveSettings(); }},
+  {t:'Yeni oyun (kaydı sil)',d:'Dikkat: ilerleme silinir',fn:function(){ if(menuUI&&menuUI._confirm){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); } else { menuUI._confirm=true; m_flash('Emin misin? Tekrar dokun.'); return false; } }}];
+  openMenu({title:'Gelişmiş ayarlar',sub:'Çoğu oyuncunun dokunmasına gerek yok',items:it,col:'#9fd8ff',rebuild:settingsAdv}); }
 function skillMenu(){ var S=[['surus','Sürüş','Daha iyi yol tutuşu ve hız'],['nisan','Nişan','Daha geniş otomatik nişan, daha az sekme'],['dayanik','Dayanıklılık','+15 can, can yenilenmesi, hızlı koşu']];
   openMenu({title:'Yetenekler',sub:'Seviye '+prog.lvl+' · Harcanabilir puan: '+prog.pts,col:'#9fd8ff',rebuild:skillMenu,items:S.map(function(s){ return {t:s[1]+' '+'●'.repeat(prog[s[0]])+'○'.repeat(5-prog[s[0]]),d:s[2],dis:prog.pts<=0||prog[s[0]]>=5,ptxt:prog[s[0]]>=5?'Tam':(prog.pts>0?'+1':''),fn:function(){ prog.pts--; prog[s[0]]++; if(s[0]==='surus'&&pl.veh) pl.veh._sk=0; } }; })}); }
 function setBtnRect(){ var r=civBtnRect(); return {x:r.x-40,y:r.y,w:32,h:28}; }
