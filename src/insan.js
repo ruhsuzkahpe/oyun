@@ -44,7 +44,7 @@ function isFemale(p,lk){ if(p.male===false) return true; if(p.male===true) retur
 function kindOf(p,lk){ var k=p.hdKind; if(k) return SRC[k]?k:null; var nm=p.name||'', i, h=hv(p);
   for(i=0;i<NAMEMAP.length;i++) if(NAMEMAP[i][0].test(nm)) return NAMEMAP[i][1];
   var fem=isFemale(p,lk);
-  if(p.kid) return fem?'cocukkiz':null;
+  if(p.kid) return fem?(h<0.5?'cocukkiz':'kizcocuk2'):(SRC.oglan?'oglan':null);
   if(p.cop) return h<0.7?'polis2':'polis';
   if(p.medic) return fem?'hemsire':'doktor';
   if(p.thief) return 'kapusonlu';
@@ -54,18 +54,18 @@ function kindOf(p,lk){ var k=p.hdKind; if(k) return SRC[k]?k:null; var nm=p.name
   if(p.fbi!==undefined&&p.side!==undefined) return 'futbolcu';
   if(p.podium) return 'sarkici';
   if(G.__intId==='spor'&&!p.staff) return fem?'kiz':(h<0.55?'sporcu':'esofman');
-  if(p.gang) return h<0.45?'kapusonlu':h<0.85?'esofman':'mafya';
+  if(p.gang) return h<0.3?'kapusonlu':h<0.5?'esofman':h<0.65?'deri':h<0.8?'sapkali':'mafya';
   var old=p.age==='yasli'||GREY.test(lk.hair||''), jk=(p.res&&p.res.jk)||p.job||'';
-  if(old) return fem?(h<0.8?'teyze':'tesettur'):(h<0.34?'emekli':h<0.67?'amca':'dede');
-  if(fem){ if(jk==='hemsire') return 'hemsire'; if(lk.style==='scarf') return 'tesettur'; if(jk==='turist') return 'platin'; return h<0.13?'platin':h<0.2?'tesettur':'kiz'; }
+  if(old) return fem?(h<0.45?'teyze':h<0.8?'nine':'tesettur'):(h<0.25?'emekli':h<0.5?'amca':h<0.75?'dede2':'dede');
+  if(fem){ if(jk==='hemsire') return 'hemsire'; if(lk.style==='scarf') return 'tesettur'; if(jk==='turist') return 'platin'; return h<0.08?'platin':h<0.13?'tesettur':h<0.2?'goth':h<0.27?'sarisin':h<0.34?'tesettur2':h<0.43?'uzunsac':h<0.47?'punk':h<0.55?'trenckot':'kiz'; }
   switch(jk){
-    case 'garson': return 'garson'; case 'kurye': return 'kurye'; case 'hemsire': return 'doktor'; case 'berber': return 'eczaci'; case 'balikci': return 'balikci'; case 'turist': return 'turist';
+    case 'garson': return 'garson'; case 'kurye': return 'kurye'; case 'hemsire': return 'doktor'; case 'berber': return 'eczaci'; case 'balikci': return 'balikci'; case 'turist': return h<0.5?'turist':'polo';
     case 'usta': case 'isci': return h<0.4?'tamirci':h<0.8?'insaatci':'copcu';
     case 'esnaf': return h<0.45?'esnaf':h<0.7?'kasap':'erkek';
     case 'sporcu': return h<0.6?'sporcu':'esofman';
-    case 'ogrenci': return h<0.35?'genc':h<0.55?'esofman':'erkek';
+    case 'ogrenci': return h<0.3?'genc':h<0.45?'esofman':h<0.65?'sapkali':'erkek';
   }
-  return h<0.12?'genc':h<0.2?'esofman':h<0.22?'asker':'erkek'; }
+  return h<0.08?'genc':h<0.13?'esofman':h<0.14?'asker':h<0.22?'esofmanli':h<0.3?'deri':h<0.38?'sapkali':h<0.46?'gomlekli':h<0.5?'polo':h<0.53?'taraftar':'erkek'; }
 function lookOf(p,isPl){ if(isPl){ var L=G.plLook||{}; return {skin:L.skin,hair:L.hair,top:L.shirt,bot:L.pants,style:L.style,scarf:L.scarf,scarfOn:L.scarfOn}; }
   var lk=PX.pedLook(p); return {skin:lk.skin,hair:lk.hair,top:lk.col,bot:lk.pants,style:lk.style,scarf:lk.scarf,scarfOn:false,capCol:null,_lk:lk}; }
 /* yön: ekran açısı → satır (0 ön, 1 sola, 2 sağa, 3 arka); arka satırı sola giderken aynalanır */

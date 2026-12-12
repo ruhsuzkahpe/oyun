@@ -68,6 +68,16 @@ function dogSpr(col,fr,pose,small){ var s=small?0:1; return spr('dog_'+col+fr+po
 function pigSpr(fly,fr){ return spr('pig'+fly+fr,8,6,function(r){ if(fly){ r(2,2,4,2,'#8f96a3'); r(0,fr?0:3,3,1,'#b8bec8'); r(5,fr?0:3,3,1,'#b8bec8'); r(6,2,1,1,'#4a6b5a'); return; } r(1,2,5,3,'#8f96a3'); r(5,1,2,2,'#4a6b5a'); r(7,2,1,1,'#e0a060'); r(2,5,1,1,'#e07060'); r(4,5,1,1,'#e07060'); r(0,3,1,1,'#6b717c'); }); }
 PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ if(!G.animals) return; for(var i=0;i<animals.length;i++){ var a=animals[i]; if(a.hidden||a.x<wx0||a.x>wx1+30||a.y<wy0||a.y>wy1+30) continue; if(!a._pxi) a._pxi={a:a,draw:drawAnimal}; a._pxi.x=a.x; a._pxi.y=a.y; push(a.x,a.y,3,a._pxi); } });
 function drawAnimal(ax,ex,u,v,night,o){ var a=o.a, sa=G.isoAng?isoAng(a.a||0):(a.a||0), left=Math.cos(sa)<0, mv=(a.state==='walk'||a.state==='run'||a.state==='chase'||a.follow>0||a.fly>0), fr=mv?(Math.floor(G.time*(a.state==='run'||a.state==='chase'?12:7)+(a.ph||0))%2):0, z=Math.round((a.z||0)*0.5), sp, w;
+  var hn=PX.hayvanKare&&PX.hayvanAd(a); if(hn&&PX.hayvanKare(hn,0,0)){ var cs=Math.cos(sa), sn=Math.sin(sa), f4=mv?(Math.floor(G.time*(a.state==='run'||a.state==='chase'?12:7)+(a.ph||0))%4+4)%4:0, row, hk, hz=0;
+    if(a.kind==='pigeon'){ var fl=a.fly>0; hn=fl?hn+'_uc':hn; if(fl){ f4=(Math.floor(G.time*10+(a.ph||0))%4+4)%4; hz=Math.round(a.fly*14); } row=Math.abs(cs)>0.5?(cs<0?2:3):(sn>0?0:1); }
+    else row=sn>=0?(cs>=0?0:1):(cs>=0?2:3);
+    hk=PX.hayvanKare(hn,row,f4); var hw=hk.c.width, hh=hk.c.height, hu=u-(hw>>1), hv=v-z-hz-hh+1;
+    if(!(a.kind==='pigeon'&&a.fly>0)) shadow(ax,u,v,Math.round(hw/3));
+    ax.drawImage(hk.c,hu,hv); if(PX.hdPut) PX.hdPut(hk.c2,u*2-(hk.c2.width>>1),(v-z-hz)*2-hk.c2.height+2,hu,hv,hw,hh);
+    if(night){ ex.save(); ex.globalCompositeOperation='destination-out'; ex.drawImage(hk.c,hu,hv); ex.restore(); }
+    if(a.follow>0&&a.kind==='cat'){ ax.fillStyle='#d62828'; ax.fillRect(u-1,hv+4,3,1); }
+    if(a.owner&&!a.mourn&&a.owner.state!=='dead'){ var ou2=PX.ax(a.owner.x,a.owner.y), ov2=PX.ay(a.owner.x,a.owner.y)-10; ax.fillStyle='rgba(60,40,20,.8)'; var n2=Math.max(1,Math.round(Math.hypot(ou2-u,ov2-v)/2)); for(var k2=0;k2<=n2;k2++){ var t2=k2/n2; ax.fillRect(Math.round(u+(ou2-u)*t2),Math.round(v-6+(ov2-v+6)*t2+Math.sin(t2*Math.PI)*3),1,1); } }
+    return; }
   if(a.kind==='pigeon'){ var fly=a.fly>0?1:0; sp=pigSpr(fly,fr); v-=fly?Math.round(a.fly*14):0; }
   else if(a.kind==='cat') sp=catSpr(a.col||'#d08a3a',fr,a.state==='sleep'?'sleep':'');
   else sp=dogSpr(a.col||'#a07850',fr,a.state==='sleep'?'sleep':'',a.small);
