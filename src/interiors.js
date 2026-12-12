@@ -62,9 +62,9 @@ var DEFS={}, INT=null, FADE=null, OV=null;
 G.ysInterior=function(){ return INT?INT.D.id:null; };
 G.INTdbg={enter:function(id){ return enterInterior(id); },defs:function(){ return DEFS; }};
 function fadeTo(cb,txt,hold){ FADE={a:0,dir:1,cb:cb,txt:txt||null,hold:hold||0}; }
-function enterInterior(id,spawn){ var D=DEFS[id]; fadeTo(function(){ var S=D.build(); INT={D:D,S:S,p:{x:(spawn||S.spawn).x,y:(spawn||S.spawn).y,a:-PI/2,walk:0,moving:false},cam:{x:S.spawn.x,y:S.spawn.y}};
+function enterInterior(id,spawn){ var D=DEFS[id]; fadeTo(function(){ G.__intId=id; var S=D.build(); INT={D:D,S:S,p:{x:(spawn||S.spawn).x,y:(spawn||S.spawn).y,a:-PI/2,walk:0,moving:false},cam:{x:S.spawn.x,y:S.spawn.y}};
   INT.cam.x=INT.p.x; INT.cam.y=INT.p.y; G.__inInterior=true; G.__radioForce=D.music||null; stick=null; held.attack=held.enter=held.run=false; rs('door'); toast(D.name,2); IS.visits++; isave(); if(D.onEnter) D.onEnter(S); }); }
-function exitInterior(cb,txt,hold){ fadeTo(function(){ var D=INT&&INT.D; INT=null; OV=null; G.__inInterior=false; G.__radioForce=null; G.curInteract=null; rs('door'); if(D&&D.onExit) D.onExit(); if(cb) cb(); },txt,hold); }
+function exitInterior(cb,txt,hold){ fadeTo(function(){ var D=INT&&INT.D; INT=null; G.__intId=null; OV=null; G.__inInterior=false; G.__radioForce=null; G.curInteract=null; rs('door'); if(D&&D.onExit) D.onExit(); if(cb) cb(); },txt,hold); }
 function switchInterior(id,spawnKey){ fadeTo(function(){ var D=DEFS[id], S=D.build(), sp=(spawnKey&&S[spawnKey])||S.spawn; INT={D:D,S:S,p:{x:sp.x,y:sp.y,a:-PI/2,walk:0},cam:{x:sp.x,y:sp.y}}; G.__radioForce=D.music||null; rs('door'); toast(D.name,2); if(D.onEnter) D.onEnter(S); }); }
 // kapılar (sokak tarafı)
 var DOORS=[];
@@ -681,7 +681,7 @@ G.onBoot.push(function(){ if(typeof G.settingsMenu!=='function'||G.settingsMenu.
   G.settingsMenu=function(){ _sm.apply(this,arguments); if(G.menuUI&&G.menuUI.title==='Ayarlar'&&!G.menuUI.items.some(function(i){ return i.__a18; })){ var it={t:'18+ İçerik Bilgisi',d:'Ne içerir, yetişkin mekânlarını kapat',closeAfter:true,__a18:1,fn:function(){ setTimeout(adultMenu,0); }}; var L=G.menuUI.items, ix=L.length-2; L.splice(ix<0?L.length:ix,0,it); } };
   G.settingsMenu.__a18=true; });
 // test kancası
-G.__interiors={IS:IS,DOORS:DOORS,DEFS:DEFS,enter:function(id){ INT=null; FADE=null; var D=DEFS[id]; var S=D.build(); INT={D:D,S:S,p:{x:S.spawn.x,y:S.spawn.y,a:0,walk:0},cam:{x:S.spawn.x,y:S.spawn.y}}; G.__inInterior=true; G.__radioForce=D.music||null; },
+G.__interiors={IS:IS,DOORS:DOORS,DEFS:DEFS,enter:function(id){ INT=null; FADE=null; G.__intId=id; var D=DEFS[id]; var S=D.build(); INT={D:D,S:S,p:{x:S.spawn.x,y:S.spawn.y,a:0,walk:0},cam:{x:S.spawn.x,y:S.spawn.y}}; G.__inInterior=true; G.__radioForce=D.music||null; },
   exit:function(){ INT=null; OV=null; FADE=null; G.__inInterior=false; G.__radioForce=null; }, get INT(){ return INT; }, get OV(){ return OV; }, doors:DOORS, open:{bj:function(){ startBJ(); },rulet:function(){ startRoulette(); },slot:function(){ startSlots(); },tavla:function(){ startTavla('Test',10,true); },pisti:function(){ startPisti(20); },dans:function(){ startDance(null); },n18:function(){ notice18(function(){}); }},
   setDrunk:function(v){ drunk=v; }, getDrunk:function(){ return drunk; }, X:{mkNpc:mkNpc,npcSay:npcSay,npcGo:npcGo,openOV:openOV,closeOV:closeOV,ovPanel:ovPanel,ovBtn:ovBtn,drawCard:drawCard,newDeck:newDeck,chipRow:chipRow,kumResult:kumResult,pickBuilding:pickBuilding,addDoor:addDoor,enterInterior:enterInterior,exitInterior:exitInterior,switchInterior:switchInterior,fadeTo:fadeTo,label:label,hourIn:hourIn,isave:isave,gday:gday,nightId:nightId,pay:pay,gain:gain,rs:rs,wrapText:wrapText,SUIT:SUIT,RANK:RANK}, match:function(){ return MT; }, newMatch:newMatch };
 })();

@@ -233,7 +233,11 @@ PX.renderWorld=function(){
 };
 function pxText(t,x,y,col){ ctx.font=(G.PXFONT?'16px '+PXFONT:'bold 14px system-ui'); ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(t,x,y); ctx.fillStyle=col||'#fff'; ctx.fillText(t,x,y); }
 PX.pxText=pxText;
-function drawDead(p){ var u=Math.round(AXf(p.x,p.y)), v=Math.round(AYf(p.x,p.y)); var o=PX.pedLook(p), spr=PX.pedSprite(o,0,0,false); ax.save(); ax.setTransform(1,0,0,1,0,0); ax.globalAlpha=Math.max(0,Math.min(1,1-((p.die||0)-8)/2)); ax.fillStyle='rgba(120,20,20,.6)'; ax.fillRect(u-5,v-1,10,3); ax.translate(u,v); ax.rotate(-Math.PI/2); ax.drawImage(spr,-14,-8); ax.restore(); }
+function drawDead(p){ var u=Math.round(AXf(p.x,p.y)), v=Math.round(AYf(p.x,p.y));
+  var hd=G.insanHD?insanHD.dead(p):null; if(hd){ ax.save(); ax.setTransform(1,0,0,1,0,0); ax.globalAlpha=Math.max(0,Math.min(1,1-((p.die||0)-8)/2)); ax.fillStyle='rgba(120,20,20,.6)'; ax.fillRect(u-6,v-1,12,3);
+    if(hd.rot){ ax.translate(u,v); ax.rotate(-Math.PI/2); ax.drawImage(hd.c,hd.sx,hd.sy,hd.w,hd.h,-hd.dh+3,-(hd.dw>>1),hd.dw,hd.dh); }
+    else ax.drawImage(hd.c,hd.sx,hd.sy,hd.w,hd.h,u-(hd.dw>>1),v-hd.dh+2,hd.dw,hd.dh);
+    ax.restore(); return; } var o=PX.pedLook(p), spr=PX.pedSprite(o,0,0,false); ax.save(); ax.setTransform(1,0,0,1,0,0); ax.globalAlpha=Math.max(0,Math.min(1,1-((p.die||0)-8)/2)); ax.fillStyle='rgba(120,20,20,.6)'; ax.fillRect(u-5,v-1,10,3); ax.translate(u,v); ax.rotate(-Math.PI/2); ax.drawImage(spr,-14,-8); ax.restore(); }
 function pedFacing(a){ var sa=G.isoAng?isoAng(a):a, c=Math.cos(sa), s=Math.sin(sa); return {f:s>=0?0:1, m:c<0}; }
 function occAt(sp,x,y){ var m=sp._occ; if(!m){ try{ var w=sp.c.width, h=sp.c.height, d=sp.c.getContext('2d').getImageData(0,0,w,h).data, mw=Math.ceil(w/4), mh=Math.ceil(h/4); m=new Uint8Array(mw*mh); for(var yy=0;yy<h;yy+=4) for(var xx=0;xx<w;xx+=4){ if(d[(yy*w+xx)*4+3]>128) m[(yy>>2)*mw+(xx>>2)]=1; } m.mw=mw; sp._occ=m; }catch(e){ sp._occ=m=new Uint8Array(1); m.mw=0; return true; } } if(!m.mw) return true; var mx=x>>2, my=y>>2; for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){ var q=(my+dy)*m.mw+(mx+dx); if(q>=0&&q<m.length&&m[q]) return true; } return false; }
 /* sprite henüz üretilmediyse: bina gövdesini düz renkli bir blok olarak çiz (ucuz; 'bina yok oldu' yerine) */
@@ -270,6 +274,7 @@ function egClear(){ egw=(aw>>4)+1; egh=(ah>>4)+1; if(EG.length!==egw*egh) EG=new
 function egMark(u,v,w,h){ var x0=Math.max(0,u>>4), x1=Math.min(egw-1,(u+w)>>4), y0=Math.max(0,v>>4), y1=Math.min(egh-1,(v+h)>>4); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++) EG[y*egw+x]=1; }
 function egHit(u,v,w,h){ var x0=Math.max(0,u>>4), x1=Math.min(egw-1,(u+w)>>4), y0=Math.max(0,v>>4), y1=Math.min(egh-1,(v+h)>>4); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++) if(EG[y*egw+x]) return true; return false; }
 /* gece ışık katmanı: önde kalan sprite arkadaki ışığı keser — yalnız o bölgede ışık varsa (çağrı sayısını yarıya indirir) */
+function ecutS(img,sx,sy,w,h,u,v,dw,dh){ dw=dw||w; dh=dh||h; if(!egHit(u,v,dw,dh)) return; ex.globalCompositeOperation='destination-out'; ex.drawImage(img,sx,sy,w,h,u,v,dw,dh); }
 function ecut(img,u,v,w,h){ if(w===undefined){ w=img.width; h=img.height; } if(!egHit(u,v,w,h)) return; ex.globalCompositeOperation='destination-out'; if(w===img.width&&h===img.height) ex.drawImage(img,u,v); else ex.drawImage(img,u,v,w,h); }
 function eemit(img,u,v){ ex.globalCompositeOperation='source-over'; ex.drawImage(img,u,v); egMark(u,v,img.width,img.height); }
 PX.egMark=function(u,v,w,h){ egMark(u,v,w,h); };
@@ -283,10 +288,17 @@ function drawItem(it,night){ var o=it.o, u, v, sp;
   case 'prop': sp=PX.propSprite(o.k); u=Math.round(AXf(o.x,o.y))-sp.ox; v=Math.round(AYf(o.x,o.y))-sp.oy; ax.drawImage(sp.c,u,v); if(night){ ecut(sp.c,u,v); if(sp.e) eemit(sp.e,u,v); } return;
   case 'p': case 'pl': var q=o; if(it.t==='pl'){ q=plPed(); } var lk=PX.pedLook(q), fc=pedFacing(q.a||0), mv=it.t==='pl'?pl._moving:(q.state==='walk'||q.state==='flee'||q.state==='run'||(q.vx||q.vy)), fr=mv?(Math.floor((q.ph!==undefined?q.ph:(G.time*8+(q.id||0)*7))*1.0)%4+4)%4:0;
     if(it.t==='pl') fr=pl._moving?(Math.floor(pl.walk*0.8)%4+4)%4:0;
+    var sitH=(it.t==='pl'?!!G.__plSit:!!q.sit)&&!mv, hd=G.insanHD?insanHD.frame(q,it.t==='pl',q.a||0,mv,fr,false,sitH):null; /* hazır çizilmiş karakter (insan.js) */
+    if(hd){ var AX0=Math.round(AXf(q.x,q.y)), AY0=Math.round(AYf(q.x,q.y)), hu=AX0-(hd.dw>>1), hv=AY0-hd.dh+1+hd.oy;
+      if(it.t==='pl'){ ax.fillStyle='rgba(255,214,64,.55)'; ax.fillRect(AX0-6,AY0,12,1); ax.fillRect(AX0-4,AY0-1,8,1); ax.fillRect(AX0-4,AY0+1,8,1); }
+      ax.drawImage(hd.c,hd.sx,hd.sy,hd.w,hd.h,hu,hv,hd.dw,hd.dh); if(night) ecutS(hd.c,hd.sx,hd.sy,hd.w,hd.h,hu,hv,hd.dw,hd.dh);
+      u=AX0-8; v=AY0-25-(hd.dh>30?3:0); /* şemsiye vb. eski ölçüye göre */ }
+    else {
     sp=PX.pedSprite(lk,fc.f,fr,fc.m); u=Math.round(AXf(q.x,q.y))-8; v=Math.round(AYf(q.x,q.y))-25;
     if(it.t==='pl'){ ax.fillStyle='rgba(255,214,64,.55)'; var pu=u+8, pv=v+25; ax.fillRect(pu-6,pv,12,1); ax.fillRect(pu-4,pv-1,8,1); ax.fillRect(pu-4,pv+1,8,1); }
     var sitQ=(it.t==='pl'?!!G.__plSit:!!q.sit)&&!mv; /* bankta oturma: bacaklar bankın arkasında kalır */
     if(sitQ){ ax.drawImage(sp,0,0,17,22,u,v+4,17,22); if(night) ecut(sp,u,v+4,17,22); } else if(q.kid&&it.t==='p'){ ax.drawImage(sp,u+3,v+8,10,17); if(night) ecut(sp,u+3,v+8,10,17); } else { ax.drawImage(sp,u,v); if(night) ecut(sp,u,v); }
+    }
     if(it.t==='p'&&G.weather&&weather.rain>0.2&&q.state!=='dead'&&!q.inCar){ var cx=u+8, ty=v-1; if(q.acc==='umbrella'){ var uc=q.umb||(q.umb=['#c0392b','#2980b9','#f1c40f','#8e44ad','#222'][(q.id||0)%5]); ax.fillStyle='#1b1424'; ax.fillRect(cx-8,ty-2,17,4); ax.fillRect(cx-6,ty-4,13,2); ax.fillStyle=uc; ax.fillRect(cx-7,ty-2,15,2); ax.fillRect(cx-5,ty-3,11,1); ax.fillStyle='rgba(255,255,255,.35)'; ax.fillRect(cx-4,ty-3,4,1); ax.fillStyle='#1b1424'; ax.fillRect(cx,ty-5,1,1); ax.fillRect(cx+2,ty+2,1,6); }
       else if(mv&&weather.rain>0.45&&((q.id||0)%3===0)){ ax.fillStyle='#1b1424'; ax.fillRect(cx-5,ty+1,11,3); ax.fillStyle='#d9d4c5'; ax.fillRect(cx-4,ty+1,9,2); ax.fillStyle='#8d8a80'; ax.fillRect(cx-3,ty+1,5,1); } }
     return;

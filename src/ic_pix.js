@@ -216,7 +216,9 @@ function pedDraw(c,e,p,isPl){ if(p.podium) return dancerDraw(c,e,p); var u=X(p.x
   var lk=isPl?plLook():PX.pedLook(p), sp=PX.pedSprite(lk,f,fr,m), hop=Math.round((p.hop||0)*3), sit=!!p.sit&&!mv;
   R(c,u-5,v,11,1,'rgba(0,0,0,.4)'); R(c,u-3,v+1,7,1,'rgba(0,0,0,.3)');
   if(isPl){ c.fillStyle='rgba(255,214,64,.6)'; c.fillRect(u-6,v,12,1); c.fillRect(u-4,v-1,8,1); c.fillRect(u-4,v+1,8,1); }
-  if(sit) c.drawImage(sp,0,0,17,22,u-8,v-21,17,22); else c.drawImage(sp,u-8,v-25-hop);
+  var hd=G.insanHD?insanHD.frame(isPl?{}:p,isPl,a,mv,fr,true,sit):null; /* hazır çizilmiş karakter */
+  if(hd) c.drawImage(hd.c,hd.sx,hd.sy,hd.w,hd.h,u-(hd.dw>>1),v-hd.dh+1+hd.oy-hop,hd.dw,hd.dh);
+  else if(sit) c.drawImage(sp,0,0,17,22,u-8,v-21,17,22); else c.drawImage(sp,u-8,v-25-hop);
   if(isPl&&p.drinkUntil>(G.time||0)){ var cyc=((G.time||0)*0.8)%1, up=cyc<0.3, gx=u+(up?2:4), gy=v-(sit?-4:0)-(up?20:14); R(c,gx,gy,2,4,p.drinkCol||'#cfe8f4'); R(c,gx,gy,2,1,'#ffffff'); R(c,gx-1,gy+1,1,2,'rgba(255,255,255,.35)'); R(c,gx+2,gy+1,1,2,'#e0ac85'); } /* elde bardak: yudum alırken ağıza */
   if(isPl&&p.holdK) holdDraw(c,e,p,u,v,sit);
   if(p.hurtT>0){ c.globalAlpha=0.5; c.fillStyle='#ff3030'; c.fillRect(u-4,v-20,9,18); c.globalAlpha=1; }

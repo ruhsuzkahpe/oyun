@@ -2,10 +2,10 @@
 // ===================== satıcılar, etkileşim, sokak hayvanları =====================
 function spawnVendor(x,y){
   var h=gameHour(), opts=[];
-  if(h>=6&&h<20) opts.push('simit','simit'); if(h>=8&&h<19) opts.push('cay'); if(h>=10&&h<19.5) opts.push('seyyar'); if(h>=19||h<3) opts.push('midye','midye');
+  if(h>=6&&h<20) opts.push('simit','simit'); if(h>=8&&h<19) opts.push('cay'); if(h>=10&&h<19.5) opts.push('seyyar'); if(h>=19||h<3) opts.push('midye','midye'); if(h>=16||h<1) opts.push('kestane');
   if(!opts.length) { var p0=makePed(x,y,false); pickDest(p0); return p0; }
   var p=makePed(x,y,false); p.vendor=pick(opts); p.pers='sakin'; p.sp=34; p.acc=null; p.style=p.male?'kasket':'scarf'; if(!p.scarf) p.scarf='#7f8c8d';
-  p.name=(p.vendor==='simit'?'Simitçi ':p.vendor==='cay'?'Çaycı ':p.vendor==='midye'?'Midyeci ':'Manav ')+p.name;
+  p.name=(p.vendor==='simit'?'Simitçi ':p.vendor==='cay'?'Çaycı ':p.vendor==='midye'?'Midyeci ':p.vendor==='kestane'?'Kestaneci ':'Manav ')+p.name;
   p.barkT=rnd(1,4); pickDest(p); return p;
 }
 var VENDOR_ITEM={simit:{n:'Simit',c:5,hp:15},cay:{n:'Çay',c:3,hp:8},midye:{n:'Midye',c:10,hp:22},seyyar:{n:'Meyve',c:6,hp:12}};
