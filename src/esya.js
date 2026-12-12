@@ -15,6 +15,6 @@ PX.agacAd=function(t){ if(t.palm||t.kind==='palm') return 'servi'; var se=PX.sea
   if(k==='servi') return 'servi'; if(k==='cam') return snow?'agac_karli':'agac_yesil';
   var alt=h(t.y,t.x)<0.5; if(snow||se==='kis') return alt?'agac_karli':'mev_kis'; if(se==='bahar') return alt?'agac_pembe':'mev_bahar'; if(se==='guz') return alt?'agac_sari':'mev_guz'; return alt?'agac_yesil':'mev_yaz'; };
 var PMAP={bank:['bank_demir','bank_beton'],cop:['cop_kova','konteyner_yesil','cop_kova'],durak:['durak'],gazete:['gazete_bufe'],cesme:['cesme','su_sebil'],bufe:['bufe'],koni:['koni'],bariyer:['bariyer_sari','su_bariyer'],
-  saksi:['saksi','saksi_agac'],cicek:['cicek'],bolar:['bolar_sari','bolar_tas'],elektrik:['direk'],izgara:['izgara','rogar'],reklam:['reklam','bilgi'],posta:['telefon'],otomat:['telefon'],kasa:['konteyner_mavi'],kulube:['gazete_bufe']};
+  saksi:['saksi','saksi_agac'],cicek:['cicek'],bolar:['bolar_sari','bolar_tas'],elektrik:['direk'],izgara:['izgara','rogar'],reklam:['reklam','bilgi'],posta:['telefon'],otomat:['telefon'],kasa:['konteyner_mavi'],kulube:['gazete_bufe'],yangin:['hidrant'],babalik:['bolar_tas','bolar_sari'],cayocak:['cay_ocagi'],scooter:['bisiklet_park']};
 PX.esyaProp=function(k,x,y){ var L=PMAP[k]; if(!L) return null; return L[Math.floor(h(x,y)*L.length)%L.length]; };
 })();

@@ -22,7 +22,7 @@ function simitCart(){ return spr('simit',22,22,function(r,L){ r(2,10,18,8,'#c039
   for(var i=0;i<4;i++) for(var j=0;j<2;j++){ r(4+i*4,5+j*2,3,2,'#b9772f'); r(5+i*4,5+j*2,1,1,'#7a4518'); } // simitler
   r(1,2,20,1,'#d8d2c4'); r(4,18,4,4,'#2a2a2a'); r(5,19,2,2,'#888'); r(15,18,4,4,'#2a2a2a'); r(16,19,2,2,'#888'); r(20,12,2,1,'#5c6370'); r(21,12,1,6,'#5c6370'); txt(function(x,y,w,h,c){ r(x,y,w,h,c); },'SİMİT',4,12,'#fff6c8'); }); }
 PX.itemHooks.push(function(push,wx0,wy0,wx1,wy1){ if(!G.standList) return; for(var i=0;i<standList.length;i++){ var s=standList[i]; if(s.x<wx0||s.x>wx1+40||s.y<wy0||s.y>wy1+40) continue; if(!s._pxi) s._pxi={x:s.x+18,y:s.y+18,s:s,draw:drawStand}; push(s._pxi.x,s._pxi.y,8,s._pxi); } });
-function drawStand(ax,ex,u,v,night,o){ var s=o.s, sp=s.kind==='taksi'?taxiStand():simitCart(); shadow(ax,u,v,9); blit(ax,ex,sp,u,v,night,Math.round(sp.w/2),sp.h-1);
+function drawStand(ax,ex,u,v,night,o){ var s=o.s; if(s.kind!=='taksi'&&PX.esya&&PX.drawEsya){ var es=PX.esya(s.kind==='kestane'?'kestane_araba':'simit_araba'); if(es){ shadow(ax,u,v,9); PX.drawEsya(es,u,v,night); return; } } var sp=s.kind==='taksi'?taxiStand():simitCart(); shadow(ax,u,v,9); blit(ax,ex,sp,u,v,night,Math.round(sp.w/2),sp.h-1);
   if(s.cool>0){ ax.fillStyle='rgba(20,14,28,.7)'; ax.fillRect(u-6,v-sp.h-6,12,5); } }
 // ---------- trafik ışıkları ----------
 var LC={r:'#ff3b30',y:'#ffcc00',g:'#34c759'};
