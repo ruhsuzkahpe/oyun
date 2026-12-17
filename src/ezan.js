@@ -32,7 +32,7 @@ G.ezanSaatleri=function(){ var E=G.ezanBugun(); if(!E) return null; return E.fil
 G.ezanHesap=calc;
 // ---- gerçek kayıt (tembel yükleme) ----
 var BUF=null, loading=false;
-G.ezanBuf=function(ac){ if(BUF) return BUF; if(!loading&&ac&&G.fetch){ loading=true; fetch('ses/ezan.m4a').then(function(r){ return r.arrayBuffer(); }).then(function(ab){ return new Promise(function(res,rej){ var p=ac.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); }).then(function(b){ BUF=b; }).catch(function(){ loading=false; }); } return null; };
+var EZYOK=false; G.ezanBuf=function(ac){ if(BUF) return BUF; if(!EZYOK&&!loading&&ac&&G.fetch){ loading=true; fetch('ses/ezan.m4a').then(function(r){ if(!r.ok){ EZYOK=true; throw new Error('ezan kaydı yok'); } return r.arrayBuffer(); }).then(function(ab){ return new Promise(function(res,rej){ var p=ac.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); }).then(function(b){ BUF=b; }).catch(function(){ loading=false; }); } return null; };
 // ezana yakın (±25 dk) kaydı önceden indir
 setInterval(function(){ if(BUF||!G.started||!G.actx) return; var E=G.ezanBugun(); if(!E) return; var nw=Date.now(); if(E.some(function(e){ return e.k!=='gunes'&&e.ts-nw<25*60e3&&e.ts-nw>-3*60e3; })) G.ezanBuf(actx); },20000);
 // ---- ezan vakti şehir: kepenkler yarı iner, kahvede sohbet durur, akşam ezanında sokak hareketi değişir ----

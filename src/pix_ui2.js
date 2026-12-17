@@ -13,7 +13,7 @@ function pxBubble(x,y,t,col){
   var ink='#1b1a22';
   if(PX.nine&&PX.ui&&PX.ui('balon_govde')&&(!col||/^#?fff(fff)?$/i.test(col)||/255,\s*255,\s*255/.test(col))){ /* el çizimi konuşma balonu (9 dilim + kuyruk) */
     var pw=bw+8, ph=bh+6, px0=cx-Math.round(pw/2), py0=by-3; ctx.imageSmoothingEnabled=true; ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(px0+3,py0+4,pw,ph);
-    PX.nine(ctx,'balon_govde',px0,py0,pw,ph,16,8); var kq=PX.ui('balon_kuyruk'); if(kq){ var kw=14, kh=Math.round(kw*kq.r[3]/kq.r[2]); ctx.drawImage(kq.i,kq.r[0],kq.r[1],kq.r[2],kq.r[3],cx-kw/2,py0+ph-3,kw,kh); }
+    var dus=/^[(…]|^\.\.\./.test(t||''); if(dus){ PX.nine(ctx,'dusunce',px0-6,py0-6,pw+12,ph+12,34,12); } else PX.nine(ctx,'balon_govde',px0,py0,pw,ph,16,8); var kq=dus?null:PX.ui('balon_kuyruk'); if(kq){ var kw=14, kh=Math.round(kw*kq.r[3]/kq.r[2]); ctx.drawImage(kq.i,kq.r[0],kq.r[1],kq.r[2],kq.r[3],cx-kw/2,py0+ph-3,kw,kh); }
     ctx.fillStyle='#3a2414'; for(var i2=0;i2<wr.lines.length;i2++) ctx.fillText(wr.lines[i2],cx,by+4+i2*14); ctx.restore(); return; }
   function body(ox,oy,c){ ctx.fillStyle=c; ctx.fillRect(bx+ox+u,by+oy,bw-2*u,bh); ctx.fillRect(bx+ox,by+oy+u,bw,bh-2*u); ctx.fillRect(cx+ox-3*u,by+oy+bh,6*u,u); ctx.fillRect(cx+ox-2*u,by+oy+bh+u,4*u,u); ctx.fillRect(cx+ox-u,by+oy+bh+2*u,2*u,u); }
   ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(bx+u*2,by+u*2,bw,bh);

@@ -582,19 +582,26 @@ updHooks.push(function(dt){
   if(A&&RQ.length){ var t=now(); while(RQ.length&&RQ[0].t<=t){ var q=RQ.shift(); if(q.st===cur||G.__radioForce){ if(G.__radioForce){ if(q.mode==='song') G.__radioNow=q.s; } else if(q.mode==='song'){ banner.song=q.s; if(time-banner.t>4) banner={t:time,st:cur,song:q.s,small:true}; } else djShow={s:q.s,until:time+(q.mode==='talk'?5.6:q.mode==='mc'?6:5.2),mode:q.mode}; } } }
 });
 
+// ---------------- el çizimi istasyon logoları (gorsel/radyo.png) + telefon Radyo uygulaması ----------------
+var LOGO={off:'c_sessiz',arabesk:'r_nostalji',rap:'r_pop',halk:'r_turku',pop:'r_deniz',cay:'r_haber',telsiz:'c_anten'};
+G.radyoUyg=function(R,y0,rows){ var L=[], S=ST[cur];
+  L.push({t:cur?S.n+'  '+S.f:'Radyo kapalı',d:cur?(S.tag||''):(pl.veh?'Bir istasyon seç.':'Araca binince çalar. İstasyonu şimdiden seçebilirsin.'),h:72,ic:['radyo',LOGO[S.k]||'c_anten'],icw:60,col:'rgba(138,90,58,.14)'});
+  L.push({h:52,col:'transparent',t:'',draw:function(b){ var n=['c_geri','c_duraklat','c_ileri','c_sessiz'], w=b.h-6; n.forEach(function(k,i){ VARLIK.sigdir(ctx,'radyo',k===('c_duraklat')&&!cur?'c_oynat':k,b.x+b.w/2+(i-2)*(w+14)+7,b.y+3,w,w); }); },
+    fn:function(){ var p=PHX.PH, x=(G.__lastTapX||0); radioNext(1); }});
+  ST.forEach(function(st,i){ if(!i||(st.police&&!(pl.veh&&pl.veh.type==='polis'))) return; L.push({t:st.n,d:st.f+' · '+(st.tag||''),right:i===cur?'♪':'',rc:st.col,h:60,ic:['radyo',LOGO[st.k]],icw:50,col:i===cur?'rgba(138,90,58,.18)':undefined,fn:function(){ G.initAudio&&initAudio(); radioSet(i); }}); });
+  L.push({t:'Radyoyu kapat',ic:['radyo','c_sessiz'],icw:30,fn:function(){ radioSet(0); }});
+  rows(R,L,y0,52); };
 // ---------------- HUD ----------------
 hudHooks.push(function(){
   if(!G.started||!pl.veh||G.menuUI||G.civilOpen) return; var b=radioBtn(), S=ST[cur];
-  ctx.fillStyle='rgba(18,24,38,.75)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,TAU); ctx.fill(); ctx.strokeStyle=cur?S.col:'#666'; ctx.lineWidth=2.5; ctx.stroke();
-  ctx.fillStyle=cur?'#fff':'#999'; rr(ctx,b.x-10,b.y-5,20,12,2); ctx.fill(); ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(b.x-4,b.y+1,3.2,0,TAU); ctx.fill(); ctx.fillRect(b.x+2,b.y-2,6,1.5); ctx.fillRect(b.x+2,b.y+1.5,6,1.5);
-  ctx.strokeStyle=cur?'#fff':'#999'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(b.x-7,b.y-5); ctx.lineTo(b.x+4,b.y-12); ctx.stroke();
-  if(!cur){ ctx.strokeStyle='#ff6b6b'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(b.x-12,b.y+10); ctx.lineTo(b.x+12,b.y-12); ctx.stroke(); }
+  if(G.VARLIK&&VARLIK.hazir('radyo')){ ctx.save(); if(!cur) ctx.globalAlpha=0.6; VARLIK.sigdir(ctx,'radyo',LOGO[S.k]||'c_anten',b.x-b.r,b.y-b.r,b.r*2,b.r*2); ctx.restore(); }
+  else { ctx.fillStyle='rgba(18,24,38,.75)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,TAU); ctx.fill(); }
   ctx.font='bold 9px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=cur?S.col:'#aaa'; ctx.fillText(cur?S.f:'KAPALI',b.x,b.y+b.r+8);
   var y0=b.y-22, xr=b.x-b.r-10, age=time-banner.t; // radyo düğmesinin solunda, üst-orta bildirim şeridinden uzak
   // büyük istasyon bandı (değiştirince / araca binince)
   if(age<3.2&&!banner.small){ var a=clamp(min(age*5,(3.2-age)*2.5),0,1), B=ST[banner.st], w=min(W*0.5,300), x=xr-w;
-    ctx.globalAlpha=a; ctx.fillStyle='rgba(12,14,24,.82)'; rr(ctx,x,y0,w,44,12); ctx.fill(); ctx.fillStyle=B.col; rr(ctx,x,y0,6,44,3); ctx.fill();
-    ctx.textAlign='center'; ctx.fillStyle=B.col; ctx.font='800 16px system-ui,sans-serif'; ctx.fillText((banner.st?'📻 ':'')+B.n+(B.f?'  '+B.f:''),x+w/2+3,y0+15);
+    ctx.globalAlpha=a; if(PX&&PX.panel&&G.VARLIK&&VARLIK.hazir('ui')){ PX.panel(x,y0-4,w,52); VARLIK.sigdir(ctx,'radyo',LOGO[B.k]||'c_anten',x+8,y0+4,36,36); x+=22; w-=22; } else { ctx.fillStyle='rgba(12,14,24,.82)'; rr(ctx,x,y0,w,44,12); ctx.fill(); ctx.fillStyle=B.col; rr(ctx,x,y0,6,44,3); ctx.fill(); }
+    ctx.textAlign='center'; ctx.fillStyle=B.col; ctx.font='800 16px system-ui,sans-serif'; ctx.fillText(B.n+(B.f?'  '+B.f:''),x+w/2+3,y0+15);
     ctx.fillStyle='#e9eef5'; ctx.font='11px system-ui,sans-serif'; var sub=banner.st?(banner.song||B.tag||''):'Radyoyu açmak için 📻 düğmesine dokun'; ctx.fillText(sub.length>46?sub.slice(0,44)+'…':sub,x+w/2+3,y0+33); ctx.globalAlpha=1; return; }
   if(!cur) return;
   // küçük şerit: şarkı adı ya da DJ/haber satırı

@@ -56,7 +56,7 @@ function floorPat(c,S,th,RW,RH){ var f=th.floor||'#2b2533', p=th.fpat||'tile', i
   // derinlik gölgesi (duvar dibi)
   for(j=0;j<6;j++) R(c,0,y0+j,RW,1,'rgba(0,0,0,'+(0.3-j*0.05)+')'); }
 function wallDeco(c,e,d,th){ var k=d.k, x=X(d.x), y=d.y||14, w=d.w||20, h=d.h||14, col=d.col||'#e8434f', i, j;
-  if(G.icDuvar&&/^(clock|frame|window|shelf)$/.test(k)&&icDuvar(c,d,x,y,w,h)){ if(k==='window') R(e,x+2,y+2,w-4,h-4,'rgba(255,220,150,.18)'); return; }
+  if(G.icDuvar&&/^(clock|frame|window|shelf|ayna|atki|neonf)$/.test(k)&&icDuvar(c,d,x,y,w,h)){ if(k==='window') R(e,x+2,y+2,w-4,h-4,'rgba(255,220,150,.18)'); return; }
   if(k==='neon'){ if(d.plate){ var pw=tw(d.t,d.s||2)+10, ph=5*(d.s||2)+8, pxx=Math.round(x-pw/2); R(c,pxx-1,y-5,pw+2,ph+2,INK); R(c,pxx,y-4,pw,ph,d.plate); R(c,pxx,y-4,pw,1,sh(d.plate,0.3)); R(c,pxx+2,y+ph-3,2,2,'#9aa3ad'); R(c,pxx+pw-4,y+ph-3,2,2,'#9aa3ad'); } neonTxt(c,e,d.t,x,y,col,d.s||2); return; }
   if(k==='poster'){ R(c,x-1,y-1,w+2,h+2,INK); R(c,x,y,w,h,col); R(c,x+2,y+2,w-4,Math.round(h*0.55),d.col2||sh(col,0.35)); if(d.t) txt(c,d.t,x+2,y+h-6,d.tc||'#f3e6c8',1); R(c,x+w,y+1,1,h,'rgba(0,0,0,.3)'); return; }
   if(k==='frame'){ R(c,x-2,y-2,w+4,h+4,'#c9a34a'); R(c,x-1,y-1,w+2,h+2,'#7a5a20'); R(c,x,y,w,h,d.bg||'#d8d0c0'); if(d.face){ R(c,x+w/2-3,y+3,6,6,'#d8b48c'); R(c,x+w/2-3,y+2,6,2,'#4a4a4a'); R(c,x+w/2-5,y+9,10,h-9,'#2a2a2a'); R(c,x+w/2-1,y+9,2,3,'#f3f3f3'); } return; }
@@ -187,7 +187,7 @@ function danceFloor(c,e,o){ var x0=X(o.x), x1=X(o.x+o.w), y0=Y(o.y), y1=Y(o.y+(o
     R(c,i,j,sw-1,sh2-1,on?sh(col,-0.15):sh(col,-0.7)); if(on){ R(e,i,j,sw-1,sh2-1,'rgba('+hx(col)+',.45)'); } } }
 // ---- odanın sabit arka planı (duvar+zemin+yansıma), önbellekte ----
 function buildBG(S,th){ var RW=Math.ceil(S.w*SX), RH=Math.ceil(WH+S.h*SY), bg=document.createElement('canvas'), em=document.createElement('canvas'); bg.width=em.width=RW; bg.height=em.height=RH; var c=bg.getContext('2d'), e=em.getContext('2d');
-  wallPat(c,S,th,RW); (th.walls||[]).forEach(function(d){ wallDeco(c,e,d,th); });
+  wallPat(c,S,th,RW); (th.walls||[]).concat((G.icDuvarEk&&G.icDuvarEk[G.__intId||''])||[]).forEach(function(d){ wallDeco(c,e,d,th); });
   // tavan floresanları/lambaları
   (th.lights||[]).forEach(function(L){ var u=X(L.x), w=L.w||26, col=L.col||'#eaf4ff'; if(L.k==='bulb'){ R(c,u,0,1,L.len||10,INK); R(c,u-2,(L.len||10),5,4,INK); R(c,u-1,(L.len||10)+1,3,3,'#ffe8a0'); R(e,u-1,(L.len||10)+1,3,3,'#fff0c0'); glow(e,u,(L.len||10)+2,26,col,0.55); }
     else if(L.k==='pend'&&G.icDuvar&&icDuvar(c,{k:'_pend',len:L.len},u,0)){ glow(e,u,(L.len||14)+8,30,col,0.5); }

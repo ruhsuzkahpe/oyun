@@ -16,7 +16,7 @@ function clear(key){ for(var i=P.length-1;i>=0;i--) if(P[i].key===key) P.splice(
 function has(key){ for(var i=0;i<P.length;i++) if(P[i].key===key) return true; return false; }
 G.sahneProp={add:add,clear:clear,has:has,list:P};
 /* ---------- park oyun alanları (doku.js PARKF): el çizimi kaydırak, salıncak, tahterevalli, kum havuzu, yaylı at, kauçuk zemin ---------- */
-if(G.onBoot) onBoot.push(function(){ var F=G.PARKF||[]; F.forEach(function(f,i){ if(f.kind!=='oyun') return; var x=f.x, y=f.y, w=f.w, h=f.h, o={key:'park',src:'esya'};
+if(G.onBoot) onBoot.push(function(){ var F=G.PARKF||[]; F.forEach(function(f,i){ if(f.kind!=='oyun') return; var x=f.x, y=f.y, w=f.w, h=f.h, o={key:'park',src:'esya'}; /* oyun alanının çevresindeki ağaçları aç (çizimler ağaçlarla iç içe girmesin) */ if(G.trees) for(var ti=trees.length-1;ti>=0;ti--){ var tq=trees[ti]; if(tq.x>x-56&&tq.x<x+w+56&&tq.y>y-56&&tq.y<y+h+56) trees.splice(ti,1); }
   add(i%2?'kaucuk_yesil':'kaucuk_kirmizi',x+w*0.5,y+h*0.55,o); add('kaydirak',x+w*0.22,y+h*0.3,o); add('salincak',x+w*0.78,y+h*0.32,o);
   add(i%3?'tahterevalli':'tirmanma',x+w*0.3,y+h*0.86,o); add(i%2?'kum_havuzu':'yayli_at',x+w*0.8,y+h*0.85,o); }); });
 function drawP(ax,ex,u,v,night,o){ var s=o.p.src==='esya'?(PX.esya&&PX.esya(o.p.n)):PX.etk(o.p.n); if(s&&PX.drawEsya) PX.drawEsya(s,u,v,night); }

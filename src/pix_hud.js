@@ -76,10 +76,10 @@ function gpsPx(P,x0,y0,w,h){ if(!G.GPS||!GPS.path||GPS.path.length<2) return; va
     for(var s=((off-acc)%step+step)%step;s<L;s+=step){ var x=Math.round(a[0]+(b[0]-a[0])*s/L), y=Math.round(a[1]+(b[1]-a[1])*s/L); if(x<x0-3||y<y0-3||x>x0+w+3||y>y0+h+3) continue; ctx.fillStyle='#0b2a52'; ctx.fillRect(x-2,y-2,4,4); ctx.fillStyle='#5ac8ff'; ctx.fillRect(x-1,y-1,2,2); }
     acc+=L; } }
 // tepe adları: çakışmayı önleyerek, mini haritada oyuncunun üstüne binmeden
-function hillLabels(P,x0,y0,w,h,fz,mini){ var hcs=hillCenters(), boxes=[]; if(mini) boxes.push([x0+w/2-9,y0+h/2-9,x0+w/2+9,y0+h/2+9]); ctx.font='700 '+fz+'px '+FAM;
+function hillLabels(P,x0,y0,w,h,fz,mini){ var hcs=hillCenters(), boxes=[]; if(mini) boxes.push([x0+w/2-9,y0+h/2-9,x0+w/2+9,y0+h/2+9]); /* yer simgeleriyle çakışmasın */ if(G.places) places.forEach(function(Q){ var q=P(Q.x,Q.y), z=mini?5:13; if(q[0]>x0-z&&q[0]<x0+w+z&&q[1]>y0-z&&q[1]<y0+h+z) boxes.push([q[0]-z,q[1]-z,q[0]+z,q[1]+z]); }); ctx.font='700 '+fz+'px '+FAM;
   for(var i=0;i<hcs.length;i++){ var q=P(hcs[i].tx*T,hcs[i].ty*T), nm=mini?hcs[i].h.n.toLocaleUpperCase('tr'):hcs[i].h.n, tw=ctx.measureText(nm).width, qx=q[0], qy=q[1];
     if(q[0]<x0-20||q[0]>x0+w+20||q[1]<y0-6||q[1]>y0+h+6) continue; qx=Math.max(x0+tw/2+3,Math.min(x0+w-tw/2-3,qx)); qy=Math.max(y0+8,Math.min(y0+h-8,qy));
-    for(var tries=0;tries<6;tries++){ var bb=[qx-tw/2-2,qy-fz/2-1,qx+tw/2+2,qy+fz/2+1], hit=false; for(var j=0;j<boxes.length;j++){ var o=boxes[j]; if(bb[0]<o[2]&&bb[2]>o[0]&&bb[1]<o[3]&&bb[3]>o[1]){ hit=true; break; } } if(!hit) break; qy+=(tries%2?-1:1)*(fz+3)*(tries+1); }
+    var oy0=qy, ox0=qx; for(var tries=0;tries<14;tries++){ var bb=[qx-tw/2-2,qy-fz/2-1,qx+tw/2+2,qy+fz/2+1], hit=false; for(var j=0;j<boxes.length;j++){ var o=boxes[j]; if(bb[0]<o[2]&&bb[2]>o[0]&&bb[1]<o[3]&&bb[3]>o[1]){ hit=true; break; } } if(!hit) break; var k=(tries>>1)+1; if(tries<8){ qy=oy0+(tries%2?-1:1)*(fz+4)*k; qx=ox0; } else { qy=oy0; qx=ox0+(tries%2?-1:1)*(tw/2+16)*(k-3); } qx=Math.max(x0+tw/2+3,Math.min(x0+w-tw/2-3,qx)); qy=Math.max(y0+8,Math.min(y0+h-8,qy)); }
     boxes.push([qx-tw/2-2,qy-fz/2-1,qx+tw/2+2,qy+fz/2+1]); lbl(nm,qx,qy,fz,hcs[i].h.c); } }
 // ---------- mini harita ----------
 var _mm=G.drawMinimap, streetT=0, lastSt='';
@@ -133,17 +133,17 @@ function wIcon(k,x,y){ var c=ctx; x=Math.round(x); y=Math.round(y); var nk=G.nig
   if(k==='rain'){ c.fillStyle='#5ab4e8'; for(var i=0;i<3;i++) c.fillRect(x-5+i*4,y+5+(i%2)*2,1,3); }
   if(k==='snow'){ c.fillStyle='#e8f4ff'; for(i=0;i<3;i++){ c.fillRect(x-5+i*4,y+6+(i%2)*2,2,2); } }
   if(k==='fog'){ c.fillStyle='rgba(220,230,240,.8)'; c.fillRect(x-7,y+5,14,1); c.fillRect(x-5,y+8,12,1); } }
-function fitFont(t,mw,sz,w8){ ctx.font=w8+' '+sz+'px '+FAM; while(ctx.measureText(t).width>mw&&sz>10){ sz--; ctx.font=w8+' '+sz+'px '+FAM; } if(ctx.measureText(t).width>mw){ while(ctx.measureText(t+'…').width>mw&&t.length>3) t=t.slice(0,-1); t+='…'; } return t; }
+function fitFont(t,mw,sz,w8,mn){ mn=mn||10; ctx.font=w8+' '+sz+'px '+FAM; while(ctx.measureText(t).width>mw&&sz>mn){ sz--; ctx.font=w8+' '+sz+'px '+FAM; } if(ctx.measureText(t).width>mw){ while(ctx.measureText(t+'…').width>mw&&t.length>3) t=t.slice(0,-1); t+='…'; } return t; }
 PX.statusCard=function(){ var ms=mmSize(), x=Math.round(10+insL-4), y=Math.round(MMY()+ms+8), w=Math.round(ms+8), q=G.hudQuiet&&hudQuiet()&&!(G.repRecent&&repRecent()), h=q?38:52; /* küçük kart: saat (net piksel rakam) + hava, semt; itibar yalnız değişince */ PX.panel(x,y,w,h,'rgba(30,22,42,.9)');
   var c=ctx; c.save(); c.textBaseline='middle'; c.textAlign='left';
   var t=clockStr(), wl=G.weatherLabel?weatherLabel():''; var tw=PX.digits(t,x+7,y+11,2,PX.UI.cream,'left'), ez=G.ezanNext?G.ezanNext():null;
   if(ez&&(ez.on||ez.dk<=15)){ var et=fitFont(ez.on?'🕌 '+ez.n:'🕌 '+ez.saat,w-(tw+16),10,'700'); c.fillStyle=ez.on?'#9fe6b0':'#ffe08a'; c.fillText(et,x+7+tw+6,y+11); } /* ezana 15 dk kala: hava yerine ezan vakti */
-  else { wIcon(WI[wl]||'sun',x+7+tw+11,y+10); var wt=fitFont(wl,w-(tw+32),10,'400'); c.fillStyle=PX.UI.gold; c.fillText(wt,x+7+tw+20,y+11); }
+  else { wIcon(WI[wl]||'sun',x+7+tw+11,y+10); var wt=fitFont(wl,w-(tw+32),11,'400',11); c.fillStyle=PX.UI.gold; c.fillText(wt,x+7+tw+20,y+11); }
   var SL=G.stableLoc?stableLoc(0):null, dn=SL?SL.d:districtAt(pl.x,pl.y);
   c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(x+5,y+21,w-10,1);
-  var dt=fitFont(dn,w-12,11,'700'); c.fillStyle='#ffffff'; c.fillText(dt,x+7,y+30);
+  var dt=fitFont(dn,w-12,13,'700',11); c.fillStyle='#ffffff'; c.fillText(dt,x+7,y+30);
   var r=Math.floor(G.repGet?repGet(districtAt(pl.x,pl.y)):0), lb=r>30?'Sevilen':r>10?'Tanınan':r<-30?'Korkulan':r<-10?'Şüpheli':'Yabancı';
-  if(!q){ var it=fitFont('İtibar: '+lb+' ('+(r>0?'+':'')+r+')',w-12,10,'400'); c.fillStyle=r>10?'#9dff9d':r<-10?'#ff9d9d':'#cfe3f2'; c.fillText(it,x+7,y+43); }
+  if(!q){ var it=fitFont('İtibar: '+lb+' ('+(r>0?'+':'')+r+')',w-12,11,'400',11); c.fillStyle=r>10?'#9dff9d':r<-10?'#ff9d9d':'#cfe3f2'; c.fillText(it,x+7,y+43); }
   c.restore(); return h; };
 PX.statusCardH=function(){ return 52+8; };
 // ---------- telefon Harita: büyük piksel harita ----------

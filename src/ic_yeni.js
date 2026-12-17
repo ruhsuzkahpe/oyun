@@ -141,7 +141,7 @@ mk('siginak',{name:'Sığınak',icon:'🛡️',col:'#7ad66a',glow:'rgba(120,220,
   S.sub=function(){ return 'Zula: '+fmtMoney(ST().zula||0)+' · Ekip: '+(ST().ekip||[]).length+'/3'; }; return S; }});
 function planMenu(){ var V=G.vurgunDbg, items=[];
   if(V&&V.menu) items.push({t:'Büyük İş: Merkez Şube',d:'Kasacı Rıza\'nın planı — hazırlık zinciri',closeAfter:true,fn:function(){ V.menu(); }});
-  if(G.ihaleMenu) items.push({t:'Belediye ihaleleri',d:'Teklif ver, işi kap',closeAfter:true,fn:function(){ ihaleMenu(); }});
+  items.push({t:'Belediye ihaleleri',d:G.ihaleMenu?'Teklif ver, işi kap':'Yakında',dis:!G.ihaleMenu,closeAfter:!!G.ihaleMenu,fn:function(){ if(G.ihaleMenu) ihaleMenu(); else if(G.toast) toast('Belediye ihaleleri yakında açılıyor.',2); }});
   var D=G.DN, ip=(D&&D.defter||[]).filter(function(x){ return x.c==='ipucu'; }).slice(0,4); ip.forEach(function(x){ items.push({t:'İpucu: '+x.x.slice(0,46)+(x.x.length>46?'…':''),d:x.t,fn:function(){}}); });
   if(!items.length) items.push({t:'Masada henüz plan yok.',d:'Kahvehanenin arka odasında birileri büyük iş arıyor.',fn:function(){}});
   openMenu({title:'Planlama masası',sub:'Harita, iğneler, kırmızı ip. Her iş burada başlar.',col:'#7ad66a',items:items}); }
@@ -171,7 +171,7 @@ mk('netcafe',{name:'Byte İnternet Kafe',icon:'🖥️',col:'#3dd6ff',glow:'rgba
   S.update=function(dt){ chatter(S,dt,0.03,['Abi bir saat daha yaz!','Lag var lag!','Ulti bende, bekleyin!','Annem aradı, kapatıyorum... şaka.','Kim aldı benim kulaklığı?','GG kolay.'],function(n){ return n.kid; }); };
   S.sub=function(){ return 'Saat ₺10 · Turnuva ödülü ₺300'; }; return S; }});
 function pcMenu(){ if(!I.pay(10)){ toast('₺10 lazım.',2); return; } var items=[];
-  if(G.ihaleMenu) items.push({t:'e-İhale: Belediye portalı',d:'Açık ihaleler, teklif ver',closeAfter:true,fn:function(){ ihaleMenu(); }});
+  items.push({t:'e-İhale: Belediye portalı',d:G.ihaleMenu?'Açık ihaleler, teklif ver':'Yakında',dis:!G.ihaleMenu,closeAfter:!!G.ihaleMenu,fn:function(){ if(G.ihaleMenu) ihaleMenu(); else if(G.toast) toast('e-İhale portalı yakında açılıyor.',2); }});
   items.push({t:'Refleks turnuvası (₺50 giriş)',d:'Kafedeki çocuklara karşı: kazanırsan ₺300',closeAfter:true,fn:function(){ if(!I.pay(50)){ toast('Giriş ₺50.',2); return false; } reflexGame(); }});
   items.push({t:'Cıvıl\'da gönderi paylaş',d:'Takipçi kazan (mahalle itibarı +)',closeAfter:true,fn:function(){ var s=ST(); if(s.civT===G.dayCount){ toast('Bugün zaten paylaştın, spam olur.',2.4); return; } s.civT=G.dayCount; dirty(); if(G.rep2) rep2('mahalle',2,'Cıvıl paylaşımın beğenildi'); toast('Gönderin '+ri(40,400)+' beğeni aldı!',2.6); }});
   items.push({t:'e-Devlet: sicil sorgula',d:'Polis kaydın',closeAfter:true,fn:sicilMenu});

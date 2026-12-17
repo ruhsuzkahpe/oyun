@@ -397,6 +397,8 @@ function storyWave(M){ M.wave++; var nT=[1,2,2][M.wave-1]||2, nG=[2,3,4][M.wave-
   toast(M.wave+'. dalga! '+nT+' kamyonet geliyor.',3); sfx('ok'); }
 // ---------- görev çerçevesi ----------
 function storyGiver(){ var i=nextMI(); if(i<0) return null; var M=MISSIONS[i]; return M?M.giver:null; }
+/* hedef kartı için: sıradaki görev (ad + tek cümle hedef + nokta) */
+window.storyHedef=function(){ var A=curM(); if(A&&A.tgt) return {baslik:A.title||'Görev',hedef:A.obj||'',x:A.tgt.x,y:A.tgt.y}; var i=nextMI(); if(i<0) return null; var M=MISSIONS[i], g=M&&M.giver; if(!g||!SC[g]) return null; return {baslik:M.title,hedef:SC_DEF[g].n+' seni bekliyor. '+(M.short||''),x:SC[g].x,y:SC[g].y}; };
 function startMission(i,retry){ var M=MISSIONS[i]; if(!M||curM()) return; storyFail=null;
   var go=function(){ var c=SC[M.giver]; if(retry&&c&&!c.gone&&dist(pl.x,pl.y,c.x,c.y)>220){ if(pl.veh) exitVehicle(true); var ox=c.x+26, oy=c.y+12; if(!freeR(ox,oy)){ var s=sideSpot(c.x,c.y,20,90); ox=s.x; oy=s.y; } pl.x=ox; pl.y=oy; cam.x=ox; cam.y=oy; }
     var A={def:M,idx:i,obj:'',tgt:null,t:0}; story.active=A; try{ M.start(A); }catch(e){ console.warn(e); story.active=null; toast('Görev başlatılamadı, tekrar dene.',2); return; } storyWin=null; toast((retry?'TEKRAR: ':'GÖREV: ')+M.title,2.5); sfx('ok'); };

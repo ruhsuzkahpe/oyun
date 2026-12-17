@@ -154,6 +154,11 @@ function deliverFood(atDoor){ var late=FO.T>FO.prom+45, h=late?Math.round(FO.hea
   var r=FO.r, cour=FO.cour; var it=[5,4,3,2,1].map(function(s){ return {t:'★★★★★'.slice(0,s)+'☆☆☆☆☆'.slice(0,5-s),closeAfter:true,fn:function(){ r.r=Math.round((r.r*19+s)/20*10)/10; }}; });
   it.push({t:'Kuryeye bahşiş ₺10',price:10,closeAfter:true,fn:function(){ if(G.repChange&&G.districtAt) repChange(districtAt(pl.x,pl.y),0.5); toast('Kurye '+cour+': "Eyvallah abi! Bir dahakine soğan bol."',2.6); }});
   setTimeout(function(){ openMenu({title:'Afiyet olsun! · '+r.n,sub:'Sipariş: '+FO.names.join(', ')+' · Puan ver',col:'#e67e22',items:it}); var v=FO.v; FO={st:null}; if(v){ v.keep=false; v.taksi7=false; G.carResume(v,190); } },atDoor?50:900); FO.st='bitti'; }
+/* menü görselleri: el çizimi (gorsel/yemek.png). Çizimi olmayan yemek pembe kare + [VARLIK EKSİK] yemek/y_<ad> */
+function yemekGorsel(n){ var t=(n||'').toLowerCase(); if(/adana|urfa|dürüm|kebap/.test(t)&&!/çiğköfte|mega/.test(t)) return 'y_adana'; if(/döner|mega dürüm/.test(t)) return 'y_doner'; if(/lahmacun/.test(t)) return 'y_lahmacun'; if(/ayran/.test(t)) return 'y_ayran';
+  if(/baklava/.test(t)) return 'y_baklava'; if(/kahve/.test(t)) return 'y_kahve'; if(/çay/.test(t)) return 'y_cay'; if(/simit/.test(t)) return 'y_simit'; if(/balık|hamsi/.test(t)) return 'y_balik'; if(/köfte/.test(t)&&!/çiğ/.test(t)) return 'y_kofte'; if(/sütlaç|muhallebi/.test(t)) return 'y_sutlac'; if(/kola|gazoz/.test(t)) return 'y_kola';
+  var m={'profiterol':'y_profiterol','su böreği':'y_su_boregi','midye':'y_midye','şalgam':'y_salgam','pide':'y_pide','mercimek':'y_mercimek','işkembe':'y_iskembe','kelle':'y_kelle_paca','çiğköfte':'y_cigkofte'}; for(var k in m) if(t.indexOf(k)>=0) return m[k]; return 'y_'+t.replace(/[^a-zçğıöşü]+/g,'_'); }
+G.yemekGorsel=yemekGorsel;
 PHX.ext.yemek=function(R,y0){ var L=[];
   if(FO.st&&FO.st!=='bitti'){ var lbl={onay:'Restoran onaylıyor',hazir:'Hazırlanıyor',yolda:'Kurye yolda',kapida:'Kurye kapıda!'}[FO.st]||'';
     var eta=Math.max(0,Math.round(FO.prom-FO.T)), prog=FO.st==='hazir'?Math.min(1,FO.t/FO.prep):FO.st==='onay'?0.05:1;
@@ -165,11 +170,11 @@ PHX.ext.yemek=function(R,y0){ var L=[];
     PHX.rows(R,L,y0,48); return; }
   if(CART){ var r=CART.r, sum=0; CART.it.forEach(function(q){ sum+=q[1]*q.n; });
     L.push({t:'‹ '+r.ic+' '+r.n,d:r.cat+' · '+r.r+'★ · teslimat '+fmtMoney(dfee(r))+' · ~'+Math.round(promise(r)/60*2)/2+' dk',col:'rgba(230,126,34,.2)',h:58,fn:function(){ CART=null; }});
-    r.menu.forEach(function(m){ var q=CART.it.filter(function(z){ return z[0]===m[0]; })[0]; L.push({t:m[0]+(q?'  ×'+q.n:''),d:'+'+m[2]+' can'+(m[3]?' · '+m[3]:''),right:fmtMoney(m[1]),rc:q?'#e67e22':undefined,fn:function(){ if(q) q.n++; else { var z=m.slice(); z.n=1; CART.it.push(z); } }}); });
+    r.menu.forEach(function(m){ var q=CART.it.filter(function(z){ return z[0]===m[0]; })[0]; L.push({ic:['yemek',yemekGorsel(m[0])],icw:52,h:60,t:m[0]+(q?'  ×'+q.n:''),d:'+'+m[2]+' can'+(m[3]?' · '+m[3]:''),right:fmtMoney(m[1]),rc:q?'#e67e22':undefined,fn:function(){ if(q) q.n++; else { var z=m.slice(); z.n=1; CART.it.push(z); } }}); });
     if(CART.it.length){ L.push({t:'🗑 Sepeti boşalt',fn:function(){ CART.it=[]; }}); L.push({t:'✅ Siparişi ver',right:fmtMoney(sum+dfee(r)),d:'Ürünler '+fmtMoney(sum)+' + teslimat '+fmtMoney(dfee(r)),h:58,col:'rgba(46,204,113,.2)',fn:order}); }
     PHX.rows(R,L,y0,48); return; }
   L.push({t:'Yemek7 · Ne yesek?',d:inDoors()?'Kapına gelir. Kurye zili çalar.':'Kurye bulunduğun yere gelir, aşağı inmeyi unutma.',col:'transparent',tc:'#555',h:52});
-  RST.forEach(function(r){ var o=rOpen(r); L.push({t:r.ic+' '+r.n,h:54,dl:1,d:(o?r.cat.split(' · ')[0]+' · '+r.r+'★ · ~'+Math.round(promise(r)/60*2)/2+' dk':'KAPALI · açılış '+(r.h[0]%24<10?'0':'')+(r.h[0]%24)+':00'),dc:o?'#555':'#c0392b',right:o?fmtMoney(dfee(r))+' ›':'',rc:'#e67e22',fn:function(){ if(!o){ PHX.pmsg(r.n+' şu an kapalı.'); return; } CART={r:r,it:[]}; PHX.PH.scroll=0; }}); });
+  RST.forEach(function(r){ var o=rOpen(r); L.push({ic:['yemek',yemekGorsel(r.menu[0][0])],icw:48,t:r.n,h:58,dl:1,d:(o?r.cat.split(' · ')[0]+' · '+r.r+'★ · ~'+Math.round(promise(r)/60*2)/2+' dk':'KAPALI · açılış '+(r.h[0]%24<10?'0':'')+(r.h[0]%24)+':00'),dc:o?'#555':'#c0392b',right:o?fmtMoney(dfee(r))+' ›':'',rc:'#e67e22',fn:function(){ if(!o){ PHX.pmsg(r.n+' şu an kapalı.'); return; } CART={r:r,it:[]}; PHX.PH.scroll=0; }}); });
   PHX.rows(R,L,y0,52); };
 updHooks.push(function(dt){ if(!FO.st||FO.st==='bitti') return; FO.t+=dt; FO.T+=dt;
   if(FO.st==='onay'&&FO.t>3){ FO.st='hazir'; FO.t=0; if(G.notify) notify('Yemek7',FO.r.n+' siparişini onayladı. Hazırlanıyor.','#e67e22','yemek'); }

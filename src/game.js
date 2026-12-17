@@ -301,8 +301,9 @@ var toastQ=[];
 function toast(t,d){ d=min(d||2.4,3.6); if(toastT>0.7&&toastTxt!==t){ if(toastQ.length&&toastQ[toastQ.length-1][0]===t) return; toastQ.push([t,d]); if(toastQ.length>3) toastQ.shift(); toastT=min(toastT,1.6); return; } toastTxt=t; toastT=d; }
 function toastBand(t,y,size,alpha){ ctx.save(); ctx.globalAlpha=alpha; ctx.font='bold '+size+'px system-ui,sans-serif'; var maxW=W-28-insL-insR, L=[t];
   if(ctx.measureText(t).width+28>maxW){ if(size>14) size=max(14,floor(size*0.82)); ctx.font='bold '+size+'px system-ui,sans-serif'; var ws=t.split(' '), cur=''; L=[]; ws.forEach(function(w){ var n=cur?cur+' '+w:w; if(ctx.measureText(n).width+28>maxW&&cur){ L.push(cur); cur=w; } else cur=n; }); if(cur) L.push(cur); }
-  var w=0; L.forEach(function(l){ w=max(w,ctx.measureText(l).width+28); }); w=min(maxW+8,w); var lh=size+6, h=size+12+(L.length-1)*lh; ctx.fillStyle='rgba(8,16,26,.62)'; rr(ctx,W/2-w/2,y-h/2,w,h,min(h/2,(size+12)/2)); ctx.fill(); ctx.restore(); ctx.globalAlpha=alpha;
-  for(var i=0;i<L.length;i++) txt(L[i],W/2,y-(L.length-1)*lh/2+i*lh,size,'#fff','center'); ctx.globalAlpha=1; }
+  var w=0; L.forEach(function(l){ w=max(w,ctx.measureText(l).width+28); }); w=min(maxW+8,w); var lh=size+6, h=size+12+(L.length-1)*lh; var UR=window.VARLIK&&VARLIK.hazir('ui'); if(UR){ /* anlatım/bildirim: el çizimi rulo (tek satır) ya da kart (çok satır) */ if(L.length===1) VARLIK.nine(ctx,'ui','rulo',W/2-w/2-26,y-h/2-9,w+52,h+18,34,22); else VARLIK.nine(ctx,'ui','kart',W/2-w/2-10,y-h/2-10,w+20,h+20,26,14); }
+  else { ctx.fillStyle='rgba(8,16,26,.62)'; rr(ctx,W/2-w/2,y-h/2,w,h,min(h/2,(size+12)/2)); ctx.fill(); } ctx.restore(); ctx.globalAlpha=alpha;
+  for(var i=0;i<L.length;i++) txt(L[i],W/2,y-(L.length-1)*lh/2+i*lh,size,UR?'#3a2414':'#fff','center',UR?false:undefined); ctx.globalAlpha=1; }
 function addMoney(n,x,y){ money+=n; if(x!==undefined) floatText(x,y,'+'+fmtMoney(n),'#7CFC7C'); sfx('cash'); if(!moneySaveT) moneySaveT=setTimeout(function(){ moneySaveT=0; try{localStorage.setItem('ys_money',String(floor(money)));}catch(e){} },2000); }
 var moneySaveT=0;
 
@@ -629,7 +630,7 @@ function nearestVeh(r){
   for(var i=0;i<vehicles.length;i++){ var v=vehicles[i]; if(v.dead||v.driver==='player') continue; var d=dist(v.x,v.y,pl.x,pl.y); if(d<bd){bd=d;best=v;} }
   return best;
 }
-function enterVehicle(v){
+function enterVehicle(v){ if(window.dlg) return;
   if(v.driver==='npc'){
     var p=makePed(v.x-sin(v.a)*(v.Wd/2+8),v.y+cos(v.a)*(v.Wd/2+8),false); p.state='flee'; p.fear=7; p.tx=pl.x; p.ty=pl.y;
     crime(v.type==='polis'?2:1); toast('Araç gasbettin!',1.8); if(window.npcEvent) npcEvent('jack',v.x,v.y,2,true); if(window.onCarjack) onCarjack(v,p);
@@ -1240,7 +1241,7 @@ function star(cx,cy,r,fill,stroke){
 function txt(s,x,y,size,col,align,bold){ // HUD yazı ölçeği: büyük ekranda biraz büyür, telefonda 11px altına inmez
   var FS=clamp(H/390,0.95,1.15); size=max(11,Math.round(size*FS*2)/2);
   ctx.font=(bold===false?'':'bold ')+size+'px system-ui,sans-serif'; ctx.textAlign=align||'left'; ctx.textBaseline='middle';
-  ctx.lineWidth=Math.max(2,size/6); ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineJoin='round'; ctx.strokeText(s,x,y); ctx.fillStyle=col||'#fff'; ctx.fillText(s,x,y);
+  if(col!=='#3a2414'){ ctx.lineWidth=Math.max(2,size/6); ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineJoin='round'; ctx.strokeText(s,x,y); } ctx.fillStyle=col||'#fff'; ctx.fillText(s,x,y);
 }
 function drawBtn(b,label,sub,pressed,col){
   ctx.globalAlpha=pressed?0.85:0.5;

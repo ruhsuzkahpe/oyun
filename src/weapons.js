@@ -86,13 +86,13 @@ hudHooks.push(function(){
   if(!started) return;
   // zırh çubuğu
   if(pl.armor>0){ var RX2=W-insR-14, bw=min(160,W*0.2); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(RX2-bw,62,bw,5); ctx.fillStyle='#5dade2'; ctx.fillRect(RX2-bw,62,bw*pl.armor/100,5); }
-  if(!pl.veh&&!menuUI&&!civilOpen){ var b=wepBtn(); if(window.PX&&PX.isOn&&PX.pxDisc){ ctx.fillStyle='rgba(0,0,0,.35)'; PX.pxDisc(ctx,b.x+2,b.y+3,b.r); ctx.fill(); ctx.fillStyle='#1b1a22'; PX.pxDisc(ctx,b.x,b.y,b.r+2); ctx.fill(); ctx.fillStyle='#e0a93a'; PX.pxDisc(ctx,b.x,b.y,b.r); ctx.fill(); ctx.fillStyle='rgba(22,26,38,.95)'; PX.pxDisc(ctx,b.x,b.y,b.r-3); ctx.fill(); } else { ctx.fillStyle='rgba(18,24,38,.7)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,TAU); ctx.fill(); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=2; ctx.stroke(); } drawWepIcon(pl.wep,b.x,b.y-1,0.95,'#fff'); }
+  if(!pl.veh&&!menuUI&&!civilOpen){ var b=wepBtn(); if(window.VARLIK&&VARLIK.hazir('ui')){ var D=Math.round(b.r*2.2); VARLIK.ciz(ctx,'ui','btn_krem',b.x-D/2,b.y-D/2,D,D); } else if(window.PX&&PX.isOn&&PX.pxDisc){ ctx.fillStyle='rgba(0,0,0,.35)'; PX.pxDisc(ctx,b.x+2,b.y+3,b.r); ctx.fill(); ctx.fillStyle='#1b1a22'; PX.pxDisc(ctx,b.x,b.y,b.r+2); ctx.fill(); ctx.fillStyle='#e0a93a'; PX.pxDisc(ctx,b.x,b.y,b.r); ctx.fill(); ctx.fillStyle='rgba(22,26,38,.95)'; PX.pxDisc(ctx,b.x,b.y,b.r-3); ctx.fill(); } else { ctx.fillStyle='rgba(18,24,38,.7)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,TAU); ctx.fill(); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=2; ctx.stroke(); } if((!pl.wep||pl.wep==='yumruk'||pl.wep==='el')&&window.VARLIK&&VARLIK.hazir('ui')){ var ci=Math.round(b.r*1.15); VARLIK.ciz(ctx,'ui','ik_canta',b.x-ci/2,b.y-ci/2,ci,ci); } else drawWepIcon(pl.wep,b.x,b.y-1,0.95,'#fff'); }
   if(!wheelOpen) return;
 });
 function drawWheelUI(){ if(!wheelOpen||!started) return;
   var cx=W/2, cy=H/2; ctx.fillStyle='rgba(6,8,14,.72)'; ctx.fillRect(0,0,W,H);
   if(window.PX&&PX.isOn&&PX.panel){ var FF=" 'Pixelify Sans',system-ui,sans-serif";
-    ctx.fillStyle='#1b1a22'; PX.pxDisc(ctx,cx,cy,44); ctx.fill(); ctx.fillStyle='#e0a93a'; PX.pxDisc(ctx,cx,cy,42); ctx.fill(); ctx.fillStyle='#2a2430'; PX.pxDisc(ctx,cx,cy,38); ctx.fill();
+    if(window.VARLIK&&VARLIK.hazir('ui')) VARLIK.ciz(ctx,'ui','joy_taban',cx-48,cy-48,96,96); else { ctx.fillStyle='#1b1a22'; PX.pxDisc(ctx,cx,cy,44); ctx.fill(); ctx.fillStyle='#e0a93a'; PX.pxDisc(ctx,cx,cy,42); ctx.fill(); ctx.fillStyle='#2a2430'; PX.pxDisc(ctx,cx,cy,38); ctx.fill(); }
     for(var i=0;i<WN;i++){ var k=WEP_ORDER[i], am=-PI/2+i*TAU/WN, has=pl.weps[k], cur=pl.wep===k, ix=Math.round(cx+cos(am)*118), iy=Math.round(cy+sin(am)*118), tw=86, th=62;
       PX.panel(ix-tw/2,iy-th/2,tw,th,cur?'rgba(255,210,63,1)':(has?'rgba(24,30,44,1)':'rgba(40,42,50,1)'),cur?'#fff3c0':(has?'#7f93ad':'#4a5160'));
       drawWepIcon(k,ix,iy-9,1.45,has?(cur?'#111':'#fff'):'rgba(255,255,255,.35)');

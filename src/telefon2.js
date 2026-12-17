@@ -9,39 +9,8 @@ function istDate(){ var n=G.istNow?istNow():null; return n; }
 var AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 G.trTarih=function(ts){ var d=new Date((ts||Date.now())+3*3600e3); return d.getUTCDate()+' '+AYL[d.getUTCMonth()]+' '+d.getUTCFullYear()+' '+GUN[d.getUTCDay()]; };
 function hhmm(ts){ var d=new Date(ts+3*3600e3); return ('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2); }
-// ================= piksel simgeler =================
-var DRAW={
- harita:function(r){ r(2,4,10,7,'#f3e6c8'); r(5,4,1,7,'#d8c69e'); r(8,4,1,7,'#d8c69e'); r(2,8,10,1,'#9aa3ad'); r(9,4,3,3,'#5ab4e8'); r(4,1,4,4,'#e8434f'); r(5,5,2,2,'#e8434f'); r(5,2,2,1,'#ffffff'); },
- rehber:function(r){ r(3,2,8,10,'#f3e6c8'); r(3,2,2,10,'#c0392b'); r(7,4,2,2,'#3a2d48'); r(6,7,4,2,'#3a2d48'); r(6,10,4,1,'#d8c69e'); },
- civil:function(r){ r(4,6,6,4,'#ffffff'); r(8,4,3,3,'#ffffff'); r(11,5,1,1,'#f4b03e'); r(9,5,1,1,'#1b1424'); r(3,5,3,2,'#cfe9fb'); r(2,8,2,1,'#ffffff'); r(5,10,1,2,'#f4b03e'); r(8,10,1,2,'#f4b03e'); },
- banka:function(r){ var c='#f3e6c8'; r(6,1,2,1,c); r(4,2,6,1,c); r(2,3,10,2,c); r(3,5,1,5,c); r(5,5,1,5,c); r(8,5,1,5,c); r(10,5,1,5,c); r(2,10,10,2,c); r(6,6,2,3,'#f4b03e'); },
- emlak:function(r){ var c='#e8434f'; r(6,1,2,1,c); r(5,2,4,1,c); r(4,3,6,1,c); r(3,4,8,1,c); r(2,5,10,1,c); r(3,6,8,6,'#f3e6c8'); r(6,8,2,4,'#8a5a3a'); r(4,7,1,2,'#5ab4e8'); r(9,7,1,2,'#5ab4e8'); r(9,2,1,2,'#9aa3ad'); },
- taksi:function(r){ r(4,4,6,2,'#f4c430'); r(2,6,10,4,'#f4c430'); r(5,5,2,1,'#9fd8ff'); r(8,5,1,1,'#9fd8ff'); r(6,3,2,1,'#ffffff'); r(2,8,10,1,'#3a2d48'); r(2,7,1,1,'#fff6c8'); r(3,10,2,2,'#14101c'); r(9,10,2,2,'#14101c'); r(11,2,2,3,'#e8434f'); },
- yemek:function(r){ r(2,10,10,2,'#ffffff'); r(1,7,12,1,'#9aa3ad'); r(2,5,2,3,'#7a3e20'); r(5,5,2,3,'#a3522c'); r(8,5,2,3,'#7a3e20'); r(11,5,1,3,'#3fae3f'); r(3,9,8,1,'#e8434f'); r(5,3,1,2,'#ffffff'); r(8,2,1,2,'#ffffff'); },
- kamera:function(r){ r(2,5,10,7,'#2a2035'); r(4,4,3,1,'#2a2035'); r(5,6,4,4,'#9fd8ff'); r(6,7,2,2,'#1b1424'); r(10,6,1,1,'#f4b03e'); r(2,5,10,1,'#4a3d5c'); r(5,6,1,1,'#ffffff'); },
- foto:function(r){ r(3,2,8,10,'#ffffff'); r(4,3,6,6,'#5ab4e8'); r(8,4,1,1,'#ffd23f'); r(4,7,6,2,'#3f8a4f'); r(6,6,2,1,'#3f8a4f'); r(4,10,4,1,'#cfd8e3'); },
- ilan:function(r){ r(2,2,10,7,'#f3e6c8'); r(3,3,6,1,'#3a2d48'); r(3,5,8,1,'#9aa3ad'); r(3,7,5,1,'#9aa3ad'); r(9,2,2,2,'#e8434f'); r(6,9,2,3,'#8a6844'); },
- haber:function(r){ r(2,3,10,8,'#ffffff'); r(3,4,8,2,'#1b1424'); r(3,7,3,3,'#9aa3ad'); r(7,7,4,1,'#9aa3ad'); r(7,9,4,1,'#9aa3ad'); r(10,1,3,3,'#ffd23f'); },
- ajanda:function(r){ r(2,3,10,9,'#ffffff'); r(2,3,10,3,'#e8434f'); r(4,2,1,2,'#3a2d48'); r(9,2,1,2,'#3a2d48'); [[3,7],[5,7],[7,7],[9,7],[3,9],[5,9]].forEach(function(p){ r(p[0],p[1],1,1,'#9aa3ad'); }); r(7,9,3,2,'#f4b03e'); },
- itibar:function(r){ var S=['....#....','...###...','#########','.#######.','..#####..','.###.###.','.##...##.']; for(var j=0;j<7;j++) for(var i=0;i<9;i++) if(S[j][i]==='#') r(2+i+0.5|0,3+j,1,1,j<2?'#ffe08a':'#f4b03e'); },
- defter:function(r){ r(3,2,8,10,'#2f3b6b'); r(5,3,5,8,'#f3e6c8'); r(6,5,3,1,'#9aa3ad'); r(6,7,3,1,'#9aa3ad'); [3,5,7,9].forEach(function(y){ r(2,y,2,1,'#cfd8e3'); }); r(11,3,1,7,'#f4c23e'); r(11,10,1,1,'#3a2d48'); },
- mesaj:function(r){ r(2,3,10,6,'#ffffff'); r(3,2,8,1,'#ffffff'); r(3,9,2,1,'#ffffff'); r(3,10,1,1,'#ffffff'); r(4,5,1,1,'#7a8290'); r(6,5,1,1,'#7a8290'); r(8,5,1,1,'#7a8290'); },
- futbol:function(r){ r(3,3,8,8,'#f4f4f4'); r(2,4,10,6,'#f4f4f4'); r(4,2,6,10,'#f4f4f4'); r(6,5,2,2,'#1b1424'); r(3,7,2,2,'#1b1424'); r(9,7,2,2,'#1b1424'); r(5,10,4,1,'#1b1424'); r(6,2,2,1,'#1b1424'); r(4,4,1,1,'#ffffff'); },
- ihale:function(r){ var c='#f3e6c8'; r(2,3,10,2,c); r(6,1,2,2,c); r(3,5,1,5,c); r(5,5,1,5,c); r(8,5,1,5,c); r(10,5,1,5,c); r(2,10,10,2,c); r(6,6,2,3,'#e8434f'); },
- bildirim:function(r){ var c='#ffd23f'; r(5,2,4,1,c); r(4,3,6,1,c); r(3,4,8,5,c); r(2,9,10,1,c); r(6,10,2,2,'#f3e6c8'); r(4,4,1,3,'#fff1a8'); r(10,1,3,3,'#e8434f'); },
- ayar:function(r){ var c='#cfd8e3'; r(4,4,6,6,c); [[6,2],[6,10],[2,6],[10,6],[3,3],[9,3],[3,9],[9,9]].forEach(function(p){ r(p[0],p[1],2,2,c); }); r(6,6,2,2,'#55606a'); }
-};
-var IC={};
-function iconCv(id){ if(IC[id]) return IC[id]; var c=document.createElement('canvas'); c.width=14; c.height=14; var g=c.getContext('2d'); var t=document.createElement('canvas'); t.width=14; t.height=14; var tg=t.getContext('2d');
-  (DRAW[id]||DRAW.ayar)(function(x,y,w,h,col){ tg.fillStyle=col; tg.fillRect(x,y,w,h); });
-  var d=tg.getImageData(0,0,14,14).data; g.fillStyle='#14101c'; for(var y=0;y<14;y++) for(var x=0;x<14;x++){ if(d[(y*14+x)*4+3]) continue; var nb=false; for(var k=0;k<4&&!nb;k++){ var nx=x+[1,-1,0,0][k], ny=y+[0,0,1,-1][k]; if(nx>=0&&ny>=0&&nx<14&&ny<14&&d[(ny*14+nx)*4+3]) nb=true; } if(nb) g.fillRect(x,y,1,1); }
-  g.drawImage(t,0,0); IC[id]=c; return c; }
-function shade(hex,k){ var n=parseInt(hex.slice(1),16), r=Math.min(255,(n>>16&255)*k|0), gg=Math.min(255,(n>>8&255)*k|0), b=Math.min(255,(n&255)*k|0); return 'rgb('+r+','+gg+','+b+')'; }
-X.icon=function(id,x,y,s,bg){ var u=s/14, c=ctx; c.save(); c.imageSmoothingEnabled=false;
-  c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(x+u,y+2*u,s,s-u); c.fillStyle='#14101c'; c.fillRect(x+u,y,s-2*u,s); c.fillRect(x,y+u,s,s-2*u);
-  c.fillStyle=bg; c.fillRect(x+2*u,y+u,s-4*u,s-2*u); c.fillRect(x+u,y+2*u,s-2*u,s-4*u);
-  c.fillStyle=shade(bg,1.25); c.fillRect(x+2*u,y+u,s-4*u,u); c.fillStyle=shade(bg,0.78); c.fillRect(x+2*u,y+s-2*u,s-4*u,u);
-  c.drawImage(iconCv(id),x,y,s,s); c.restore(); };
+// ================= uygulama simgeleri: el çizimi (gorsel/telefon.png, varlik.js). Çizimi olmayanlar pembe kare + [VARLIK EKSİK] =================
+X.icon=function(id,x,y,s,bg){ if(!G.VARLIK) return; VARLIK.ciz(ctx,'telefon','app_'+id,x,y,s,s); };
 X.badge=function(app){ if(app==='bildirim'){ var b=G.__notifNew||0; return b?(b>9?'9+':b):0; } var n=G.dnUnread?dnUnread(app):0; return n?(n>9?'9+':n):0; };
 // ================= Bildirimler: telefona gelen her şey + sade arayüzün sakladığı ortam bildirimleri =================
 X.ext.bildirim=function(R,y0){ G.__notifNew=0; var L=[], tab=PH.tab||'hepsi', N=(G.NOTIFS||[]), T=(G.NOTIF_LOG||[]);

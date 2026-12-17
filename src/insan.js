@@ -148,20 +148,26 @@ function esiyokSoyle(){ var ad=(G.plAd&&plAd())||'', A=ad||'yabancı', E=ESF, p=
     [E,"Sahile in, olta at. Balık tutan adam her şeyi görür ama kimse ondan şüphelenmez. Bunu aklında tut."],
     [E,"Demir Spor'da PT Burak'la çalış. Bu şehirde güçlü olmak işine yarayacak, ne zaman olduğunu sonra anlarsın."],
     [E,"Mahalle seni izliyor. İyilik yaparsan kapılar açılır, kötülük yaparsan polis yıldızları yanar. Ama bil ki bazı kapılar sadece karanlıkta açılır."]];
-  var L=[[E,"Ahmet... pardon, "+(ad||"yabancı")+". Kusura bakma, dosyandaki eski isim gözüme takıldı."],
-    ['sen',"Ne dosyası? Sen kimsin?"],
-    [E,"Bana Eşiyok derler. Gerçek adımı bilen üç kişi vardı. İkisi emekli oldu."],
-    [E,"Yeditepe'ye hoş geldin. Burası haritada küçük bir şehir gibi görünür ama her sokağın altında başka bir sokak vardır."],
-    ['sen',"Benden ne istiyorsun?"],
-    [E,"Şimdilik hiçbir şey. Hüseyin Abi seni bekliyor; görevlerin ondan başlar. Onu dinle. Ama her söylediğine inanma."],
-    [E,"Görevlerin bir hikâye anlatacak. Hikâyenin sonunda kimin iyi, kimin kötü olduğuna sen karar vereceksin. Ya da sana öyle olduğunu düşündürecekler.",{opts:[
+  /* kısa intro (4 satır): kontrol 10 sn içinde oyuncuda. Uzun konuşma (sorular, şehir ipuçları) ilk görev sırasında ikinci buluşmaya ve bilinmeyen numara mesajlarına dağıtıldı */
+  G.__esUzun=[[E,"Görevlerin bir hikâye anlatacak. Hikâyenin sonunda kimin iyi, kimin kötü olduğuna sen karar vereceksin. Ya da sana öyle olduğunu düşündürecekler.",{opts:[
       {t:'Görevler dışında ne yapabilirim?',next:hayat.concat([['sen',"Peki sana nasıl ulaşacağım?"],[E,"Ulaşamazsın. Biz seni buluruz."]])},
       {t:'Biz mi? Kimsiniz siz?',next:[[E,"Sorulara cevap vermek benim işim değil. Sormak senin işin. Doğru soruları sorarsan cevaplar kendiliğinden gelir."],[E,"Rulet, cami, kulüp, balık, spor... Şehir sana ne isterse onu sunar. Sen sadece gözlerini açık tut."],[E,"Bir dahaki sefere sen beni aramayacaksın. Biz seni buluruz."]]}]}],
-    [E,"Telefonunu cebinde tut. Bazen bilinmeyen bir numara arar. Açıp açmamak sana kalmış."],
     [E,"Hoşça kal, "+(ad||"yabancı")+". Bu konuşma hiç yaşanmadı."]];
+  G.__esMesaj=["Yeditepe haritada küçük görünür ama her sokağın altında başka bir sokak vardır.","Hüseyin Abi'yi dinle. Ama her söylediğine inanma."].concat(hayat.map(function(h){ return h[1]; }));
+  var L=[[E,(ad||"Yabancı")+". Dosyanda eski bir isim yazıyor, neyse. Bana Eşiyok derler."],
+    ['sen',"Ne dosyası? Sen kimsin?"],
+    [E,"Şimdilik önemli değil. Hüseyin Abi seni bekliyor, sarı ünlemi takip et. Görevlerin ondan başlar."],
+    [E,"Telefonun cebinde. Bilinmeyen numara ararsa aç. Biz seni buluruz."]];
   showDialog(L,function(){ try{ localStorage.setItem(ES_KEY,'1'); }catch(e){} if(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; setTimeout(function(){ var i=peds.indexOf(p); if(i>=0&&Math.hypot(p.x-pl.x,p.y-pl.y)>60) peds.splice(i,1); },9000); }
-    if(G.toast) toast('Döndüğünde Eşiyok yoktu. Yerde yarısı yanmış bir dosya kâğıdı duruyordu: "Gözlem altında."',3.6); }); }
+    if(G.toast) toast('Döndüğünde Eşiyok yoktu. Yerde yarısı yanmış bir dosya kâğıdı duruyordu: "Gözlem altında."',3.6); if(G.hedefKarti) setTimeout(function(){ hedefKarti(); },400); ES2.t=240; ES2.mt=55; }); }
 var ES={t:2.2, done:false}; try{ ES.done=!!localStorage.getItem(ES_KEY); }catch(e){}
 if(G.updHooks) updHooks.push(function(dt){ if(ES.done||!G.started||!G.pl||!G.showDialog) return; if(G.dlg||G.paused||G.__inInterior||pl.veh||G.menuUI) return; ES.t-=dt; if(ES.t>0) return; ES.done=true; esiyokSoyle(); });
 G.esiyok=function(){ esiyokSoyle(); };
+/* ikinci buluşma (~4 dk sonra): uzun konuşmanın soru-cevap kısmı. Arada bilinmeyen numaradan kısa mesajlar */
+var ES2={t:-1,mt:-1,mi:0,done:false}; try{ ES2.done=!!localStorage.getItem('ys_esiyok2_v1'); }catch(e){}
+if(G.updHooks) updHooks.push(function(dt){ if(!G.started||!G.pl||ES2.t<0) return; if(G.dlg||G.paused||G.menuUI) return;
+  if(ES2.mt>0){ ES2.mt-=dt; if(ES2.mt<=0){ var M=G.__esMesaj||[]; if(ES2.mi<3&&M.length){ var m=M[ES2.mi%M.length]; ES2.mi++; if(G.notify) notify('Bilinmeyen Numara',m,'#c8b48a','mesaj'); else if(G.toast) toast('Bilinmeyen numara: '+m,3.4); ES2.mt=70; } } }
+  if(ES2.done||G.__inInterior||pl.veh) return; ES2.t-=dt; if(ES2.t>0) return; ES2.done=true; try{ localStorage.setItem('ys_esiyok2_v1','1'); }catch(e){} if(!G.__esUzun) return;
+  var p=null; try{ var w=G.randomSidewalkPoint?randomSidewalkPoint(pl.x,pl.y,26,60):null; p=scenePed(w?w.x:pl.x+30,w?w.y:pl.y+10,{hdKind:'dedektif',male:true,name:'Eşiyok'}); p.a=Math.atan2(pl.y-p.y,pl.x-p.x); }catch(e){}
+  showDialog([[ESF,"Dedim ya. Biz seni buluruz."]].concat(G.__esUzun),function(){ if(p){ p.keep=false; p.talkT=0; p.state='walk'; p.path=null; } }); });
 })();
